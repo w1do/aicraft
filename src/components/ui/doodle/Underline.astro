@@ -1,0 +1,38 @@
+---
+/**
+ * Рукописное подчёркивание (hand-drawn-22) и маркер-выделение (hand-drawn-36)
+ * из media-assets; цвет — currentColor.
+ */
+import line from '../../../assets/doodle/underline.svg?raw';
+import marker from '../../../assets/doodle/marker.svg?raw';
+
+interface Props {
+  variant?: 'line' | 'marker';
+  size?: string;
+  class?: string;
+}
+
+const variants = { line, marker } as const;
+const { variant = 'line', size = '200px', class: className } = Astro.props;
+---
+
+<span
+  class:list={['doodle-underline', `doodle-underline--${variant}`, className]}
+  aria-hidden="true"
+  style={`--underline-width:${size}`}
+  set:html={variants[variant]}
+/>
+
+<style>
+  .doodle-underline {
+    display: block;
+    width: var(--underline-width);
+    color: var(--ink);
+  }
+
+  .doodle-underline :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+/**
+ * Обёртка doodle-стикера: позиция, поворот и «парение».
+ * Родитель обязан быть position: relative — стикер позиционируется абсолютно,
+ * поэтому не участвует в потоке и не двигает вёрстку (CLS = 0).
+ * «Парение» включается только там, где оно уместно: prefers-reduced-motion: no-preference и >= 768px.
+ */
+interface Props {
+  x?: string;
+  y?: string;
+  rotate?: number;
+  delay?: number;
+  class?: string;
+}
+
+const { x = '0px', y = '0px', rotate = 0, delay = 0, class: className } = Astro.props;
+---
+
+<div
+  class:list={['sticker', className]}
+  aria-hidden="true"
+  style={`--sticker-x:${x};--sticker-y:${y};--sticker-rotate:${rotate}deg;--sticker-delay:${delay}ms`}
+>
+  <div class="sticker__float"><slot /></div>
+</div>
+
+<style>
+  .sticker {
+    position: absolute;
+    top: var(--sticker-y);
+    left: var(--sticker-x);
+    z-index: 1;
+    transform: translate(-50%, -50%) rotate(var(--sticker-rotate));
+    pointer-events: none;
+  }
+
+  .sticker__float {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+    .sticker__float {
+      animation: sticker-float 7s ease-in-out infinite;
+      animation-delay: var(--sticker-delay);
+    }
+  }
+
+  @keyframes sticker-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+
+    50% {
+      transform: translate3d(0, -6px, 0);
+    }
+  }
+</style>

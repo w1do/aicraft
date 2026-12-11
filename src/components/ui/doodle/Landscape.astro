@@ -1,0 +1,60 @@
+---
+/**
+ * Пейзаж hero: слои тёплых холмов (опора — terrain-03 из media-assets, пути сглажены
+ * кривыми Безье), кофейные зёрна и листья нарисованы вручную, снизу растворение в --paper.
+ * Один инлайновый SVG, без растровых картинок. Позиционируется абсолютно внутри
+ * position: relative родителя и держит фиксированные пропорции — CLS не растёт.
+ */
+import landscape from '../../../assets/doodle/landscape.svg?raw';
+
+interface Props {
+  variant?: 'hero' | 'band';
+  id?: string;
+  class?: string;
+}
+
+const { variant = 'hero', id = 'hero', class: className } = Astro.props;
+const markup = landscape.replaceAll('__LANDSCAPE_ID__', `landscape-fade-${id}`);
+---
+
+<div
+  class:list={['landscape', `landscape--${variant}`, className]}
+  aria-hidden="true"
+  set:html={markup}
+/>
+
+<style>
+  .landscape {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .landscape--hero {
+    aspect-ratio: 1440 / 460;
+  }
+
+  .landscape--band {
+    height: 220px;
+  }
+
+  .landscape :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .landscape--hero :global(svg) {
+    height: 100%;
+  }
+
+  .landscape--band :global(svg) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+</style>

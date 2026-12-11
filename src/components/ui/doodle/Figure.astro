@@ -1,0 +1,44 @@
+---
+/**
+ * Пиктограммы ниш: 4 иллюстрации из библиотеки media-assets (библиотека MCP),
+ * оптимизированы svgo и перекрашены в currentColor.
+ * Размер задаётся пропом, пропорции — viewBox (квадрат), сдвига вёрстки нет.
+ */
+import rocket from '../../../assets/doodle/figure-rocket.svg?raw';
+import megaphone from '../../../assets/doodle/figure-megaphone.svg?raw';
+import freelancer from '../../../assets/doodle/figure-freelancer.svg?raw';
+import cart from '../../../assets/doodle/figure-cart.svg?raw';
+
+export type FigureName = 'rocket' | 'megaphone' | 'freelancer' | 'cart';
+
+interface Props {
+  name: FigureName;
+  size?: string;
+  class?: string;
+}
+
+const figures: Record<FigureName, string> = { rocket, megaphone, freelancer, cart };
+const { name, size = '96px', class: className } = Astro.props;
+---
+
+<span
+  class:list={['figure', `figure--${name}`, className]}
+  aria-hidden="true"
+  style={`--figure-size:${size}`}
+  set:html={figures[name]}
+/>
+
+<style>
+  .figure {
+    display: inline-block;
+    width: var(--figure-size);
+    color: var(--ink);
+    aspect-ratio: 1;
+  }
+
+  .figure :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

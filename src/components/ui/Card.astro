@@ -1,0 +1,59 @@
+---
+/**
+ * Карточка-поверхность (design.md D4, D5): light — белая с границей --line,
+ * cocoa — какао-панель, photo — медиа-фон с оверлеем контента. Hover-поднятие
+ * только токенами: тень --shadow-2 и сдвиг на 2px.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'light' | 'cocoa' | 'photo';
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
+  variant?: Variant;
+  /** Тег корневого элемента, если нужна семантика (article, li…). */
+  as?: string;
+  /** Ссылка: тогда корневой элемент — <a>, карточка становится кликабельной. */
+  href?: string;
+  class?: string;
+}
+
+const { variant = 'light', as, href, class: className, ...attrs } = Astro.props;
+
+const variants: Record<Variant, string> = {
+  light: 'card-light hover:-translate-y-0.5',
+  cocoa: 'card-cocoa',
+  photo: 'relative overflow-hidden border border-line bg-paper-warm',
+};
+
+// Медиа-слот photo-варианта живёт под контентом; без него остаётся тёплая заливка.
+const hasMedia = variant === 'photo' && Astro.slots.has('media');
+
+const Tag = as ?? 'div';
+const classes = [variants[variant], className];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...attrs}>
+      {hasMedia && (
+        <div class="absolute inset-0 [&>img]:size-full [&>img]:object-cover">
+          <slot name="media" />
+        </div>
+      )}
+      <div class:list={[variant === 'photo' ? 'relative' : 'contents']}>
+        <slot />
+      </div>
+    </a>
+  ) : (
+    <Tag class:list={classes} {...attrs}>
+      {hasMedia && (
+        <div class="absolute inset-0 [&>img]:size-full [&>img]:object-cover">
+          <slot name="media" />
+        </div>
+      )}
+      <div class:list={[variant === 'photo' ? 'relative' : 'contents']}>
+        <slot />
+      </div>
+    </Tag>
+  )
+}

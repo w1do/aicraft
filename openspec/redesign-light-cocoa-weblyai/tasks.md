@@ -10,12 +10,12 @@
 - [x] 1.7 Переписать `.prose-landing` под светлую тему (текст `--ink-muted`, ссылки `--terracotta-ink`, код на `--paper-warm`, таблицы на `--line`). Результат: визуальная проверка `pnpm dev` поста блога.
 
 ## 2. Библиотека UI-примитивов
-- [ ] 2.1 Создать `src/components/ui/Button.astro` и `PillButton.astro` (primary/secondary/ghost, размеры 40/44/48px, состояния hover/active/focus-visible на светлом и какао). Результат: все кнопки проекта используют `var(--…)`, hex в кнопках отсутствует.
-- [ ] 2.2 Создать `Chip.astro` (пилюля-селект на нативном `<select>`), `Badge.astro` (live/soon), `IconButton.astro` (круглая стрелка с `aria-label` и `disabled`). Результат: чипс открывается с клавиатуры, цель ≥ 44px.
-- [ ] 2.3 Создать `Card.astro` (light/cocoa/photo варианты), `Section.astro` (`light`/`soft`/`cocoa`, id, `--section-py`), `Container.astro` (1200px, gutter, 12 колонок). Результат: секции блоков не содержат собственных `max-w-6xl`/`py-16`.
-- [ ] 2.4 Создать doodle-набор `Sticker.astro`, `SelectionFrame.astro`, `TrafficPill.astro`, `HandwrittenTag.astro`, `Figure.astro` (4 пиктограммы), `SparkLogo.astro`. Результат: у всех `aria-hidden="true"`, `currentColor`, штрих 2px.
-- [ ] 2.5 Создать `Landscape.astro` — пейзаж слоями (холмы, зёрна, листья) с растворением в `--paper`; без растровых картинок. Результат: суммарный вес SVG-декора hero ≤ 40 КБ исходно (≤ 12 КБ gzip) по `du`/`gzip -c`.
-- [ ] 2.6 Создать `Carousel.astro`: scroll-snap, `aria-roledescription="carousel"`, prev/next через `scrollBy`, `disabled` на краях, свайп, без JS-библиотек. Результат: клавиатура Tab/Enter/стрелки работают, `pnpm check:islands` не растёт от карусели.
+- [x] 2.1 Создать `src/components/ui/Button.astro` (primary/secondary/ghost/on-cocoa, размеры 44/48px, `href` → `<a>`, слоты иконок, состояния hover/active/focus-visible на светлом и какао; отдельный `PillButton` не заводится — варианты живут в одном компоненте). Результат: все кнопки проекта используют `var(--…)`, hex в кнопках отсутствует.
+- [x] 2.2 Создать `Chip.astro` (пилюля-селект на нативном `<select>`), `Badge.astro` (live/soon), `IconButton.astro` (круглая стрелка с `aria-label` и `disabled`). Результат: чипс открывается с клавиатуры, цель ≥ 44px.
+- [x] 2.3 Создать `Card.astro` (light/cocoa/photo варианты), `Section.astro` (`light`/`soft`/`cocoa`, id, `--section-py`), `Container.astro` (1200px, gutter, 12 колонок). Результат: секции блоков не содержат собственных `max-w-6xl`/`py-16`.
+- [x] 2.4 Создать doodle-набор `Sticker.astro`, `SelectionFrame.astro`, `TrafficPill.astro`, `HandwrittenTag.astro`, `Figure.astro` (4 пиктограммы), `SparkLogo.astro`. Результат: у всех `aria-hidden="true"`, `currentColor`, штрих 2px.
+- [x] 2.5 Создать `Landscape.astro` — пейзаж слоями (холмы, зёрна, листья) с растворением в `--paper`; без растровых картинок. Результат: суммарный вес SVG-декора hero ≤ 40 КБ исходно (≤ 12 КБ gzip) по `du`/`gzip -c`.
+- [x] 2.6 Создать `Carousel.astro`: scroll-snap, `aria-roledescription="carousel"`, prev/next через `scrollBy`, `disabled` на краях, свайп, без JS-библиотек. Результат: клавиатура Tab/Enter/стрелки работают, `pnpm check:islands` не растёт от карусели.
 
 ## 3. Шапка, подвал, мобильное меню
 - [ ] 3.1 Переверстать `src/components/blocks/Header.astro`: светлая sticky-шапка, `SparkLogo` + бренд, навигация по центру, «Войти» текстом на существующий `PANEL_URL` (новый маршрут не заводится), primary-пилюля CTA, переключатель RU/EN. Результат: `data-cta="header-home"` сохранён, h1/секции не затронуты, внешних ссылок кроме `PANEL_URL` нет.

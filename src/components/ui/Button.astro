@@ -1,0 +1,94 @@
+---
+/**
+ * Кнопка-пилюля светлой темы (design.md D4, D8.3): варианты primary / secondary /
+ * ghost / on-cocoa, размеры md (44px) и lg (48px). С `href` корневой элемент — <a>,
+ * иначе <button>. Иконки — слотами start/end; внешняя иконочная библиотека не нужна.
+ * Цвета, радиусы, тени и переходы — только токены из global.css.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'secondary' | 'ghost' | 'on-cocoa';
+type Size = 'md' | 'lg';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'class' | 'aria-disabled'> {
+  variant?: Variant;
+  size?: Size;
+  /** Ссылка: тогда корневой элемент — <a href>. */
+  href?: string;
+  /** Дополнительные классы на корневой элемент. */
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  class: className,
+  disabled,
+  type = 'button',
+  ...attrs
+} = Astro.props;
+
+// disabled у HTML-типов бывает строкой («disabled») — приводим к boolean один раз.
+const isDisabled = Boolean(disabled);
+
+const base =
+  'inline-flex select-none items-center justify-center gap-2 rounded-pill font-medium leading-none transition-[background-color,border-color,color,box-shadow] duration-[var(--transition-fast)] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50';
+
+const variants: Record<Variant, string> = {
+  // Пилюля на действии: самый тёмный какао, белый текст (контраст 17.5:1).
+  primary: 'bg-primary text-primary-foreground shadow-1 hover:bg-primary-hover active:bg-cocoa-950',
+  // Вторая по важности: белая поверхность с границей --line-strong.
+  secondary: 'border border-line-strong bg-paper text-ink hover:border-ink/25 hover:bg-paper-soft',
+  ghost: 'bg-transparent text-ink hover:bg-paper-warm',
+  // Белая пилюля на какао-секции, focus-кольцо — токен для тёмного фона.
+  'on-cocoa':
+    'bg-paper text-cocoa-900 shadow-1 hover:bg-sand focus-visible:outline-ring-on-cocoa',
+};
+
+const sizes: Record<Size, string> = {
+  md: 'h-11 px-5 text-sm',
+  lg: 'h-12 px-7 text-base',
+};
+
+const classes = [base, variants[variant], sizes[size], className];
+---
+
+{
+  // У ссылки нет disabled: неактивное состояние — aria-disabled и выход из tab-порядка.
+  href ? (
+    <a
+      href={href}
+      class:list={classes}
+      aria-disabled={isDisabled || undefined}
+      tabindex={isDisabled ? -1 : undefined}
+      {...attrs}
+    >
+      {Astro.slots.has('start') && (
+        <span class="inline-flex shrink-0 items-center">
+          <slot name="start" />
+        </span>
+      )}
+      <span class="truncate"><slot /></span>
+      {Astro.slots.has('end') && (
+        <span class="inline-flex shrink-0 items-center">
+          <slot name="end" />
+        </span>
+      )}
+    </a>
+  ) : (
+    <button type={type} disabled={isDisabled} class:list={classes} {...attrs}>
+      {Astro.slots.has('start') && (
+        <span class="inline-flex shrink-0 items-center">
+          <slot name="start" />
+        </span>
+      )}
+      <span class="truncate"><slot /></span>
+      {Astro.slots.has('end') && (
+        <span class="inline-flex shrink-0 items-center">
+          <slot name="end" />
+        </span>
+      )}
+    </button>
+  )
+}

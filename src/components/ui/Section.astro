@@ -1,0 +1,45 @@
+---
+/**
+ * Секция страницы (design.md D4, D5, D8.15): вертикальный ритм --section-py,
+ * тона light / soft / cocoa. С флагом frame содержимое лежит белым «листом»
+ * на лавандовой подложке --frame, и собственный Container внутри не нужен:
+ * отступы листа уже равны --gutter.
+ */
+import Container from './Container.astro';
+
+type Tone = 'light' | 'soft' | 'cocoa';
+
+interface Props {
+  tone?: Tone;
+  /** Якорь секции (#channels, #lead…): цель навигации. */
+  id?: string;
+  frame?: boolean;
+  class?: string;
+}
+
+const { tone = 'light', id, frame = false, class: className } = Astro.props;
+
+// .section-light/.section-cocoa из stage-1 держат фон и padding-block; soft — та же
+// светлая секция с тёплой подложкой (утилита перекрывает фон компонента).
+const tones: Record<Tone, string> = {
+  light: 'section-light',
+  soft: 'section-light bg-paper-soft',
+  cocoa: 'section-cocoa',
+};
+---
+
+<section id={id} class:list={[frame ? 'bg-frame py-3 sm:py-6' : tones[tone], className]}>
+  {
+    frame ? (
+      <div class="mx-auto w-full max-w-[calc(var(--container-max)+2*var(--gutter))] px-2 sm:px-4">
+        <div class="rounded-xl bg-paper px-[var(--gutter)] py-[var(--section-py)] shadow-1 text-ink">
+          <slot />
+        </div>
+      </div>
+    ) : (
+      <Container>
+        <slot />
+      </Container>
+    )
+  }
+</section>

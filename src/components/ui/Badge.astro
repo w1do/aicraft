@@ -1,0 +1,37 @@
+---
+/**
+ * Бейдж-пилюля (design.md D2, D5): live — «Работает» на --success, soon — «Скоро»
+ * на --paper-warm, neutral — служебная метка. Текстовые пары проверены на AA:
+ * белый на --success 5.04:1, --warning на --paper-warm 4.85:1, --ink-muted на --paper 5.90:1.
+ */
+
+type Variant = 'live' | 'soon' | 'neutral';
+
+interface Props {
+  variant?: Variant;
+  class?: string;
+}
+
+const { variant = 'neutral', class: className } = Astro.props;
+
+const variants: Record<Variant, string> = {
+  live: 'border-transparent bg-success text-primary-foreground',
+  soon: 'border-transparent bg-paper-warm text-warning',
+  neutral: 'border-line bg-paper text-ink-muted',
+};
+---
+
+<span
+  class:list={[
+    'inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 text-sm font-medium leading-none',
+    variants[variant],
+    className,
+  ]}
+>
+  {
+    variant === 'live' && (
+      <span class="size-1.5 rounded-full bg-primary-foreground" aria-hidden="true" />
+    )
+  }
+  <slot />
+</span>

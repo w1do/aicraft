@@ -1,0 +1,27 @@
+---
+/**
+ * Контейнер контента (design.md D4): 1200px, боковые отступы --gutter,
+ * по флагу grid — 12-колоночная сетка с --grid-gap. Секции больше не задают
+ * собственные max-w-6xl: ширину держит контейнер.
+ */
+interface Props {
+  /** Тег корневого элемента (section, div…). */
+  as?: string;
+  /** 12-колоночная сетка: дети раскладываются через col-span-*. */
+  grid?: boolean;
+  class?: string;
+}
+
+const { as, grid = false, class: className } = Astro.props;
+const Tag = as ?? 'div';
+---
+
+<Tag
+  class:list={[
+    'mx-auto w-full max-w-page px-[var(--gutter)]',
+    grid && 'grid grid-cols-12 gap-[var(--grid-gap)]',
+    className,
+  ]}
+>
+  <slot />
+</Tag>

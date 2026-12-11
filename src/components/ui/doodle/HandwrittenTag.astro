@@ -1,0 +1,56 @@
+---
+/**
+ * Рукописная плашка-подпись: рамка нарисована SVG-штрихом (hand-drawn-30 из media-assets),
+ * текст — обычный Onest курсивом, отдельный рукописный шрифт не подгружается.
+ */
+import tagFrame from '../../../assets/doodle/tag-frame.svg?raw';
+
+interface Props {
+  label: string;
+  rotate?: number;
+  class?: string;
+}
+
+const { label, rotate = -2, class: className } = Astro.props;
+---
+
+<span
+  class:list={['handwritten-tag', className]}
+  aria-hidden="true"
+  style={`--tag-rotate:${rotate}deg`}
+>
+  <span class="handwritten-tag__frame" set:html={tagFrame} />
+  <span class="handwritten-tag__text">{label}</span>
+</span>
+
+<style>
+  .handwritten-tag {
+    position: relative;
+    display: inline-block;
+    padding: 7px 22px;
+    color: var(--ink);
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: rotate(var(--tag-rotate));
+  }
+
+  .handwritten-tag__frame {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .handwritten-tag__frame :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .handwritten-tag__text {
+    position: relative;
+  }
+</style>
