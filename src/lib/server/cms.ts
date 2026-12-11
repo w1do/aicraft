@@ -1,7 +1,9 @@
 import type { ApiClient, EntriesQuery, PostsQuery, QueryParams } from '../api/client';
 import type { Category, CollectionEntry, Company, ContentPage, Envelope, Post } from '../api/types';
+import { ApiError } from '../api/errors';
 import { serverApi } from '../api/server';
 import { entryLocale } from '../content/entry';
+import { hubPageSlug, type Locale } from '../routes';
 import { apiCache } from './cache';
 
 /**
@@ -35,6 +37,21 @@ async function cached<T>(
 
 export function getPage(slug: string, client?: ApiClient): Promise<ContentPage> {
   return cached(`/api/v1/content/pages/${encodeURIComponent(slug)}`, undefined, [tags.page(slug)], (api) => api.page(slug), client);
+}
+
+/**
+ * Хаб локали: своя страница на свой slug (у платформы slug глобально уникален),
+ * поэтому EN-хаб читается из assistant-en. null — страницы нет, она не опубликована
+ * или заведена не в этой локали.
+ */
+export async function getHubPage(locale: Locale, client?: ApiClient): Promise<ContentPage | null> {
+  try {
+    const page = await getPage(hubPageSlug(locale), client);
+    return page.status === 'published' && page.locale === locale ? page : null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 export function getPosts(query: PostsQuery = {}, client?: ApiClient): Promise<Envelope<Post[]>> {

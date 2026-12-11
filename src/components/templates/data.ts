@@ -19,7 +19,8 @@ import {
 import type { AnalyticsConfig } from '../../lib/api/types';
 import { serverApi } from '../../lib/api/server';
 import { apiCache } from '../../lib/server/cache';
-import { getCategories, getPage, getPost, getPosts, listEntries, listPosts } from '../../lib/server/cms';
+import { getCategories, getHubPage, getPost, getPosts, listEntries, listPosts } from '../../lib/server/cms';
+import { recordFromPage, type SeoRecord } from '../../lib/seo/record';
 import { crossPath, featurePath, landingPath, nichePath, postPath } from './links';
 
 /**
@@ -75,14 +76,20 @@ export async function loadAnalyticsConfig(): Promise<AnalyticsConfig | null> {
   }
 }
 
-/** Хаб: страницы может ещё не быть в CMS — это 404 страницы, а не ошибка сервера. */
-export async function loadHubPage(): Promise<ContentPage | null> {
-  try {
-    return await getPage('assistant');
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
+/**
+ * Хаб локали: страницы может ещё не быть в CMS — это 404 страницы, а не ошибка сервера.
+ * У каждой локали свой slug (RU — assistant, EN — assistant-en), адрес строит links.hubPath.
+ */
+export function loadHubPage(locale: Locale): Promise<ContentPage | null> {
+  return getHubPage(locale);
+}
+
+/**
+ * Запись хаба для метатегов: canonical приходит из адреса страницы (routes.ts), а не из
+ * платформы, иначе EN-хаб канонизировался бы на служебный /docs/assistant-en.
+ */
+export function hubRecord(page: ContentPage): SeoRecord {
+  return { ...recordFromPage(page), canonical: null };
 }
 
 export type LandingScope =

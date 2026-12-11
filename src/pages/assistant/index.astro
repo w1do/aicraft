@@ -2,12 +2,11 @@
 import ErrorPage from '../../components/ErrorPage.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LandingHub from '../../components/templates/LandingHub.astro';
-import { loadCatalogs, loadHubPage } from '../../components/templates/data';
+import { hubRecord, loadCatalogs, loadHubPage } from '../../components/templates/data';
 import { blogPath, hubPath, landingPath, nichePath } from '../../components/templates/links';
-import { breadcrumbItems, loadCompany, pageHead } from '../../components/templates/seo';
+import { breadcrumbItems, hubAlternates, loadCompany, pageHead } from '../../components/templates/seo';
 import type { Locale } from '../../lib/slots';
 import { channelCards, nicheCards, pageContent, uiText } from '../../lib/slots';
-import { recordFromPage } from '../../lib/seo/record';
 
 export const prerender = false;
 
@@ -15,9 +14,10 @@ const locale: Locale = 'ru';
 const text = uiText(locale);
 
 // Хаб — Markdown-страница CMS slug "assistant"; пока её нет в публикации, отдаём 404.
-const [catalogs, page] = await Promise.all([loadCatalogs(), loadHubPage()]);
+// EN-хаб — отдельная страница "assistant-en": она даёт пару для hreflang и переключателя.
+const [catalogs, page, enPage] = await Promise.all([loadCatalogs(), loadHubPage(locale), loadHubPage('en')]);
 
-const found = page !== null && page.status === 'published';
+const found = page !== null;
 if (!found) {
   Astro.response.status = 404;
   Astro.response.statusText = 'Not Found';
@@ -31,12 +31,13 @@ const head =
   found && page
     ? pageHead(
         {
-          record: recordFromPage(page),
+          record: hubRecord(page),
           path,
           locale,
           crumbs: breadcrumbItems([{ label: text.breadcrumbs.home, href: path }], path),
           faq: content?.faq ?? [],
           app: true,
+          alternates: hubAlternates({ ru: true, en: enPage !== null }),
         },
         company,
       )

@@ -16,7 +16,7 @@ function sources(overrides: Partial<SitemapSources> = {}): SitemapSources {
     entries: async () => [],
     posts: async () => [],
     categories: async () => [category(26, 'guides')],
-    hub: async () => seoRecord(),
+    hubs: async () => [seoRecord()],
     ...overrides,
   };
 }
@@ -88,7 +88,7 @@ describe('collectSitemap', () => {
   });
 
   it('не включает блог без опубликованных постов и страницу хаба без записи', async () => {
-    const pages = await collectSitemap(sources({ hub: async () => null }), SITE);
+    const pages = await collectSitemap(sources({ hubs: async () => [] }), SITE);
     expect(pages.ru).toEqual([]);
     expect(pages.en).toEqual([]);
   });

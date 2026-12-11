@@ -2,26 +2,26 @@
 import ErrorPage from '../../../components/ErrorPage.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LandingHub from '../../../components/templates/LandingHub.astro';
-import { loadCatalogs, loadHubPage } from '../../../components/templates/data';
+import { hubRecord, loadCatalogs, loadHubPage } from '../../../components/templates/data';
 import { hubPath, landingPath, nichePath } from '../../../components/templates/links';
-import { loadCompany, pageHead } from '../../../components/templates/seo';
+import { hubAlternates, loadCompany, pageHead } from '../../../components/templates/seo';
 import type { Locale } from '../../../lib/slots';
 import { channelCard, nicheCard, pageContent, uiText } from '../../../lib/slots';
-import { recordFromPage } from '../../../lib/seo/record';
 
 export const prerender = false;
 
 const locale: Locale = 'en';
 
-const page = await loadHubPage();
+// EN-хаб — отдельная страница CMS "assistant-en": slug страниц платформы уникален глобально.
+const [page, ruPage] = await Promise.all([loadHubPage(locale), loadHubPage('ru')]);
 
-// EN-хаб существует, только если в CMS есть EN-версия страницы "assistant".
-// Нет перевода — 301 на RU-адрес; нет самой страницы — 404.
-if (page && page.status === 'published' && page.locale !== locale) {
+// EN-хаб существует, только если страница "assistant-en" опубликована.
+// Нет перевода — 301 на RU-адрес; нет и RU-хаба — 404, редирект вёл бы в пустоту.
+if (!page && ruPage !== null) {
   return Astro.redirect(hubPath('ru'), 301);
 }
 
-const translated = page !== null && page.status === 'published' && page.locale === locale;
+const translated = page !== null;
 if (!translated) {
   Astro.response.status = 404;
   Astro.response.statusText = 'Not Found';
@@ -34,7 +34,17 @@ const catalogs = translated ? await loadCatalogs() : null;
 const company = translated ? await loadCompany() : null;
 const head =
   translated && page && content
-    ? pageHead({ record: recordFromPage(page), path, locale, faq: content.faq, app: true }, company)
+    ? pageHead(
+        {
+          record: hubRecord(page),
+          path,
+          locale,
+          faq: content.faq,
+          app: true,
+          alternates: hubAlternates({ ru: true, en: true }),
+        },
+        company,
+      )
     : null;
 
 const channels = (catalogs?.en.channels ?? []).map((entry) => {

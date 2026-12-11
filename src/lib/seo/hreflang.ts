@@ -1,4 +1,4 @@
-import { absoluteUrl, DEFAULT_LOCALE, isLocale, type Locale } from '../routes';
+import { absoluteUrl, DEFAULT_LOCALE, isLocale, pathFor, SITE_LOCALES, type Locale } from '../routes';
 import type { MetaAlternate } from './meta';
 
 /**
@@ -14,6 +14,24 @@ export interface Translatable {
   locale: string;
   translationGroup: string | null | undefined;
   path: string;
+}
+
+/** Что из хаба опубликовано: пара существует, только когда обе страницы в CMS живые. */
+export interface HubPages {
+  ru: boolean;
+  en: boolean;
+}
+
+/**
+ * Пары хаба: RU и EN — разные страницы CMS (slug уникален глобально), поэтому
+ * translation_group их не связывает и пару даёт наличие обеих публикаций.
+ */
+export function hubTranslationPairs(pages: HubPages): TranslationPair[] {
+  const pairs: TranslationPair[] = [];
+  for (const locale of SITE_LOCALES) {
+    if (pages[locale]) pairs.push({ locale, path: pathFor('hub', {}, locale) });
+  }
+  return pairs;
 }
 
 /** Пары переводов одной записи: текущая запись и её группы в других локалях. */

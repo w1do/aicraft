@@ -1,5 +1,5 @@
-import { ApiError } from '../api/errors';
-import { getCategories, getPage, listEntries, listPosts } from '../server/cms';
+import { SITE_LOCALES } from '../routes';
+import { getCategories, getHubPage, listEntries, listPosts } from '../server/cms';
 import type { SeoRecord } from './record';
 import { recordFromPage } from './record';
 import type { SitemapCollection, SitemapSources } from './sitemap';
@@ -9,14 +9,17 @@ import type { SitemapCollection, SitemapSources } from './sitemap';
  * sitemap-ru.xml, sitemap-en.xml и rss.xml не ходят в API напрямую.
  */
 
-/** Хаб /assistant: страницы может не быть в CMS — это не ошибка, просто пусто. */
-export async function getHubRecord(): Promise<SeoRecord | null> {
-  try {
-    return recordFromPage(await getPage('assistant'));
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
+/**
+ * Хабы обеих локалей: RU — страница assistant, EN — assistant-en. Отсутствие страницы
+ * не ошибка: в карту попадут только опубликованные, каждая по своему адресу локали.
+ */
+export async function getHubRecords(): Promise<SeoRecord[]> {
+  const records: SeoRecord[] = [];
+  for (const locale of SITE_LOCALES) {
+    const page = await getHubPage(locale);
+    if (page) records.push(recordFromPage(page));
   }
+  return records;
 }
 
 export function cmsSitemapSources(): SitemapSources {
@@ -24,6 +27,6 @@ export function cmsSitemapSources(): SitemapSources {
     entries: (collection: SitemapCollection, locale) => listEntries(collection, { locale }),
     posts: (locale) => listPosts(locale),
     categories: () => getCategories(),
-    hub: () => getHubRecord(),
+    hubs: () => getHubRecords(),
   };
 }

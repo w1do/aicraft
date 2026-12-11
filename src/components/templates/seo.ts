@@ -2,7 +2,13 @@ import { SITE_URL } from 'astro:env/server';
 import { ApiError } from '../../lib/api/errors';
 import type { Company } from '../../lib/api/types';
 import type { FaqItem } from '../../lib/content/markdown';
-import { hreflangAlternates, translationPairs, type Translatable } from '../../lib/seo/hreflang';
+import {
+  hreflangAlternates,
+  hubTranslationPairs,
+  translationPairs,
+  type HubPages,
+  type Translatable,
+} from '../../lib/seo/hreflang';
 import {
   articleJsonLd,
   breadcrumbJsonLd,
@@ -45,6 +51,8 @@ export interface HeadInput {
   app?: boolean;
   /** Пары переводов (включая текущую страницу) для hreflang. */
   translations?: Translatable[];
+  /** Готовые alternates: хаб связывают две разные страницы CMS, а не translation_group. */
+  alternates?: MetaAlternate[];
   noindex?: boolean;
 }
 
@@ -59,6 +67,7 @@ export async function loadCompany(): Promise<Company | null> {
 }
 
 function alternatesFor(input: HeadInput): MetaAlternate[] {
+  if (input.alternates) return input.alternates;
   const current: Translatable = {
     locale: input.locale,
     translationGroup: input.record.translationGroup,
@@ -66,6 +75,11 @@ function alternatesFor(input: HeadInput): MetaAlternate[] {
   };
   const pairs = translationPairs(current, input.translations ?? []);
   return hreflangAlternates(pairs, SITE_URL);
+}
+
+/** hreflang хаба: пара RU/EN, пока опубликованы обе страницы; одинокая — без alternates. */
+export function hubAlternates(pages: HubPages): MetaAlternate[] {
+  return hreflangAlternates(hubTranslationPairs(pages), SITE_URL);
 }
 
 export function pageHead(input: HeadInput, company: Company | null): PageHead {

@@ -15,6 +15,15 @@ export const LOCALES = SITE_LOCALES;
 
 export type RouteKind = 'hub' | 'channel' | 'niche' | 'combo' | 'feature' | 'blog' | 'blogCategory' | 'post';
 
+/**
+ * Слаг страницы хаба в CMS по локали: slug страниц платформы уникален глобально,
+ * поэтому EN-хаб — отдельная страница assistant-en, а адрес у неё всё равно /en/assistant.
+ */
+export const HUB_PAGE_SLUGS: Record<Locale, string> = {
+  ru: 'assistant',
+  en: 'assistant-en',
+};
+
 export interface RouteParams {
   channel?: string | undefined;
   niche?: string | undefined;
@@ -40,6 +49,11 @@ export interface KnownSlugs {
 
 export function isLocale(value: unknown): value is Locale {
   return value === 'ru' || value === 'en';
+}
+
+/** Слаг страницы хаба для локали; адрес страницы при этом общий: pathFor('hub', {}, locale). */
+export function hubPageSlug(locale: Locale): string {
+  return HUB_PAGE_SLUGS[locale];
 }
 
 function encodeSegment(value: string | undefined, field: string): string {

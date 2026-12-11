@@ -19,8 +19,8 @@ export interface SitemapSources {
   entries(collection: SitemapCollection, locale: Locale): Promise<CollectionEntry[]>;
   posts(locale: Locale): Promise<Post[]>;
   categories(): Promise<Category[]>;
-  /** Страница хаба /assistant; null — страницы ещё нет в CMS. */
-  hub?(): Promise<SeoRecord | null>;
+  /** Опубликованные страницы хаба (RU и EN — разные страницы CMS); пусто — их ещё нет. */
+  hubs?(): Promise<SeoRecord[]>;
 }
 
 export interface SitemapUrl {
@@ -157,16 +157,22 @@ function blogDrafts(posts: PostDrafts, locale: Locale): Draft[] {
   return drafts;
 }
 
-function hubDrafts(hub: SeoRecord | null): Draft[] {
-  if (!hub || !isLocale(hub.locale) || !recordPasses(hub)) return [];
-  return [
-    {
+/**
+ * Хабы: каждый идёт своим адресом локали (/assistant, /en/assistant), а общий ключ
+ * связывает их в hreflang-пару; второй раз в своей карте адрес не появляется.
+ */
+function hubDrafts(hubs: SeoRecord[]): Draft[] {
+  const drafts: Draft[] = [];
+  for (const hub of hubs) {
+    if (!isLocale(hub.locale) || !recordPasses(hub)) continue;
+    drafts.push({
       locale: hub.locale,
       path: pathFor('hub', {}, hub.locale),
-      key: `hub:${hub.translationGroup ?? 'assistant'}`,
+      key: 'hub',
       lastmod: lastmod(hub.publishedAt),
-    },
-  ];
+    });
+  }
+  return drafts;
 }
 
 function withAlternates(drafts: Draft[], siteUrl: string): SitemapUrl[] {
@@ -209,7 +215,7 @@ export async function collectSitemap(
     drafts.push(...postsByLocale[locale].items);
     drafts.push(...blogDrafts(postsByLocale[locale], locale));
   }
-  drafts.push(...hubDrafts(sources.hub ? await sources.hub() : null));
+  drafts.push(...hubDrafts(sources.hubs ? await sources.hubs() : []));
 
   const urls = withAlternates(drafts, siteUrl);
   const origin = siteUrl.replace(/\/+$/, '');
