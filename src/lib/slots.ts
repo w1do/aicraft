@@ -1,9 +1,9 @@
 import type { CollectionEntry, ContentPage, Post } from './api/types';
 import { entryLocale, entryMedia, entryRouteSlug, entryString } from './content/entry';
 import { markdownToPlainText, parseFaq, parseList, slugifyHeading, type FaqItem } from './content/markdown';
-import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from './routes';
+import { DEFAULT_LOCALE, isLocale, type Locale } from './routes';
 
-export { DEFAULT_LOCALE, LOCALES, isLocale };
+export { DEFAULT_LOCALE, isLocale };
 export type { Locale, FaqItem };
 
 /**
@@ -16,9 +16,6 @@ export type { Locale, FaqItem };
  */
 
 export type ChannelStatus = 'live' | 'soon';
-
-/** Коллекции платформы, из которых собираются страницы кластеров. */
-export type EntryCollection = 'channels' | 'niches' | 'combos' | 'features';
 
 // ── Модель контента ───────────────────────────────────────────────────────────
 
@@ -473,10 +470,6 @@ export function channelCards(entries: CollectionEntry[]): ChannelCard[] {
 
 export function nicheCards(entries: CollectionEntry[]): NicheCard[] {
   return entries.map(nicheCard);
-}
-
-export function crossCards(entries: CollectionEntry[]): CrossCard[] {
-  return entries.map(crossCard);
 }
 
 // ── Реестр шаблонов: секция → компонент → поля API ────────────────────────────

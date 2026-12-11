@@ -1,4 +1,4 @@
-import { absoluteUrl, pathFor, type Locale } from '../../lib/routes';
+import { pathFor, type Locale } from '../../lib/routes';
 
 /**
  * Адреса лендинга в терминах блоков и шаблонов.
@@ -42,14 +42,4 @@ export function categoryPath(locale: Locale, slug: string): string {
 
 export function postPath(locale: Locale, category: string, slug: string): string {
   return pathFor('post', { category, slug }, locale);
-}
-
-/** Абсолютный адрес от origin сайта — для JSON-LD и канониклов. */
-export function siteUrl(path: string, origin: string): string {
-  return absoluteUrl(path, origin);
-}
-
-/** Видимая цепочка крошек; данные для BreadcrumbList собираются из неё же. */
-export function crumbHome(locale: Locale, label: string): Crumb {
-  return { label, href: hubPath(locale) };
 }
