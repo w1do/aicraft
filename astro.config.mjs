@@ -49,7 +49,7 @@ export default defineConfig({
   integrations: [react()],
   build: {
     assets: '_astro',
-    inlineStylesheets: 'auto',
+    inlineStylesheets: 'always',
   },
   vite: {
     plugins: [tailwindcss()],

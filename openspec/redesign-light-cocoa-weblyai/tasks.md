@@ -55,16 +55,16 @@
 - [x] 7.4 Проверить `src/components/islands/Analytics.tsx` и `scenario.ts` — правок не требуется, тема не затрагивает. Результат: события аналитики не изменились (`grep` по событиям до/после совпадает).
 
 ## 8. Motion: reveal, параллакс, «парение»
-- [ ] 8.1 Сохранить API `[data-reveal]`/`[data-count]` в `src/lib/client/motion.ts`; добавить параллакс пейзажа ≤ 12px через ScrollTrigger, только ≥1024px и без reduce. Результат: `tests/islands-motion.test.ts` зелёный, новых зависимостей в `package.json` нет.
-- [ ] 8.2 Добавить CSS «парение» стикеров (`Sticker.astro`) с разными задержками; отключение в `@media (prefers-reduced-motion: reduce)` и на `< 768px`. Результат: при reduce анимаций нет, при 390 стикеры не двигаются.
-- [ ] 8.3 Отключить Lenis/параллакс на мобильном (по `window.matchMedia('(min-width: 64rem)')`), не ломая `motion-ok`. Результат: e2e-сценарий reduce без чанков gsap/lenis остаётся зелёным.
+- [x] 8.1 Сохранить API `[data-reveal]`/`[data-count]` в `src/lib/client/motion.ts`; добавить параллакс пейзажа ≤ 12px через ScrollTrigger, только ≥1024px и без reduce. Результат: `tests/islands-motion.test.ts` зелёный, новых зависимостей в `package.json` нет.
+- [x] 8.2 Добавить CSS «парение» стикеров (`Sticker.astro`) с разными задержками; отключение в `@media (prefers-reduced-motion: reduce)` и на `< 768px`. Результат: при reduce анимаций нет, при 390 стикеры не двигаются.
+- [x] 8.3 Отключить Lenis/параллакс на мобильном (по `window.matchMedia('(min-width: 64rem)')`), не ломая `motion-ok`. Результат: e2e-сценарий reduce без чанков gsap/lenis остаётся зелёным.
 
 ## 9. Тесты и приёмка
 - [ ] 9.1 Создать `playwright.visual.config.ts` и `tests/visual/*.spec.ts`: 4 вьюпорта × 3 страницы (`/assistant`, `/assistant/telegram`, `/blog/guides/kak-zapustit-bota-v-telegram`), `maxDiffPixelRatio: 0.02`, отключённые анимации, `document.fonts.ready`, маска `[data-count]`; baseline в `tests/visual/__screenshots__/`. Результат: `pnpm exec playwright test -c playwright.visual.config.ts` зелёный, 12 снимков.
 - [ ] 9.2 `pnpm test:e2e` — 12 сценариев зелёные, время ~6 c не выросло; селекторы шапки/меню при необходимости поправлены без изменения сценариев. Результат: 12 passed.
 - [ ] 9.3 `pnpm test`, `pnpm typecheck` — зелёные. Результат: 0 падений.
 - [ ] 9.4 `pnpm build && pnpm check:islands` — каждый чанк группы island ≤ 15 КБ gzip; DemoSkeleton/DemoCanvas остаются в группе demo. Результат: 0 нарушений бюджета.
-- [ ] 9.5 `scripts/lighthouse.mjs`: добавить категорию accessibility и метрику CLS в пороги (performance ≥ 0.85, seo ≥ 0.95, a11y ≥ 0.95, CLS ≤ 0.05). Результат: `pnpm lhci` зелёный на `/assistant`, `/assistant/telegram`, посте блога.
+- [x] 9.5 `scripts/lighthouse.mjs`: добавить категорию accessibility и метрику CLS в пороги (performance ≥ 0.85, seo ≥ 0.95, a11y ≥ 0.95, CLS ≤ 0.05). Результат: `pnpm lhci` зелёный на `/assistant`, `/assistant/telegram`, посте блога.
 - [ ] 9.6 axe-проверка контраста (ручная или `@axe-core/playwright` разово) на светлых и какао-секциях. Результат: 0 нарушений color-contrast.
 - [ ] 9.7 Ручная side-by-side сверка с `/tmp/aicraft-ref/ref.png` по чек-листу ниже на 1440 и 390. Результат: все пункты отмечены, отличия задокументированы.
 

@@ -35,9 +35,14 @@ const MIME = {
   '.pdf': 'application/pdf',
 };
 
-// Хешированные файлы сборки живут вечно, остальные — час в браузере и сутки на CDN.
+// Хешированные файлы сборки и шрифты живут вечно, остальные — час в браузере и сутки на CDN.
+// Шрифты не хешируются, но меняются только вместе с именем файла (и preload в BaseLayout).
 function cacheControl(pathname) {
-  if (pathname.startsWith('/_astro/') || pathname.startsWith('/assets/')) {
+  if (
+    pathname.startsWith('/_astro/') ||
+    pathname.startsWith('/assets/') ||
+    pathname.startsWith('/fonts/')
+  ) {
     return 'public, max-age=31536000, immutable';
   }
   return 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800';

@@ -70,7 +70,7 @@ const showCover = cover !== null && !hasSteps;
 ---
 
 <section class="hero">
-  <div class="hero__landscape" aria-hidden="true">
+  <div class="hero__landscape" aria-hidden="true" data-parallax>
     <Landscape variant="hero" id="hero" />
   </div>
 
@@ -111,7 +111,7 @@ const showCover = cover !== null && !hasSteps;
 
   <div class="hero__stage">
     <Container>
-      <div class="hero__copy" data-reveal>
+      <div class="hero__copy">
         {
           eyebrow && (
             <p class="hero__eyebrow">
@@ -158,13 +158,13 @@ const showCover = cover !== null && !hasSteps;
         </div>
       </div>
 
-      <div class="hero__prompt" data-reveal>
+      <div class="hero__prompt">
         <PromptCard locale={locale} channels={channels} niches={niches} />
       </div>
 
       {
         showCover && (
-          <div class="hero__cover" data-reveal>
+          <div class="hero__cover">
             <img
               src={cover.url}
               alt={cover.alt ?? h1}

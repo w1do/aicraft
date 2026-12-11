@@ -8,15 +8,16 @@ import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
 
 /**
- * Lighthouse на собранном сервере с мок-платформой: performance и seo страниц,
- * которые несут основную нагрузку (хаб, канал, пост).
+ * Lighthouse на собранном сервере с мок-платформой: performance, accessibility
+ * и seo страниц, которые несут основную нагрузку (хаб, канал, пост), плюс CLS.
  *
  *   pnpm lhci
  *   LH_PORT=4612 pnpm lhci
  *
  * Своя сборка (BACKEND_API вшивается в бандл) и свой порт — чтобы не пересекаться
  * с e2e и dev-сервером. Chrome берётся из Playwright: системный не нужен.
- * Пороги: performance ≥ 0.85, seo ≥ 0.95. Отчёты — .lighthouse/<slug>.json.
+ * Пороги: performance ≥ 0.85, accessibility ≥ 0.95, seo ≥ 0.95, CLS ≤ 0.05.
+ * Отчёты — .lighthouse/<slug>.json.
  */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,7 +25,8 @@ const APP_PORT = Number(process.env['LH_PORT'] ?? 4612);
 const MOCK_PORT = Number(process.env['LH_MOCK_PORT'] ?? 4611);
 const SITE_URL = process.env['SITE_URL'] || 'https://aicraft.agency';
 const API_KEY = process.env['E2E_API_KEY'] || 'pk_e2e_mock';
-const THRESHOLDS = { performance: 0.85, seo: 0.95 };
+const THRESHOLDS = { performance: 0.85, accessibility: 0.95, seo: 0.95, cls: 0.05 };
+const CATEGORIES = ['performance', 'accessibility', 'seo'];
 const URLS = ['/assistant', '/assistant/telegram', '/blog/guides/kak-zapustit-bota-v-telegram'];
 /**
  * Потолок ожидания загрузки. Страница не «затихает»: Lenis и GSAP держат rAF-цикл,
@@ -109,9 +111,13 @@ function percent(score) {
   return typeof score === 'number' ? score.toFixed(2) : '—';
 }
 
+function decimal(value) {
+  return typeof value === 'number' ? value.toFixed(3) : '—';
+}
+
 /** Аудиты с нулевым счётом: по ним видно, что именно просело. */
 function failedAudits(lhr) {
-  const refs = ['performance', 'seo'].flatMap((category) => lhr.categories[category]?.auditRefs ?? []);
+  const refs = CATEGORIES.flatMap((category) => lhr.categories[category]?.auditRefs ?? []);
   const seen = new Set();
   const failed = [];
   for (const ref of refs) {
@@ -122,6 +128,19 @@ function failedAudits(lhr) {
     failed.push(`${ref.id} (${percent(audit.score)})`);
   }
   return failed;
+}
+
+/** Строка таблицы: значение в своей колонке и пометка pass/fail по всем порогам. */
+function tableRow(row) {
+  const cells = [
+    row.url.padEnd(46),
+    percent(row.performance).padEnd(6),
+    percent(row.accessibility).padEnd(6),
+    percent(row.seo).padEnd(6),
+    decimal(row.cls).padEnd(8),
+    row.ok ? 'pass' : 'FAIL',
+  ];
+  return cells.join('');
 }
 
 async function main() {
@@ -170,7 +189,7 @@ async function main() {
     const runner = await lighthouse(target, {
       port: debugPort,
       output: 'json',
-      onlyCategories: ['performance', 'seo'],
+      onlyCategories: CATEGORIES,
       // Мобильный пресет Lighthouse по умолчанию: форма девайса, троттлинг и UA.
       logLevel: 'error',
       maxWaitForLoad: MAX_WAIT_FOR_LOAD_MS,
@@ -184,18 +203,27 @@ async function main() {
     const scores = {
       url,
       performance: lhr.categories.performance?.score ?? 0,
+      accessibility: lhr.categories.accessibility?.score ?? 0,
       seo: lhr.categories.seo?.score ?? 0,
+      cls: lhr.audits['cumulative-layout-shift']?.numericValue ?? Number.NaN,
     };
-    results.push({ ...scores, failed: failedAudits(lhr) });
-    if (scores.performance < THRESHOLDS.performance || scores.seo < THRESHOLDS.seo) violated = true;
+    const ok =
+      scores.performance >= THRESHOLDS.performance &&
+      scores.accessibility >= THRESHOLDS.accessibility &&
+      scores.seo >= THRESHOLDS.seo &&
+      typeof scores.cls === 'number' &&
+      scores.cls <= THRESHOLDS.cls;
+    results.push({ ...scores, ok, failed: failedAudits(lhr) });
+    if (!ok) violated = true;
   }
 
-  console.log('\nLighthouse (mobile, simulate), пороги performance ≥ 0.85, seo ≥ 0.95\n');
-  console.log('URL                                                     perf    seo');
-  console.log('-'.repeat(74));
+  console.log('\nLighthouse (mobile, simulate)');
+  console.log('пороги: performance ≥ 0.85, accessibility ≥ 0.95, seo ≥ 0.95, CLS ≤ 0.05\n');
+  console.log(['URL'.padEnd(46), 'perf'.padEnd(6), 'a11y'.padEnd(6), 'seo'.padEnd(6), 'CLS'.padEnd(8), 'итог'].join(''));
+  console.log('-'.repeat(84));
   for (const row of results) {
-    console.log(`${row.url.padEnd(54)}${percent(row.performance)}   ${percent(row.seo)}`);
-    if (row.failed.length > 0) console.log(`   аудиты: ${row.failed.slice(0, 6).join(', ')}`);
+    console.log(tableRow(row));
+    if (row.failed.length > 0) console.log(`   провалившиеся аудиты: ${row.failed.slice(0, 6).join('; ')}`);
   }
   console.log(`\nотчёты: ${path.relative(root, REPORT_DIR)}/*.json`);
 

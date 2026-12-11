@@ -15,7 +15,7 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
+import flowStyles from '@xyflow/react/dist/style.css?inline';
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { strings, type DemoStrings, type Locale, type ScenarioNodeKind } from '../../lib/client/i18n';
 import { NODE_ACCENT, PALETTE_KINDS, SCENARIO_EDGES, SCENARIO_NODES, type ScenarioEdgeKind } from './scenario';
@@ -36,6 +36,23 @@ interface ScenarioData extends Record<string, unknown> {
 }
 
 type ScenarioNode = Node<ScenarioData>;
+
+/**
+ * Стили React Flow приезжают строкой в этом же ленивом чанке и попадают в `<style>`,
+ * а не отдельным `<link>`: 15 KB библиотечного CSS нужны только демо-холсту, и на первом
+ * экране они зря блокировали рендер. Инжект идёт при вычислении модуля — до первого
+ * рендера FlowInner, поэтому холст появляется уже в теме проекта: без вспышки и CLS.
+ */
+function injectFlowStyles(): void {
+  if (typeof document === 'undefined') return;
+  if (document.querySelector('style[data-flow-styles]')) return;
+  const style = document.createElement('style');
+  style.dataset['flowStyles'] = '';
+  style.textContent = flowStyles;
+  document.head.append(style);
+}
+
+injectFlowStyles();
 
 const LINE = 'var(--line-strong)';
 const PRIMARY = 'var(--primary)';

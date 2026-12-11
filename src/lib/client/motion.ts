@@ -3,11 +3,13 @@ import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type Lenis from 'lenis';
 
 /**
- * Плавный скролл Lenis и появление секций GSAP ScrollTrigger для лендинга.
+ * Плавный скролл Lenis, появление секций и параллакс пейзажа на GSAP ScrollTrigger.
  * templates вызывают initMotion() из <script> в layout: модуль сам проверяет
  * prefers-reduced-motion и только тогда добавляет класс `motion-ok`,
  * грузит lenis и gsap (лениво, отдельными чанками) и включает анимации.
  * При reduce ничего не создаётся: ни Lenis, ни твины, ни скрывающий класс.
+ * Lenis и параллакс живут только от 64rem (lg): на узком экране чанк Lenis не грузится,
+ * reveal и счётчики работают как раньше, а режим переключается по matchMedia при ресайзе.
  * Начальное состояние элементов [data-reveal] живёт в global.css под `.motion-ok`,
  * поэтому скрытие появляется ровно тогда, когда JS готов его снять (CLS = 0).
  */
@@ -18,6 +20,13 @@ const REVEAL_START = 'top 85%';
 const COUNTER_START = 'top 90%';
 const REVEAL_DURATION = 0.7;
 const COUNTER_DURATION = 1.4;
+
+/** Широкий режим (lg Tailwind = 64rem): только здесь живут Lenis и параллакс. */
+const WIDE_QUERY = '(min-width: 64rem)';
+/** Параллакс пейзажа — не больше 12px по Y (design.md D9): движение заметно, но не мешает. */
+const PARALLAX_MAX_Y = 12;
+const PARALLAX_START = 'top bottom';
+const PARALLAX_END = 'bottom top';
 
 type LenisCtor = typeof Lenis;
 type GsapApi = typeof gsap;
@@ -56,21 +65,26 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
       return { gsap, ScrollTrigger };
     });
 
-  const [LenisCtor, { gsap, ScrollTrigger }] = await Promise.all([loadLenis(), loadGsap()]);
+  const doc = win.document;
+  const media = win.matchMedia?.(WIDE_QUERY);
+  let wide = media?.matches ?? false;
+
+  const reveals = [...doc.querySelectorAll<HTMLElement>('[data-reveal]')];
+  const counts = [...doc.querySelectorAll<HTMLElement>('[data-count]')];
+  const parallaxed = [...doc.querySelectorAll<HTMLElement>('[data-parallax]')];
+
+  // На узком экране параллакса и Lenis нет: gsap нужен только reveal/счётчикам,
+  // поэтому страница без них не грузит ни одного чанка.
+  if (!wide && !reveals.length && !counts.length) return { enabled: true, destroy() {} };
+
+  const { gsap, ScrollTrigger } = await loadGsap();
   gsap.registerPlugin(ScrollTrigger);
 
-  const lenis = new LenisCtor({
-    autoRaf: true,
-    duration: 1.05,
-    smoothWheel: true,
-    respectReducedMotion: true,
-  });
-  lenis.on('scroll', () => ScrollTrigger.update());
-
-  const doc = win.document;
+  let lenis: Lenis | undefined;
   const tweens: Array<{ kill(): void }> = [];
+  let parallaxTweens: Array<{ kill(): void }> = [];
 
-  for (const element of doc.querySelectorAll<HTMLElement>('[data-reveal]')) {
+  for (const element of reveals) {
     tweens.push(
       gsap.to(element, {
         opacity: 1,
@@ -82,7 +96,7 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
     );
   }
 
-  for (const element of doc.querySelectorAll<HTMLElement>('[data-count]')) {
+  for (const element of counts) {
     const target = Number(element.dataset['count']);
     if (!Number.isFinite(target)) continue;
     const suffix = element.dataset['countSuffix'] ?? '';
@@ -100,19 +114,80 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
     );
   }
 
+  /** Параллакс пейзажа: сдвиг слоя по Y от 0 до 12px, привязанный к скроллу (scrub). */
+  function parallax(on: boolean): void {
+    for (const tween of parallaxTweens) tween.kill();
+    parallaxTweens = [];
+    if (!on || !wide) {
+      gsap.set(parallaxed, { y: 0 });
+      return;
+    }
+    for (const element of parallaxed) {
+      parallaxTweens.push(
+        gsap.to(element, {
+          y: PARALLAX_MAX_Y,
+          ease: 'none',
+          scrollTrigger: { trigger: element, start: PARALLAX_START, end: PARALLAX_END, scrub: true },
+        }),
+      );
+    }
+  }
+
+  /** Lenis: включается только в широком режиме, снимается при сужении и в destroy. */
+  async function smoothScroll(on: boolean): Promise<void> {
+    if (!on) {
+      lenis?.destroy();
+      lenis = undefined;
+      return;
+    }
+    if (!wide || lenis) return;
+    try {
+      const LenisCtor = await loadLenis();
+      // Пока грузился чанк, экран мог сузиться: тогда плавный скролл уже не нужен.
+      if (!wide || lenis) return;
+      lenis = new LenisCtor({
+        autoRaf: true,
+        duration: 1.05,
+        smoothWheel: true,
+        respectReducedMotion: true,
+      });
+      lenis.on('scroll', () => ScrollTrigger.update());
+    } catch {
+      // Чанк не загрузился — остаётся нативный скролл, reveal и параллакс работают.
+    }
+  }
+
+  const onWideChange = (event: MediaQueryListEvent): void => {
+    if (event.matches === wide) return;
+    wide = event.matches;
+    parallax(wide);
+    void smoothScroll(wide);
+  };
+
+  if (wide) {
+    parallax(true);
+    await smoothScroll(true);
+  }
+
+  media?.addEventListener('change', onWideChange);
+
   return {
     enabled: true,
     destroy() {
+      media?.removeEventListener('change', onWideChange);
+      // Флаг широкого режима снимается первым: загрузка Lenis в полёте не создаст его после destroy.
+      wide = false;
       for (const tween of tweens) tween.kill();
+      parallax(false);
+      void smoothScroll(false);
       ScrollTrigger.killAll();
-      lenis.destroy();
     },
   };
 }
 
 /**
  * Включает движение на странице. Идемпотентна: повторные вызовы возвращают тот же промис.
- * Класс `motion-enabled` ставится синхронно — до первого кадра, поэтому скрытые
+ * Класс `motion-ok` ставится синхронно — до первого кадра, поэтому скрытые
  * элементы не успевают мигнуть видимыми.
  */
 export function initMotion(deps: MotionDeps = {}): Promise<MotionHandle> {
