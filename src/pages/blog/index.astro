@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogFeed from '../../components/templates/BlogFeed.astro';
+import {
+  findCategory,
+  loadBlogFeed,
+  loadCategories,
+  postHref,
+} from '../../components/templates/data';
+import { blogPath, categoryPath, hubPath } from '../../components/templates/links';
+import { staticHead } from '../../components/templates/seo';
+import { postCard, uiText, type Locale } from '../../lib/slots';
+
+export const prerender = false;
+
+const locale: Locale = 'ru';
+const text = uiText(locale);
+const after = Astro.url.searchParams.get('after');
+const path = blogPath(locale);
+
+const [categories, feed] = await Promise.all([loadCategories(locale), loadBlogFeed(locale, after)]);
+
+const posts = feed.posts
+  .map((post) => {
+    const href = postHref(locale, post, categories);
+    if (!href) return null;
+    const category = findCategory(categories, post.primary_category_id);
+    return { ...postCard(post), href, categoryLabel: category?.name ?? null };
+  })
+  .filter((item): item is NonNullable<typeof item> => item !== null);
+
+const nextHref = feed.nextCursor
+  ? `${path}?after=${encodeURIComponent(feed.nextCursor)}`
+  : null;
+
+const crumbs = [
+  { label: text.breadcrumbs.home, href: hubPath(locale) },
+  { label: text.blog.title },
+];
+
+const head = staticHead({
+  title: text.blog.title,
+  description: text.footer.about,
+  path,
+  locale,
+  crumbs,
+});
+
+const categoryLinks = categories.map((category) => ({
+  name: category.name,
+  href: categoryPath(locale, category.slug),
+}));
+---
+
+<BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
+  <BlogFeed
+    locale={locale}
+    title={text.blog.title}
+    lead={text.footer.about}
+    crumbs={crumbs}
+    posts={posts}
+    nextHref={nextHref}
+    categories={categoryLinks}
+    source="blog"
+  />
+</BaseLayout>

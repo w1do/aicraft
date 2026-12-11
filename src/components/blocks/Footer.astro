@@ -1,0 +1,48 @@
+---
+import LeadForm from '../islands/LeadForm';
+import { uiText, type Locale } from '../../lib/slots';
+import { blogPath, hubPath } from '../templates/links';
+
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  locale: Locale;
+  nav: NavItem[];
+  brand?: string;
+  year?: number;
+}
+
+const { locale, nav, brand = uiText(locale).brand, year = new Date().getFullYear() } = Astro.props;
+const text = uiText(locale);
+---
+
+<footer class="mt-24 border-t border-white/10 bg-black/20">
+  <div class="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_1fr_1.4fr]">
+    <div class="space-y-3">
+      <a href={hubPath(locale)} class="flex items-center gap-2 text-sm font-semibold tracking-tight" data-cta="footer-home">
+        <span class="grid size-8 place-items-center rounded-xl bg-primary/20 text-primary" aria-hidden="true">
+          <span class="text-base leading-none">◆</span>
+        </span>
+        {brand}
+      </a>
+      <p class="max-w-xs text-sm leading-relaxed text-muted-foreground">{text.footer.about}</p>
+      <p class="text-xs text-muted-foreground/70">© {year} {brand}. {text.footer.rights}</p>
+    </div>
+
+    <nav class="flex flex-col gap-2 text-sm text-muted-foreground" aria-label="footer">
+      {nav.map((item) => <a href={item.href} class="transition hover:text-foreground">{item.label}</a>)}
+      <a href={blogPath(locale)} class="transition hover:text-foreground">{text.nav.blog}</a>
+    </nav>
+
+    <div class="glass-panel rounded-2xl p-5">
+      <p class="text-sm font-medium text-foreground">{text.lead.title}</p>
+      <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{text.lead.text}</p>
+      <div class="mt-4">
+        <LeadForm client:visible variant="footer" locale={locale} source="footer" />
+      </div>
+    </div>
+  </div>
+</footer>

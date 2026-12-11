@@ -1,0 +1,76 @@
+---
+import Breadcrumbs from '../blocks/Breadcrumbs.astro';
+import CtaStrip from '../blocks/CtaStrip.astro';
+import Faq from '../blocks/Faq.astro';
+import FeaturesGrid from '../blocks/FeaturesGrid.astro';
+import Hero from '../blocks/Hero.astro';
+import LeadSection from '../blocks/LeadSection.astro';
+import Prose from '../blocks/Prose.astro';
+import RelatedLinks from '../blocks/RelatedLinks.astro';
+import Steps from '../blocks/Steps.astro';
+import type { Crumb } from './links';
+import { uiText, type LandingContent, type Locale } from '../../lib/slots';
+
+interface LinkItem {
+  title: string;
+  href: string;
+  lead?: string | null;
+}
+
+interface Props {
+  locale: Locale;
+  /** Тип кластерной страницы: канал, ниша, перекрёстная или возможность. */
+  kind: 'channel' | 'niche' | 'cross' | 'feature';
+  content: LandingContent;
+  crumbs: Crumb[];
+  /** Канал в разработке: вместо регистрации — лист ожидания. */
+  ctaKind?: 'register' | 'waitlist';
+  /** Типовые сценарии ниши. */
+  scenarios?: string[];
+  /** Перелинковка: кроссы канала/ниши, соседние возможности или хаб с каналом. */
+  links?: { title: string; items: LinkItem[] } | null;
+}
+
+const { locale, kind, content, crumbs, ctaKind = 'register', scenarios = [], links = null } = Astro.props;
+const text = uiText(locale);
+const source = `${kind}:${content.routeSlug}`;
+---
+
+<Breadcrumbs items={crumbs} />
+
+<Hero
+  locale={locale}
+  h1={content.h1}
+  lead={content.lead}
+  ctaText={content.ctaText}
+  ctaKind={ctaKind}
+  cover={content.cover}
+  source={source}
+/>
+
+<Prose markdown={content.body} />
+
+{
+  scenarios.length > 0 && (
+    <FeaturesGrid title={text.sections.features} items={scenarios.map((scenario) => ({ title: scenario }))} />
+  )
+}
+
+{
+  content.benefits.length > 0 && (
+    <FeaturesGrid
+      title={text.sections.benefits}
+      items={content.benefits.map((benefit) => ({ title: benefit.title, text: benefit.text }))}
+    />
+  )
+}
+
+{content.steps.length > 0 && <Steps title={text.sections.steps} items={content.steps} />}
+
+{links && links.items.length > 0 && <RelatedLinks title={links.title} items={links.items} />}
+
+{content.faq.length > 0 && <Faq title={text.sections.faq} items={content.faq} />}
+
+<CtaStrip locale={locale} ctaText={content.ctaText} ctaKind={ctaKind} source={source} />
+
+<LeadSection locale={locale} source={source} />

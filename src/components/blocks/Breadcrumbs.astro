@@ -1,0 +1,32 @@
+---
+import type { Crumb } from '../templates/links';
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <nav class="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6" aria-label="breadcrumbs">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        {items.map((item, index) => (
+          <li class="flex items-center gap-2">
+            {item.href ? (
+              <a href={item.href} class="transition hover:text-foreground">
+                {item.label}
+              </a>
+            ) : (
+              <span class="text-foreground/80" aria-current="page">
+                {item.label}
+              </span>
+            )}
+            {index < items.length - 1 && <span aria-hidden="true">/</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

@@ -1,0 +1,103 @@
+---
+import ErrorPage from '../../../../components/ErrorPage.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import LandingEntry from '../../../../components/templates/LandingEntry.astro';
+import { loadCatalogs, resolveCrossScope, translationsFor } from '../../../../components/templates/data';
+import { crossPath, hubPath, landingPath, nichePath } from '../../../../components/templates/links';
+import { breadcrumbItems, loadCompany, pageHead } from '../../../../components/templates/seo';
+import { recordFromEntry } from '../../../../lib/seo/record';
+import {
+  channelCta,
+  entryContent,
+  findByRouteSlug,
+  uiText,
+  type Locale,
+} from '../../../../lib/slots';
+
+export const prerender = false;
+
+const locale: Locale = 'en';
+const text = uiText(locale);
+const channel = Astro.params.channel ?? '';
+const niche = Astro.params.niche ?? '';
+const catalogs = await loadCatalogs();
+const scope = resolveCrossScope(catalogs, locale, channel, niche);
+
+if (scope.kind === 'redirect') return Astro.redirect(scope.to, 301);
+
+// Перекрёстная страница существует только при записи combos: пустых страниц не генерим.
+const found = scope.kind === 'cross';
+if (!found) {
+  Astro.response.status = 404;
+  Astro.response.statusText = 'Not Found';
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+
+const path = crossPath(locale, channel, niche);
+const content = found ? entryContent(scope.entry) : null;
+const company = found ? await loadCompany() : null;
+
+const channelEntry = findByRouteSlug(catalogs[locale].channels, channel);
+const nicheEntry = findByRouteSlug(catalogs[locale].niches, niche);
+const channelLabel = channelEntry?.title ?? channel;
+const nicheLabel = nicheEntry?.title ?? niche;
+
+const crumbs = [
+  { label: text.breadcrumbs.home, href: hubPath(locale) },
+  { label: channelLabel, href: landingPath(locale, channel) },
+  { label: nicheLabel, href: nichePath(locale, niche) },
+];
+
+const head =
+  content && scope.kind === 'cross'
+    ? pageHead(
+        {
+          record: recordFromEntry(scope.entry),
+          path,
+          locale,
+          crumbs: breadcrumbItems(crumbs, path),
+          faq: content.faq,
+          translations: translationsFor(catalogs, 'cross', content.translationGroup),
+        },
+        company,
+      )
+    : null;
+
+// Перелинковка перекрёстной: хаб, канал и ниша той же связки.
+const links = content
+  ? {
+      title: text.nav.assistant,
+      items: [
+        { title: text.breadcrumbs.home, href: hubPath(locale) },
+        { title: channelLabel, href: landingPath(locale, channel) },
+        { title: nicheLabel, href: nichePath(locale, niche) },
+      ],
+    }
+  : null;
+
+const ctaKind = channelEntry ? channelCta(channelEntry) : 'register';
+---
+
+{
+  found && head && content ? (
+    <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
+      <LandingEntry
+        locale={locale}
+        kind="cross"
+        content={content}
+        crumbs={crumbs}
+        ctaKind={ctaKind}
+        scenarios={[]}
+        links={links}
+      />
+    </BaseLayout>
+  ) : (
+    <ErrorPage
+      code="404"
+      title="Связки канала и ниши нет"
+      message={`Страницы «${channelLabel}» и «${nicheLabel}» вместе пока не существует. Откройте канал или нишу по отдельности.`}
+      actionHref={hubPath(locale)}
+      actionLabel={text.breadcrumbs.home}
+    />
+  )
+}

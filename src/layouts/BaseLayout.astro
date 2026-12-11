@@ -1,0 +1,70 @@
+---
+import Analytics from '../components/islands/Analytics';
+import Footer from '../components/blocks/Footer.astro';
+import Header from '../components/blocks/Header.astro';
+import SeoHead from '../components/seo/SeoHead.astro';
+import { blogPath, hubPath } from '../components/templates/links';
+import { loadAnalyticsConfig } from '../components/templates/data';
+import type { BuiltMeta } from '../lib/seo/meta';
+import { uiText, type Locale } from '../lib/slots';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  meta: BuiltMeta;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { locale, meta, jsonLd = [] } = Astro.props;
+const text = uiText(locale);
+// Счётчики ставит остров аналитики; конфиг приходит из кешированного ответа платформы.
+const analyticsConfig = await loadAnalyticsConfig();
+
+const nav = [
+  { label: text.nav.assistant, href: hubPath(locale) },
+  { label: text.nav.channels, href: `${hubPath(locale)}#channels` },
+  { label: text.nav.niches, href: `${hubPath(locale)}#niches` },
+  { label: text.nav.blog, href: blogPath(locale) },
+];
+
+// Переключатель ведёт на живую EN-версию: пара берётся из hreflang, который собран
+// только по реально существующим переводам. Нет пары — переключателя нет.
+const otherLocale = locale === 'en' ? 'ru' : 'en';
+const alternate = meta.alternates.find((item) => item.hreflang === otherLocale);
+const localeSwitch = alternate
+  ? { href: alternate.href, label: otherLocale.toUpperCase(), title: text.localeSwitch.title }
+  : null;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b13" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <SeoHead meta={meta} jsonLd={jsonLd} />
+    <script is:inline>
+      // Начальные состояния reveal включаются только там, где движение разрешено.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion-ok');
+      }
+    </script>
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <Header locale={locale} nav={nav} localeSwitch={localeSwitch} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer locale={locale} nav={nav} />
+    <Analytics client:idle config={analyticsConfig} locale={locale} />
+    <script>
+      import { initMotion } from '../lib/client/motion';
+
+      void initMotion().then((handle) => {
+        // Библиотеки анимации не загрузились — снимаем скрытие, контент остаётся видимым.
+        if (!handle.enabled) document.documentElement.classList.remove('motion-ok');
+      });
+    </script>
+  </body>
+</html>

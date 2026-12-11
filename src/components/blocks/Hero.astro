@@ -1,0 +1,97 @@
+---
+import { PANEL_URL } from 'astro:env/server';
+import RegisterCta from '../islands/RegisterCta';
+import LeadPopup from '../islands/LeadPopup';
+import type { MediaAsset } from '../../lib/api/types';
+import { uiText, type Locale } from '../../lib/slots';
+
+interface Props {
+  locale: Locale;
+  h1: string;
+  lead?: string | null;
+  ctaText?: string | null;
+  /** waitlist — канал в разработке: вместо регистрации лист ожидания. */
+  ctaKind?: 'register' | 'waitlist';
+  source: string;
+  cover?: MediaAsset | null;
+  eyebrow?: string | null;
+  /** Вторая ссылка рядом с CTA (например, «Каналы» на хабе). */
+  secondary?: { href: string; label: string } | null;
+  dataCta?: string;
+}
+
+const {
+  locale,
+  h1,
+  lead,
+  ctaText,
+  ctaKind = 'register',
+  source,
+  cover = null,
+  eyebrow = null,
+  secondary = null,
+  dataCta = 'hero',
+} = Astro.props;
+
+const text = uiText(locale);
+const buttonLabel = ctaText?.trim() || text.cta;
+// Обложка из API приходит без размеров: в CMS она 1200×630, из неё и берём пропорции.
+const COVER_WIDTH = 1200;
+const COVER_HEIGHT = 630;
+---
+
+<section class="relative overflow-hidden border-b border-white/5">
+  <div class="aurora-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+  <div class="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
+    <div data-reveal>
+      {
+        eyebrow && (
+          <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            {eyebrow}
+          </p>
+        )
+      }
+      <h1 class="text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+        <span class="text-gradient">{h1}</span>
+      </h1>
+      {lead && <p class="mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{lead}</p>}
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        {
+          ctaKind === 'waitlist' ? (
+            <LeadPopup client:visible locale={locale} intent="waitlist" label={text.waitlist} source={source} />
+          ) : (
+            <RegisterCta client:visible locale={locale} label={buttonLabel} source={source} panelUrl={PANEL_URL} />
+          )
+        }
+        {
+          secondary && (
+            <a
+              href={secondary.href}
+              class="rounded-full border border-white/15 px-5 py-2.5 text-sm text-muted-foreground transition hover:border-white/35 hover:text-foreground"
+              data-cta={`${dataCta}-secondary`}
+            >
+              {secondary.label}
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      cover && (
+        <div class="glass-panel overflow-hidden rounded-2xl" data-reveal>
+          <img
+            src={cover.url}
+            alt={cover.alt ?? h1}
+            width={COVER_WIDTH}
+            height={COVER_HEIGHT}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="h-auto w-full object-cover"
+          />
+        </div>
+      )
+    }
+  </div>
+</section>

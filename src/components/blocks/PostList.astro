@@ -1,0 +1,88 @@
+---
+import type { MediaAsset } from '../../lib/api/types';
+import type { PostCard } from '../../lib/slots';
+
+interface Item extends PostCard {
+  href: string;
+  categoryLabel?: string | null;
+}
+
+interface Props {
+  items: Item[];
+  emptyLabel: string;
+  nextHref?: string | null;
+  prevHref?: string | null;
+  nextLabel?: string;
+  prevLabel?: string;
+  id?: string;
+}
+
+const { items, emptyLabel, nextHref = null, prevHref = null, nextLabel = '', prevLabel = '', id = 'posts' } =
+  Astro.props;
+
+const formatDate = (value: string | null): string => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+};
+
+const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
+---
+
+<section id={id} class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+  {
+    items.length === 0 ? (
+      <p class="text-sm text-muted-foreground">{emptyLabel}</p>
+    ) : (
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <article class="glass-subtle glass-hover flex h-full flex-col overflow-hidden rounded-2xl" data-reveal>
+            {coverOf(item.cover) && (
+              <img
+                src={coverOf(item.cover)}
+                alt=""
+                width={1200}
+                height={630}
+                loading="lazy"
+                decoding="async"
+                class="h-40 w-full object-cover"
+              />
+            )}
+            <div class="flex h-full flex-col p-5">
+              {item.categoryLabel && (
+                <p class="text-xs uppercase tracking-[0.14em] text-primary/80">{item.categoryLabel}</p>
+              )}
+              <h2 class="mt-2 text-base font-medium leading-snug">
+                <a href={item.href} class="transition hover:text-primary" data-cta={`post-${item.slug}`}>
+                  {item.title}
+                </a>
+              </h2>
+              {item.lead && <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{item.lead}</p>}
+              <p class="mt-auto pt-4 text-xs text-muted-foreground/70">{formatDate(item.publishedAt)}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    (nextHref || prevHref) && (
+      <nav class="mt-10 flex items-center justify-between text-sm" aria-label="pagination">
+        {prevHref ? (
+          <a href={prevHref} class="rounded-full border border-white/15 px-4 py-2 text-muted-foreground transition hover:text-foreground">
+            ← {prevLabel}
+          </a>
+        ) : (
+          <span />
+        )}
+        {nextHref && (
+          <a href={nextHref} class="rounded-full border border-white/15 px-4 py-2 text-muted-foreground transition hover:text-foreground">
+            {nextLabel} →
+          </a>
+        )}
+      </nav>
+    )
+  }
+</section>

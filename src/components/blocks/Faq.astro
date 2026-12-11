@@ -1,0 +1,40 @@
+---
+import { renderMarkdown } from '../../lib/content/markdown';
+import type { FaqItem } from '../../lib/slots';
+
+interface Props {
+  title?: string | null;
+  items: FaqItem[];
+  id?: string;
+}
+
+const { title = null, items, id = 'section-faq' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section id={id} class="mx-auto w-full max-w-4xl px-4 py-16 sm:px-6">
+      {title && (
+        <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl" data-reveal>
+          {title}
+        </h2>
+      )}
+      <div class="mt-8 divide-y divide-white/10 border-y border-white/10">
+        {items.map((item) => (
+          <details class="group py-4" data-reveal>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium">
+              <h3 class="text-pretty">{item.q}</h3>
+              <span
+                class="grid size-7 shrink-0 place-items-center rounded-full border border-white/15 text-muted-foreground transition group-open:rotate-45"
+                aria-hidden="true"
+              >
+                +
+              </span>
+            </summary>
+            <div class="prose-landing mt-3 max-w-3xl text-sm" set:html={renderMarkdown(item.a)} />
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}

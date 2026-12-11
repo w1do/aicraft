@@ -1,0 +1,49 @@
+---
+import ChannelCards from '../blocks/ChannelCards.astro';
+import CtaStrip from '../blocks/CtaStrip.astro';
+import DemoSection from '../blocks/DemoSection.astro';
+import Faq from '../blocks/Faq.astro';
+import Hero from '../blocks/Hero.astro';
+import LeadSection from '../blocks/LeadSection.astro';
+import NicheCards from '../blocks/NicheCards.astro';
+import Prose from '../blocks/Prose.astro';
+import Steps from '../blocks/Steps.astro';
+import { uiText, type ChannelCard, type LandingContent, type Locale, type NicheCard } from '../../lib/slots';
+
+interface Props {
+  locale: Locale;
+  content: LandingContent;
+  channels: (ChannelCard & { href: string })[];
+  niches: (NicheCard & { href: string })[];
+}
+
+const { locale, content, channels, niches } = Astro.props;
+const text = uiText(locale);
+const source = 'hub';
+---
+
+<Hero
+  locale={locale}
+  h1={content.h1}
+  lead={content.lead}
+  ctaText={content.ctaText}
+  cover={content.cover}
+  source={source}
+  secondary={{ href: '#channels', label: text.sections.channels }}
+/>
+
+<ChannelCards locale={locale} title={text.sections.channels} items={channels} id="channels" />
+
+<DemoSection locale={locale} />
+
+<NicheCards locale={locale} title={text.sections.niches} items={niches} id="niches" />
+
+<Prose markdown={content.body} />
+
+{content.steps.length > 0 && <Steps title={text.sections.steps} items={content.steps} />}
+
+{content.faq.length > 0 && <Faq title={text.sections.faq} items={content.faq} />}
+
+<CtaStrip locale={locale} ctaText={content.ctaText} source={source} />
+
+<LeadSection locale={locale} source={source} />

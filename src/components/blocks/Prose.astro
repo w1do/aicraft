@@ -1,0 +1,21 @@
+---
+import { renderMarkdown } from '../../lib/content/markdown';
+
+interface Props {
+  /** Markdown-раздел тела страницы: HTML санитизируется в renderMarkdown. */
+  markdown: string;
+  id?: string;
+  class?: string;
+}
+
+const { markdown, id, class: className = '' } = Astro.props;
+const html = renderMarkdown(markdown);
+---
+
+{
+  html && (
+    <section id={id} class={`mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 ${className}`} data-reveal>
+      <div class="prose-landing" set:html={html} />
+    </section>
+  )
+}

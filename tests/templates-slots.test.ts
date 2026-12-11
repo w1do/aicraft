@@ -1,0 +1,248 @@
+import { describe, expect, it } from 'vitest';
+import { entry } from './seo-fixtures';
+import {
+  channelCard,
+  channelCta,
+  channelStatus,
+  entryContent,
+  nicheScenarios,
+  parseBenefits,
+  parseSteps,
+  pageContent,
+  postSections,
+  relatedPosts,
+  splitBody,
+  templateSections,
+  visibleSections,
+} from '../src/lib/slots';
+import type { ContentPage, Post } from '../src/lib/api/types';
+
+/** Контент-модель записи и правила «секция без данных не рендерится». */
+
+describe('разбор Markdown-полей записи', () => {
+  it('делит преимущества на заголовок и пояснение', () => {
+    const items = parseBenefits(
+      '- **Отвечает по документам** — база знаний из PDF и DOCX.\n- **Заявки в Telegram** — карточка администраторам.',
+    );
+
+    expect(items).toEqual([
+      { title: 'Отвечает по документам', text: 'база знаний из PDF и DOCX.' },
+      { title: 'Заявки в Telegram', text: 'карточка администраторам.' },
+    ]);
+  });
+
+  it('нумерует шаги по порядку и отбрасывает разметку', () => {
+    const items = parseSteps('1. Загрузите документы\n2. Соберите **сценарий**');
+
+    expect(items).toEqual([
+      { index: 1, text: 'Загрузите документы' },
+      { index: 2, text: 'Соберите сценарий' },
+    ]);
+  });
+
+  it('вынимает сценарии ниши из списка', () => {
+    const niche = entry('avtoservis', {
+      locale: 'ru',
+      scenarios: '- Запись на диагностику\n- Ответ по прайсу',
+    });
+
+    expect(nicheScenarios(niche)).toEqual(['Запись на диагностику', 'Ответ по прайсу']);
+  });
+
+  it('собирает модель контента канала по ключам записи', () => {
+    const channel = entry('telegram', {
+      locale: 'ru',
+      route_slug: 'telegram',
+      translation_group: 'telegram',
+      h1: 'Ассистент в Telegram',
+      lead: 'Лид страницы',
+      body: '## Что делает\n\nОтвечает клиентам.',
+      benefits: '- **Быстро** — отвечает сразу.',
+      steps: '1. Подключите бота',
+      faq: '### Нужен ли программист?\n\nНет.',
+      cover: { id: 1, url: '/media/telegram.jpg', alt: 'Telegram' },
+      cta_text: 'Создать своего бота',
+      channel_status: 'live',
+    });
+
+    expect(entryContent(channel)).toMatchObject({
+      locale: 'ru',
+      routeSlug: 'telegram',
+      translationGroup: 'telegram',
+      h1: 'Ассистент в Telegram',
+      lead: 'Лид страницы',
+      ctaText: 'Создать своего бота',
+      benefits: [{ title: 'Быстро', text: 'отвечает сразу.' }],
+      steps: [{ index: 1, text: 'Подключите бота' }],
+      faq: [{ q: 'Нужен ли программист?', a: 'Нет.' }],
+      cover: { id: 1, url: '/media/telegram.jpg', alt: 'Telegram' },
+    });
+  });
+
+  it('подставляет текст CTA по умолчанию, когда поле пустое', () => {
+    expect(entryContent(entry('max', { locale: 'ru' })).ctaText).toBe('Создать своего бота');
+  });
+});
+
+describe('тело Markdown-страницы хаба', () => {
+  it('делит лид, прозу, шаги и FAQ и не дублирует их в прозе', () => {
+    const split = splitBody(
+      [
+        'Ассистент отвечает клиентам по базе знаний.',
+        '',
+        '## Что это',
+        '',
+        'Конструктор ИИ-ассистентов.',
+        '',
+        '## Как работает',
+        '',
+        '1. Регистрация.',
+        '2. База знаний.',
+        '',
+        '## Частые вопросы',
+        '',
+        '### Нужен ли программист?',
+        '',
+        'Нет.',
+      ].join('\n'),
+    );
+
+    expect(split.lead).toBe('Ассистент отвечает клиентам по базе знаний.');
+    expect(split.prose).toContain('## Что это');
+    expect(split.prose).not.toContain('Регистрация');
+    expect(split.prose).not.toContain('Нужен ли программист');
+    expect(split.steps).toEqual([
+      { index: 1, text: 'Регистрация.' },
+      { index: 2, text: 'База знаний.' },
+    ]);
+    expect(split.faq).toEqual([{ q: 'Нужен ли программист?', a: 'Нет.' }]);
+  });
+
+  it('берёт H1 из заголовка страницы CMS', () => {
+    const page: ContentPage = {
+      id: 28,
+      title: 'ИИ-ассистент для бизнеса',
+      slug: 'assistant',
+      body: 'Первый абзац.\n\n## Раздел\n\nТекст.',
+      locale: 'ru',
+      status: 'published',
+      published_at: null,
+      is_index: true,
+      path: '/docs/assistant',
+      url: null,
+      seo: null,
+    };
+
+    const content = pageContent(page);
+    expect(content.h1).toBe('ИИ-ассистент для бизнеса');
+    expect(content.lead).toBe('Первый абзац.');
+    expect(content.body).toContain('## Раздел');
+  });
+});
+
+describe('статус канала и CTA', () => {
+  it('soon даёт лист ожидания, live — регистрацию', () => {
+    const soon = entry('max', { locale: 'ru', channel_status: 'soon' });
+    const live = entry('telegram', { locale: 'ru', channel_status: 'live' });
+
+    expect(channelStatus(soon)).toBe('soon');
+    expect(channelCta(soon)).toBe('waitlist');
+    expect(channelCta(live)).toBe('register');
+  });
+
+  it('карточка канала берёт иконку и слаг маршрута, а не слаг CMS', () => {
+    const card = channelCard(
+      entry('avito-entry', {
+        locale: 'ru',
+        route_slug: 'avito',
+        channel_status: 'soon',
+        icon: 'avito',
+        lead: 'Канал в разработке.',
+      }),
+    );
+
+    expect(card).toMatchObject({ slug: 'avito', icon: 'avito', status: 'soon', cta: 'waitlist', lead: 'Канал в разработке.' });
+  });
+});
+
+describe('секции шаблонов', () => {
+  it('пропускает секцию, к которой нет данных', () => {
+    const sections = visibleSections('channel', {
+      breadcrumbs: [],
+      hero: { h1: 'Ассистент' },
+      body: '## Раздел',
+      benefits: [],
+      steps: undefined,
+      faq: [],
+      cta: null,
+      lead: true,
+    }).map((spec) => spec.section);
+
+    expect(sections).toEqual(['hero', 'body', 'lead']);
+  });
+
+  it('держит фиксированный порядок секций из реестра', () => {
+    const order = templateSections('hub').map((spec) => spec.section);
+
+    expect(order).toEqual(['hero', 'channels', 'demo', 'niches', 'body', 'steps', 'faq', 'cta', 'lead']);
+  });
+
+  it('каждая секция реестра указывает компонент и поля API', () => {
+    for (const template of ['hub', 'channel', 'niche', 'cross', 'feature'] as const) {
+      for (const spec of templateSections(template)) {
+        expect(spec.component.startsWith('blocks/')).toBe(true);
+        expect(Array.isArray(spec.fields)).toBe(true);
+      }
+    }
+  });
+});
+
+describe('пост блога', () => {
+  const post: Post = {
+    id: 122,
+    title: 'Как собирать заявки',
+    slug: 'kak-sobirat-zayavki',
+    body: null,
+    locale: 'ru',
+    translation_group: null,
+    status: 'published',
+    scheduled_at: null,
+    published_at: '2026-01-01T00:00:00+00:00',
+    is_index: true,
+    is_featured: false,
+    primary_category_id: 26,
+    path: '/posts/guides/kak-sobirat-zayavki',
+    url: null,
+    blocks: [
+      { id: 'b1', title: 'Что считаем заявкой', markdown: 'Заявка — это конкретика.' },
+      {
+        id: 'b2',
+        title: 'Частые вопросы',
+        markdown: '### Нужен ли программист?\n\nНет.\n\n### Куда приходят заявки?\n\nВ Telegram.',
+      },
+    ],
+    categories: [26],
+    tags: ['Telegram'],
+    seo: null,
+    cover: null,
+    banner: null,
+  };
+
+  it('выносит FAQ последним блоком и оставляет секции с якорями', () => {
+    const { sections, faq } = postSections(post);
+
+    expect(sections.map((section) => section.title)).toEqual(['Что считаем заявкой']);
+    expect(sections[0]?.id).toMatch(/^section-/);
+    expect(faq).toEqual([
+      { q: 'Нужен ли программист?', a: 'Нет.' },
+      { q: 'Куда приходят заявки?', a: 'В Telegram.' },
+    ]);
+  });
+
+  it('связанные — посты той же рубрики, кроме текущего', () => {
+    const sibling: Post = { ...post, id: 123, slug: 'sosed', primary_category_id: 26 };
+    const other: Post = { ...post, id: 124, slug: 'chuzhoy', primary_category_id: 27 };
+
+    expect(relatedPosts([post, sibling, other], post).map((item) => item.slug)).toEqual(['sosed']);
+  });
+});

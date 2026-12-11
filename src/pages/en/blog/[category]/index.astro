@@ -1,0 +1,92 @@
+---
+import ErrorPage from '../../../../components/ErrorPage.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import BlogFeed from '../../../../components/templates/BlogFeed.astro';
+import {
+  findCategory,
+  findCategoryBySlug,
+  loadBlogFeed,
+  loadCategories,
+  postHref,
+} from '../../../../components/templates/data';
+import { blogPath, categoryPath, hubPath } from '../../../../components/templates/links';
+import { staticHead } from '../../../../components/templates/seo';
+import { postCard, uiText, type Locale } from '../../../../lib/slots';
+
+export const prerender = false;
+
+const locale: Locale = 'en';
+const text = uiText(locale);
+const slug = Astro.params.category ?? '';
+const after = Astro.url.searchParams.get('after');
+const path = categoryPath(locale, slug);
+
+const categories = await loadCategories(locale);
+const category = findCategoryBySlug(categories, slug);
+
+if (!category) {
+  Astro.response.status = 404;
+  Astro.response.statusText = 'Not Found';
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+
+const feed = category ? await loadBlogFeed(locale, after, category.id) : null;
+
+// Нет EN-постов в рубрике — 301 на русскую рубрику.
+if (category && feed && !after && feed.posts.length === 0 && feed.nextCursor === null) {
+  return Astro.redirect(categoryPath('ru', category.slug), 301);
+}
+
+const posts = (feed?.posts ?? [])
+  .map((post) => {
+    const href = postHref(locale, post, categories);
+    if (!href) return null;
+    return { ...postCard(post), href, categoryLabel: findCategory(categories, post.primary_category_id)?.name ?? null };
+  })
+  .filter((item): item is NonNullable<typeof item> => item !== null);
+
+const nextHref =
+  category && feed?.nextCursor ? `${path}?after=${encodeURIComponent(feed.nextCursor)}` : null;
+
+const crumbs = [
+  { label: text.breadcrumbs.home, href: hubPath(locale) },
+  { label: text.blog.title, href: blogPath(locale) },
+  { label: category?.name ?? slug },
+];
+
+const head = staticHead({
+  title: category ? `${category.name} — ${text.blog.title}` : text.blog.title,
+  description: text.footer.about,
+  path,
+  locale,
+  noindex: !category,
+  crumbs,
+});
+
+const categoryLinks = categories.map((item) => ({ name: item.name, href: categoryPath(locale, item.slug) }));
+---
+
+{
+  category && feed ? (
+    <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
+      <BlogFeed
+        locale={locale}
+        title={category.name}
+        lead={null}
+        crumbs={crumbs}
+        posts={posts}
+        nextHref={nextHref}
+        categories={categoryLinks}
+        source={`blog:${category.slug}`}
+      />
+    </BaseLayout>
+  ) : (
+    <ErrorPage
+      code="404"
+      title="Рубрика не найдена"
+      message="Такой рубрики в блоге нет: возможно, её переименовали или сняли с публикации."
+      actionHref={blogPath(locale)}
+      actionLabel={text.blog.title}
+    />
+  )
+}

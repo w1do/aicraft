@@ -1,0 +1,107 @@
+---
+import ErrorPage from '../../../../components/ErrorPage.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import BlogPost from '../../../../components/templates/BlogPost.astro';
+import {
+  findCategory,
+  findCategoryBySlug,
+  loadCategories,
+  loadPost,
+  loadPostPeers,
+  loadRelatedPosts,
+  postHref,
+} from '../../../../components/templates/data';
+import { blogPath, categoryPath, hubPath, postPath } from '../../../../components/templates/links';
+import { breadcrumbItems, loadCompany, pageHead } from '../../../../components/templates/seo';
+import { recordFromPost } from '../../../../lib/seo/record';
+import { postSections, uiText, type Locale } from '../../../../lib/slots';
+
+export const prerender = false;
+
+const locale: Locale = 'en';
+const text = uiText(locale);
+const categorySlug = Astro.params.category ?? '';
+const slug = Astro.params.slug ?? '';
+const path = postPath(locale, categorySlug, slug);
+
+const [categories, post] = await Promise.all([loadCategories(locale), loadPost(locale, slug)]);
+
+// EN-перевода поста нет — 301 на русскую статью, если она существует.
+if (!post) {
+  const russian = await loadPost('ru', slug);
+  const russianCategories = russian ? await loadCategories('ru') : [];
+  const russianHref = russian ? postHref('ru', russian, russianCategories) : null;
+  if (russianHref) return Astro.redirect(russianHref, 301);
+}
+const category = findCategoryBySlug(categories, categorySlug);
+const primary = post ? findCategory(categories, post.primary_category_id) : undefined;
+
+// Рубрика в адресе должна совпадать с основной рубрикой поста: //blog/{cat}/{slug}
+// иначе адрес дублирует одну и ту же статью.
+const found = post !== null && category !== undefined && (primary === undefined || primary.id === category.id);
+
+if (!found) {
+  Astro.response.status = 404;
+  Astro.response.statusText = 'Not Found';
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+
+const company = found ? await loadCompany() : null;
+const parsed = post ? postSections(post) : { sections: [], faq: [] };
+const related = post && found ? await loadRelatedPosts(locale, post) : [];
+const relatedLinks = related
+  .map((item) => {
+    const href = postHref(locale, item, categories);
+    return href ? { title: item.title, href } : null;
+  })
+  .filter((item): item is { title: string; href: string } => item !== null);
+
+const peers = post && found ? await loadPostPeers(post, categories) : [];
+
+const crumbs = [
+  { label: text.breadcrumbs.home, href: hubPath(locale) },
+  { label: text.blog.title, href: blogPath(locale) },
+  ...(category ? [{ label: category.name, href: categoryPath(locale, category.slug) }] : []),
+  { label: post?.title ?? slug },
+];
+
+const head =
+  post && found
+    ? pageHead(
+        {
+          record: recordFromPost(post),
+          path,
+          locale,
+          crumbs: breadcrumbItems(crumbs, path),
+          faq: parsed.faq,
+          article: true,
+          translations: peers,
+        },
+        company,
+      )
+    : null;
+---
+
+{
+  post && found && head ? (
+    <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
+      <BlogPost
+        locale={locale}
+        post={post}
+        sections={parsed.sections}
+        faq={parsed.faq}
+        crumbs={crumbs}
+        category={category ? { name: category.name, href: categoryPath(locale, category.slug) } : null}
+        related={relatedLinks}
+      />
+    </BaseLayout>
+  ) : (
+    <ErrorPage
+      code="404"
+      title="Статья не найдена"
+      message="Такого материала в блоге нет: возможно, он снят с публикации или переехал в другую рубрику."
+      actionHref={blogPath(locale)}
+      actionLabel={text.blog.title}
+    />
+  )
+}

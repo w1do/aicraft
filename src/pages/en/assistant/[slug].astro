@@ -1,0 +1,96 @@
+---
+import ErrorPage from '../../../components/ErrorPage.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LandingEntry from '../../../components/templates/LandingEntry.astro';
+import { loadCatalogs, resolveLandingScope, translationsFor } from '../../../components/templates/data';
+import { crossPath, hubPath, landingPath, nichePath } from '../../../components/templates/links';
+import { breadcrumbItems, loadCompany, pageHead } from '../../../components/templates/seo';
+import { recordFromEntry } from '../../../lib/seo/record';
+import {
+  channelCta,
+  combosForChannel,
+  combosForNiche,
+  crossCard,
+  entryContent,
+  nicheScenarios,
+  uiText,
+  type Locale,
+} from '../../../lib/slots';
+
+export const prerender = false;
+
+const locale: Locale = 'en';
+const text = uiText(locale);
+const slug = Astro.params.slug ?? '';
+const catalogs = await loadCatalogs();
+const scope = resolveLandingScope(catalogs, locale, slug);
+
+if (scope.kind === 'redirect') return Astro.redirect(scope.to, 301);
+
+// /assistant/{slug} — канал или ниша: тип решает запись, остальные случаи — 404.
+const found = scope.kind === 'channel' || scope.kind === 'niche';
+if (!found) {
+  Astro.response.status = 404;
+  Astro.response.statusText = 'Not Found';
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+
+const kind = scope.kind === 'niche' ? 'niche' : 'channel';
+const path = scope.kind === 'niche' ? nichePath(locale, slug) : landingPath(locale, slug);
+const content = found ? entryContent(scope.entry) : null;
+const company = found ? await loadCompany() : null;
+const head =
+  content && (scope.kind === 'channel' || scope.kind === 'niche')
+    ? pageHead(
+        {
+          record: recordFromEntry(scope.entry),
+          path,
+          locale,
+          crumbs: breadcrumbItems([{ label: text.breadcrumbs.home, href: hubPath(locale) }, { label: content.h1 }], path),
+          faq: content.faq,
+          translations: translationsFor(catalogs, scope.kind, content.translationGroup),
+        },
+        company,
+      )
+    : null;
+
+// Перелинковка: канал показывает свои кроссы (ниши), ниша — свои кроссы (каналы).
+const links =
+  content && (scope.kind === 'channel' || scope.kind === 'niche')
+    ? (() => {
+        const combos =
+          scope.kind === 'channel'
+            ? combosForChannel(catalogs[locale], content.routeSlug)
+            : combosForNiche(catalogs[locale], content.routeSlug);
+        return {
+          title: scope.kind === 'channel' ? text.nav.niches : text.nav.channels,
+          items: combos.map((combo) => {
+            const card = crossCard(combo);
+            return { title: card.title, href: crossPath(locale, card.channel, card.niche) };
+          }),
+        };
+      })()
+    : null;
+---
+
+{
+  found && head && content ? (
+    <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
+      <LandingEntry
+        locale={locale}
+        kind={kind}
+        content={content}
+        crumbs={[{ label: text.breadcrumbs.home, href: hubPath(locale) }, { label: content.h1 }]}
+        ctaKind={scope.kind === 'channel' ? channelCta(scope.entry) : 'register'}
+        scenarios={scope.kind === 'niche' ? nicheScenarios(scope.entry) : []}
+        links={links}
+      />
+    </BaseLayout>
+  ) : (
+    <ErrorPage
+      code="404"
+      title="Такой страницы нет"
+      message="Канал или ниша не найдены: возможно, страница снята с публикации или адрес изменился."
+    />
+  )
+}

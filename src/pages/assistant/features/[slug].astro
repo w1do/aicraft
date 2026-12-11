@@ -1,0 +1,72 @@
+---
+import ErrorPage from '../../../components/ErrorPage.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LandingEntry from '../../../components/templates/LandingEntry.astro';
+import { loadCatalogs, resolveFeatureScope, translationsFor } from '../../../components/templates/data';
+import { featurePath, hubPath } from '../../../components/templates/links';
+import { breadcrumbItems, loadCompany, pageHead } from '../../../components/templates/seo';
+import { recordFromEntry } from '../../../lib/seo/record';
+import { entryContent, entryRouteSlug, uiText, type Locale } from '../../../lib/slots';
+
+export const prerender = false;
+
+const locale: Locale = 'ru';
+const text = uiText(locale);
+const slug = Astro.params.slug ?? '';
+const catalogs = await loadCatalogs();
+const scope = resolveFeatureScope(catalogs, locale, slug);
+
+if (scope.kind === 'redirect') return Astro.redirect(scope.to, 301);
+
+const found = scope.kind === 'feature';
+if (!found) {
+  Astro.response.status = 404;
+  Astro.response.statusText = 'Not Found';
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+
+const path = featurePath(locale, slug);
+const content = found ? entryContent(scope.entry) : null;
+const company = found ? await loadCompany() : null;
+const crumbs = [
+  { label: text.breadcrumbs.home, href: hubPath(locale) },
+  { label: content?.h1 ?? slug },
+];
+
+const head =
+  content && scope.kind === 'feature'
+    ? pageHead(
+        {
+          record: recordFromEntry(scope.entry),
+          path,
+          locale,
+          crumbs: breadcrumbItems(crumbs, path),
+          faq: content.faq,
+          translations: translationsFor(catalogs, 'feature', content.translationGroup),
+        },
+        company,
+      )
+    : null;
+
+const otherFeatures = catalogs[locale].features
+  .map((entry) => ({ title: entry.title, href: featurePath(locale, entryRouteSlug(entry)) }))
+  .filter((item) => item.href !== path);
+
+const links = otherFeatures.length > 0 ? { title: text.sections.features, items: otherFeatures } : null;
+---
+
+{
+  found && head && content ? (
+    <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
+      <LandingEntry locale={locale} kind="feature" content={content} crumbs={crumbs} scenarios={[]} links={links} />
+    </BaseLayout>
+  ) : (
+    <ErrorPage
+      code="404"
+      title="Возможность не найдена"
+      message="Такой страницы нет: возможно, она снята с публикации или ссылка устарела."
+      actionHref={hubPath(locale)}
+      actionLabel={text.breadcrumbs.home}
+    />
+  )
+}

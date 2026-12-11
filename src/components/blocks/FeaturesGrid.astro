@@ -1,0 +1,54 @@
+---
+interface FeatureItem {
+  title: string;
+  text?: string | null;
+  href?: string | null;
+  icon?: string | null;
+}
+
+interface Props {
+  title?: string | null;
+  items: FeatureItem[];
+  id?: string;
+  columns?: 2 | 3;
+}
+
+const { title = null, items, id, columns = 3 } = Astro.props;
+const gridClass = columns === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3';
+---
+
+{
+  items.length > 0 && (
+    <section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+      {title && (
+        <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl" data-reveal>
+          {title}
+        </h2>
+      )}
+      <div class={`mt-8 grid gap-4 ${gridClass}`}>
+        {items.map((item, index) => {
+          const body = (
+            <>
+              <span class="text-xs font-mono text-primary/70" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 class="mt-2 text-base font-medium">{item.title}</h3>
+              {item.text && <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>}
+            </>
+          );
+          return (
+            <article class="glass-subtle rounded-2xl p-5" data-reveal>
+              {item.href ? (
+                <a href={item.href} class="block transition hover:text-primary">
+                  {body}
+                </a>
+              ) : (
+                body
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )
+}

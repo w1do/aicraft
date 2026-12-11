@@ -1,0 +1,40 @@
+---
+interface LinkItem {
+  title: string;
+  href: string;
+  lead?: string | null;
+}
+
+interface Props {
+  title?: string | null;
+  items: LinkItem[];
+  id?: string;
+}
+
+const { title = null, items, id = 'related' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+      {title && (
+        <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl" data-reveal>
+          {title}
+        </h2>
+      )}
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <a
+            href={item.href}
+            class="glass-subtle glass-hover rounded-2xl p-4 transition"
+            data-cta={`related-${item.href}`}
+            data-reveal
+          >
+            <span class="text-sm font-medium text-foreground">{item.title}</span>
+            {item.lead && <span class="mt-1 block line-clamp-2 text-xs text-muted-foreground">{item.lead}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}

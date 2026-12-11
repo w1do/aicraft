@@ -1,0 +1,69 @@
+---
+import ErrorPage from '../../../components/ErrorPage.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LandingHub from '../../../components/templates/LandingHub.astro';
+import { loadCatalogs, loadHubPage } from '../../../components/templates/data';
+import { hubPath, landingPath, nichePath } from '../../../components/templates/links';
+import { loadCompany, pageHead } from '../../../components/templates/seo';
+import type { Locale } from '../../../lib/slots';
+import { channelCard, nicheCard, pageContent, uiText } from '../../../lib/slots';
+import { recordFromPage } from '../../../lib/seo/record';
+
+export const prerender = false;
+
+const locale: Locale = 'en';
+
+const page = await loadHubPage();
+
+// EN-хаб существует, только если в CMS есть EN-версия страницы "assistant".
+// Нет перевода — 301 на RU-адрес; нет самой страницы — 404.
+if (page && page.status === 'published' && page.locale !== locale) {
+  return Astro.redirect(hubPath('ru'), 301);
+}
+
+const translated = page !== null && page.status === 'published' && page.locale === locale;
+if (!translated) {
+  Astro.response.status = 404;
+  Astro.response.statusText = 'Not Found';
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+
+const path = hubPath(locale);
+const content = translated && page ? pageContent(page, locale) : null;
+const catalogs = translated ? await loadCatalogs() : null;
+const company = translated ? await loadCompany() : null;
+const head =
+  translated && page && content
+    ? pageHead({ record: recordFromPage(page), path, locale, faq: content.faq, app: true }, company)
+    : null;
+
+const channels = (catalogs?.en.channels ?? []).map((entry) => {
+  const card = channelCard(entry);
+  return { ...card, href: landingPath(locale, card.slug) };
+});
+const niches = (catalogs?.en.niches ?? []).map((entry) => {
+  const card = nicheCard(entry);
+  return { ...card, href: nichePath(locale, card.slug) };
+});
+---
+
+{
+  translated && head && content ? (
+    <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
+      <LandingHub
+        locale={locale}
+        content={content}
+        channels={channels}
+        niches={niches}
+      />
+    </BaseLayout>
+  ) : (
+    <ErrorPage
+      code="404"
+      title="Page not found"
+      message="The English version of this page is not published yet."
+      actionHref={hubPath('ru')}
+      actionLabel={uiText('ru').breadcrumbs.home}
+    />
+  )
+}

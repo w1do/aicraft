@@ -1,0 +1,30 @@
+---
+interface TocItem {
+  id: string;
+  title: string;
+}
+
+interface Props {
+  title: string;
+  items: TocItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+{
+  items.length > 1 && (
+    <nav class="mx-auto w-full max-w-3xl px-4 pt-8 sm:px-6" aria-label="toc">
+      <p class="text-xs uppercase tracking-[0.16em] text-muted-foreground/70">{title}</p>
+      <ol class="mt-3 space-y-1 border-l border-white/10 pl-4 text-sm text-muted-foreground">
+        {items.map((item) => (
+          <li>
+            <a href={`#${item.id}`} class="transition hover:text-foreground">
+              {item.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
