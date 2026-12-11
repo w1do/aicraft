@@ -20,7 +20,7 @@ test.describe('крайние случаи', () => {
 
     expect(response?.status()).toBe(404);
     await expect(page.getByText('Такой страницы нет')).toBeVisible();
-    await expect(page.locator('main')).toHaveClass(/glass-panel/);
+    await expect(page.locator('main')).toHaveClass(/card-light/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   });
 

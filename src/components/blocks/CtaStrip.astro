@@ -28,13 +28,12 @@ const copy = uiText(locale);
 ---
 
 <section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-  <div class="glass-panel relative overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-12" data-reveal>
-    <div class="aurora-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+  <div class="card-cocoa relative overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-12" data-reveal>
     <div class="relative mx-auto max-w-2xl">
       <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
-        <span class="text-gradient">{title || copy.lead.title}</span>
+        {title || copy.lead.title}
       </h2>
-      <p class="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
+      <p class="mt-3 text-pretty text-sm leading-relaxed text-sand sm:text-base">
         {text || copy.lead.text}
       </p>
       <div class="mt-8 flex justify-center">

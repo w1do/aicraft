@@ -37,7 +37,7 @@ const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
     ) : (
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <article class="glass-subtle glass-hover flex h-full flex-col overflow-hidden rounded-2xl" data-reveal>
+          <article class="card-light flex h-full flex-col overflow-hidden rounded-2xl" data-reveal>
             {coverOf(item.cover) && (
               <img
                 src={coverOf(item.cover)}

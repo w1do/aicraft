@@ -18,7 +18,7 @@ const copy = uiText(locale);
     <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{title || copy.sections.demo}</h2>
     {text && <p class="max-w-xl text-sm leading-relaxed text-muted-foreground">{text}</p>}
   </div>
-  <div class="glass-panel mt-8 overflow-hidden rounded-3xl p-2 sm:p-3" data-reveal>
+  <div class="card-light mt-8 overflow-hidden rounded-3xl p-2 sm:p-3" data-reveal>
     <DemoCanvasLazy client:visible locale={locale} />
   </div>
 </section>

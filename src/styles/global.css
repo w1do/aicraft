@@ -1,54 +1,128 @@
 @import 'tailwindcss';
 
 /*
- * Токены темы перенесены из панели assistent (frontend/src/shared/styles/globals.css):
- * тёмный фон oklch(0.16 0.022 268), неоновый акцент oklch(0.72 0.16 288), радиус 1.35rem.
- * Шрифты — системный стек: лендинг не тянет Google Fonts и внешние файлы.
+ * Светлая тема лендинга по референсу WeblyAI (openspec/redesign-light-cocoa-weblyai/design.md).
+ * Единственный источник токенов: :root — значения, @theme inline — маппинг в утилиты Tailwind v4.
+ * tailwind.config.* не заводится. Имена семантических токенов (--background, --foreground,
+ * --card, --muted-foreground, --primary, --border, --input, --ring, --radius) сохранены,
+ * чтобы компоненты и React-острова не переписывать: меняются значения, а не имена.
  */
+
+/*
+ * Шрифт: Onest Variable (SIL OFL 1.1, public/fonts/OFL.txt) — два woff2-сабсета,
+ * вес 400–700. Файлы локальные, внешних CDN нет. Второй сабсет браузер берёт только
+ * при наличии символов его unicode-range, поэтому preload в BaseLayout — один.
+ */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/onest-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/onest-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Метрический fallback поверх Arial (в Linux — его метрический аналог Liberation Sans):
+ * пока woff2 не загрузился, строки занимают ту же высоту и почти ту же ширину, поэтому CLS = 0.
+ * Замер в Chromium при 400px (Onest против Arial):
+ *   высота строки normal — 510px против 510px после подмены (ascent+descent = 1.275em у Onest);
+ *   ширина — расхождение ≤ 0.2% на кириллице и латинице.
+ * Значения: size-adjust 104.3% — ширина строки Onest относительно Arial;
+ * ascent 93% и descent 29.24% — hhea-метрики Onest (970 и 305 на 1000 em), делённые
+ * на size-adjust: браузер сначала применяет override, затем масштабирует на size-adjust.
+ */
+@font-face {
+  font-family: 'Onest Fallback';
+  src: local('Arial');
+  size-adjust: 104.3%;
+  ascent-override: 93%;
+  descent-override: 29.24%;
+  line-gap-override: 0%;
+}
+
 :root {
-  --radius: 1.35rem;
+  /* Палитра (design.md D2): значения сняты с референса, в комментариях — прообраз. */
+  --frame: #e5e7f4; /* лавандовая подложка вокруг «листа» */
+  --paper: #ffffff; /* body, карточки, инпуты */
+  --paper-soft: #faf7f3; /* тёплый off-white: чередующиеся секции */
+  --paper-warm: #f2e7dc; /* плейсхолдеры медиа, hover карточек, код */
+  --line: #eee9e4; /* граница 1px карточек и разделителей */
+  --line-strong: #ded5cc; /* границы инпутов, активные разделители */
+  --ink: #171210; /* основной текст */
+  --ink-muted: #6e625b; /* лиды, описания, вторичный текст */
+  --cocoa-950: #2a0a0c; /* hover primary */
+  --cocoa-900: #381410; /* какао-секции, подвал */
+  --cocoa-800: #4a1d16; /* вложенные панели на какао */
+  --primary: #3d0005; /* primary-пилюли и CTA */
+  --primary-hover: #44020f;
+  --primary-foreground: #ffffff;
+  --terracotta: #d5863e; /* только декор: пейзаж, иконки */
+  --terracotta-ink: #8c4a1b; /* акцентный текст и ссылки */
+  --sand: #e3b38d; /* пейзаж, вторичный текст на какао */
+  --sticker-red: #d9534a;
+  --sticker-yellow: #f2c14e;
+  --sticker-green: #4fa36a;
+  --sticker-orange: #e98a3c;
+  --success: #2f7d4f;
+  --warning: #8a5a16;
+  --destructive: #b3362c;
+  --ring: #8c4a1b; /* focus-visible на светлом */
+  --ring-on-cocoa: #e3b38d; /* focus-visible на какао */
 
-  --background: oklch(0.16 0.022 268);
-  --foreground: oklch(0.96 0.01 260);
+  /* Семантика: имена прежние, значения светлые. */
+  --background: var(--paper);
+  --foreground: var(--ink);
 
-  --card: oklch(0.21 0.024 266 / 55%);
-  --card-foreground: oklch(0.96 0.01 260);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
 
-  --popover: oklch(0.19 0.024 266 / 92%);
-  --popover-foreground: oklch(0.96 0.01 260);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
 
-  --primary: oklch(0.72 0.16 288);
-  --primary-foreground: oklch(0.99 0.005 260);
+  --secondary: var(--paper-soft);
+  --secondary-foreground: var(--ink);
 
-  --secondary: oklch(0.28 0.03 268 / 70%);
-  --secondary-foreground: oklch(0.94 0.01 260);
+  --muted: var(--paper-warm);
+  --muted-foreground: var(--ink-muted);
 
-  --muted: oklch(0.27 0.025 268 / 60%);
-  --muted-foreground: oklch(0.72 0.02 264);
+  --accent: var(--terracotta-ink);
+  --accent-foreground: var(--paper);
 
-  --accent: oklch(0.31 0.04 268 / 75%);
-  --accent-foreground: oklch(0.97 0.01 260);
+  --destructive-foreground: var(--paper);
 
-  --destructive: oklch(0.63 0.21 22);
-  --destructive-foreground: oklch(0.99 0.005 260);
+  --border: var(--line);
+  --input: var(--line-strong);
 
-  --success: oklch(0.72 0.15 155);
-  --warning: oklch(0.8 0.15 75);
+  --radius: 1rem;
 
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.72 0.16 288 / 55%);
-
-  --glass-highlight: oklch(1 0 0 / 8%);
-  --glass-base: oklch(0.21 0.024 266 / 62%);
+  /* Ритм и сетка (design.md D4). */
+  --container-max: 75rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --grid-gap: 1.5rem;
+  --section-py: clamp(3.5rem, 7vw, 7rem);
+  --transition-fast: 160ms ease-out;
+  --transition-base: 240ms ease-out;
 }
 
 @theme inline {
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans',
-    sans-serif;
+    'Onest', 'Onest Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, 'Noto Sans', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  /* Семантические цвета — прежние имена утилит (bg-background, text-muted-foreground…). */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -56,6 +130,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -70,13 +145,62 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-ring-on-cocoa: var(--ring-on-cocoa);
 
-  --radius-sm: calc(var(--radius) - 0.75rem);
-  --radius-md: calc(var(--radius) - 0.5rem);
-  --radius-lg: calc(var(--radius) - 0.25rem);
-  --radius-xl: var(--radius);
-  --radius-2xl: calc(var(--radius) + 0.35rem);
-  --radius-3xl: calc(var(--radius) + 0.75rem);
+  /* Брендовые шкалы: доступны как bg-paper, text-ink-muted, bg-cocoa-900 и т.д. */
+  --color-frame: var(--frame);
+  --color-paper: var(--paper);
+  --color-paper-soft: var(--paper-soft);
+  --color-paper-warm: var(--paper-warm);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-cocoa-950: var(--cocoa-950);
+  --color-cocoa-900: var(--cocoa-900);
+  --color-cocoa-800: var(--cocoa-800);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-ink: var(--terracotta-ink);
+  --color-sand: var(--sand);
+  --color-sticker-red: var(--sticker-red);
+  --color-sticker-yellow: var(--sticker-yellow);
+  --color-sticker-green: var(--sticker-green);
+  --color-sticker-orange: var(--sticker-orange);
+
+  /* Типографика (design.md D3): fluid-шкала, минимальный кегль 14px. */
+  --text-h1: clamp(2.25rem, 21.6px + 3.8vw, 4.5rem); /* 36 → 72px */
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 600;
+  --text-h2: clamp(1.75rem, 1.25rem + 2.2vw, 3rem); /* 28 → 48px */
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 600;
+  --text-h3: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); /* 18 → 22px */
+  --text-h3--line-height: 1.25;
+  --text-h3--font-weight: 600;
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); /* 17 → 20px */
+  --text-lead--line-height: 1.55;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+
+  /* Радиусы (design.md D4): 12 / 16 / 20 / 28 / 999px. */
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-pill: 999px;
+
+  /* Тени: тёплый оттенок обязателен, чистый чёрный не используется. */
+  --shadow-1: 0 1px 2px rgba(56, 20, 16, 0.06);
+  --shadow-2: 0 8px 24px -12px rgba(56, 20, 16, 0.18);
+  --shadow-3: 0 24px 60px -32px rgba(56, 20, 16, 0.25);
+  --shadow-cocoa: 0 20px 60px -40px rgba(0, 0, 0, 0.55);
+
+  /* Контейнер: max-w-page = 1200px, боковые отступы — var(--gutter). */
+  --container-page: var(--container-max);
 }
 
 @layer base {
@@ -85,7 +209,7 @@
   }
 
   html {
-    color-scheme: dark;
+    color-scheme: light;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -94,23 +218,20 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    background-image:
-      radial-gradient(60rem 40rem at 8% -10%, oklch(0.55 0.2 288 / 26%), transparent 65%),
-      radial-gradient(52rem 36rem at 100% 0%, oklch(0.6 0.16 210 / 20%), transparent 60%),
-      radial-gradient(46rem 34rem at 50% 115%, oklch(0.5 0.18 330 / 18%), transparent 65%),
-      radial-gradient(40rem 40rem at 95% 95%, oklch(0.55 0.16 288 / 12%), transparent 70%);
-    background-attachment: fixed;
   }
 
   ::selection {
-    background: oklch(0.72 0.16 288 / 35%);
+    background-color: var(--ring);
+    color: var(--primary-foreground);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: oklch(1 0 0 / 18%) transparent;
+    scrollbar-color: var(--ring) transparent;
   }
 
   :focus-visible {
@@ -123,62 +244,57 @@
   }
 }
 
+/*
+ * Базовые поверхности светлой темы. Пришли на смену стеклянным панелям, сетке-«авроре»
+ * и градиентному тексту тёмной темы: фон — только токены, тень тёплая и почти незаметная,
+ * базу держит граница 1px --line.
+ */
 @layer components {
-  .glass-panel {
-    background:
-      linear-gradient(150deg, oklch(1 0 0 / 9%), oklch(1 0 0 / 3%) 45%, oklch(1 0 0 / 5%)),
-      var(--glass-base);
-    border: 1px solid oklch(1 0 0 / 11%);
-    backdrop-filter: blur(26px) saturate(150%);
-    -webkit-backdrop-filter: blur(26px) saturate(150%);
-    box-shadow:
-      0 30px 80px -40px oklch(0 0 0 / 90%),
-      inset 0 1px 0 oklch(1 0 0 / 10%);
+  .surface {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--paper);
   }
 
-  .glass-subtle {
-    background: oklch(1 0 0 / 4%);
-    border: 1px solid oklch(1 0 0 / 8%);
-    backdrop-filter: blur(18px) saturate(130%);
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 6%);
-  }
-
-  .glass-hover {
+  .card-light {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--paper);
+    box-shadow: var(--shadow-1);
     transition:
-      border-color 200ms ease,
-      background-color 200ms ease,
-      transform 200ms ease,
-      box-shadow 200ms ease;
+      border-color var(--transition-fast),
+      box-shadow var(--transition-base),
+      transform var(--transition-base);
   }
 
-  .glass-hover:hover {
-    border-color: oklch(1 0 0 / 18%);
-    background-color: oklch(1 0 0 / 6%);
-    box-shadow:
-      0 36px 90px -44px oklch(0 0 0 / 95%),
-      0 0 0 1px oklch(0.72 0.16 288 / 12%),
-      inset 0 1px 0 oklch(1 0 0 / 12%);
+  .card-light:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-2);
   }
 
-  .text-gradient {
-    background: linear-gradient(
-      100deg,
-      oklch(0.97 0.01 260),
-      oklch(0.8 0.11 288) 55%,
-      oklch(0.84 0.09 210)
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .card-cocoa {
+    border: 1px solid var(--cocoa-800);
+    border-radius: var(--radius-lg);
+    background-color: var(--cocoa-900);
+    color: var(--paper);
+    box-shadow: var(--shadow-cocoa);
   }
 
-  .aurora-grid {
-    background-image:
-      linear-gradient(oklch(1 0 0 / 4%) 1px, transparent 1px),
-      linear-gradient(90deg, oklch(1 0 0 / 4%) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 75%);
+  .card-cocoa :focus-visible,
+  .section-cocoa :focus-visible {
+    outline-color: var(--ring-on-cocoa);
+  }
+
+  .section-light {
+    background-color: var(--paper);
+    color: var(--ink);
+    padding-block: var(--section-py);
+  }
+
+  .section-cocoa {
+    background-color: var(--cocoa-900);
+    color: var(--paper);
+    padding-block: var(--section-py);
   }
 }
 
@@ -207,8 +323,8 @@
 /* Типографика Markdown-разделов из CMS (blocks/Prose): без внешнего плагина. */
 .prose-landing {
   font-size: 1rem;
-  line-height: 1.75;
-  color: var(--muted-foreground);
+  line-height: 1.7;
+  color: var(--ink-muted);
 }
 
 .prose-landing > * + * {
@@ -220,28 +336,28 @@
   font-size: 1.375rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--foreground);
+  color: var(--ink);
 }
 
 .prose-landing h3 {
   margin-top: 1.75rem;
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--foreground);
+  color: var(--ink);
 }
 
 .prose-landing a {
-  color: var(--primary);
+  color: var(--terracotta-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .prose-landing a:hover {
-  color: var(--foreground);
+  color: var(--cocoa-950);
 }
 
 .prose-landing strong {
-  color: var(--foreground);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -263,22 +379,23 @@
 }
 
 .prose-landing blockquote {
-  border-left: 2px solid var(--primary);
+  border-left: 2px solid var(--terracotta);
   padding-left: 1rem;
-  color: var(--foreground);
+  color: var(--ink);
 }
 
 .prose-landing code {
-  border-radius: 0.375rem;
-  background: oklch(1 0 0 / 8%);
+  border-radius: var(--radius-sm);
+  background: var(--paper-warm);
   padding: 0.1rem 0.35rem;
   font-size: 0.875em;
 }
 
 .prose-landing pre {
   overflow-x: auto;
-  border-radius: calc(var(--radius) - 0.35rem);
-  background: oklch(1 0 0 / 6%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-warm);
   padding: 1rem;
 }
 
@@ -290,7 +407,7 @@
 .prose-landing img {
   height: auto;
   max-width: 100%;
-  border-radius: calc(var(--radius) - 0.35rem);
+  border-radius: var(--radius-sm);
 }
 
 .prose-landing table {
@@ -301,12 +418,17 @@
 
 .prose-landing th,
 .prose-landing td {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   padding: 0.5rem 0.75rem;
   text-align: left;
 }
 
+.prose-landing th {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .prose-landing hr {
-  border-color: var(--border);
+  border-color: var(--line);
   margin: 2rem 0;
 }

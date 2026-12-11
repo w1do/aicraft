@@ -34,6 +34,10 @@ const alternate = meta.alternates.find((item) => item.hreflang === otherLocale);
 const localeSwitch = alternate
   ? { href: alternate.href, label: otherLocale.toUpperCase(), title: text.localeSwitch.title }
   : null;
+
+// Onest лежит двумя сабсетами: preload только тот, чьи символы есть на странице текущей локали.
+// Второй сабсет браузер догружает по unicode-range уже без preload.
+const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest-cyrillic.woff2';
 ---
 
 <!doctype html>
@@ -41,8 +45,10 @@ const localeSwitch = alternate
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b0b13" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={fontPreload} as="font" type="font/woff2" crossorigin />
     <SeoHead meta={meta} jsonLd={jsonLd} />
     <script is:inline>
       // Начальные состояния reveal включаются только там, где движение разрешено.

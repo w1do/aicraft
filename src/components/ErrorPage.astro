@@ -18,17 +18,17 @@ const { code, title, message, actionHref = '/assistant', actionLabel = 'На г�
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#0b0b13" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
   </head>
   <body class="flex min-h-dvh flex-col items-center justify-center p-6">
-    <main class="glass-panel relative w-full max-w-xl overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-10">
-      <div class="aurora-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+    <main class="card-light relative w-full max-w-xl overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-10">
       <div class="relative">
-        <p class="font-mono text-sm uppercase tracking-[0.3em] text-primary/80">{code}</p>
+        <p class="font-mono text-sm uppercase tracking-[0.3em] text-terracotta-ink">{code}</p>
         <h1 class="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-          <span class="text-gradient">{title}</span>
+          {title}
         </h1>
         <p class="mx-auto mt-4 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">{message}</p>
         <a

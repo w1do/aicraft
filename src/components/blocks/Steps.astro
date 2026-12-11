@@ -20,7 +20,7 @@ const { title = null, items, id = 'steps' } = Astro.props;
       )}
       <ol class="mt-8 grid gap-4 sm:grid-cols-2">
         {items.map((item) => (
-          <li class="glass-subtle flex gap-4 rounded-2xl p-5" data-reveal>
+          <li class="surface flex gap-4 rounded-2xl p-5" data-reveal>
             <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
               {item.index}
             </span>
