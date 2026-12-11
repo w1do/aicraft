@@ -23,6 +23,8 @@ export interface RevalidateDeps {
   invalidateAllData(): number;
   invalidatePaths(paths: string[]): number;
   invalidateAllHtml(): number;
+  /** Уведомление IndexNow об изменённых путях; сбой отправки не ломает вебхук. */
+  notifyIndexNow?: ((paths: string[]) => void | Promise<void>) | undefined;
 }
 
 function json(body: unknown, status: number): Response {
@@ -113,6 +115,14 @@ export async function handleRevalidate(request: Request, deps: RevalidateDeps): 
   } else {
     if (payload.tags.length > 0) dataInvalidated = deps.invalidateTags(payload.tags);
     if (payload.paths.length > 0) htmlInvalidated = deps.invalidatePaths(payload.paths);
+  }
+
+  if (payload.paths.length > 0 && deps.notifyIndexNow) {
+    try {
+      await deps.notifyIndexNow(payload.paths);
+    } catch {
+      // IndexNow — уведомление, а не условие ревалидации: сбой уже залогирован отправителем.
+    }
   }
 
   return json(

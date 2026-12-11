@@ -108,7 +108,11 @@ export interface Category {
   id: number;
   /** Название на языке проекта; у мультиязычных проектов встречается {локаль: текст}. */
   name: string | Record<string, string>;
+  /** Название по локалям: заполняется платформой, даже если name — строка. */
+  name_translations?: Record<string, string>;
   slug: string;
+  /** Путь из слагов с учётом вложенности (`parent/child`). */
+  full_path?: string;
   description?: string | null;
   parent_id?: number | null;
   position?: number;

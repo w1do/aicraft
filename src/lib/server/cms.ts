@@ -1,6 +1,7 @@
 import type { ApiClient, EntriesQuery, PostsQuery, QueryParams } from '../api/client';
 import type { Category, CollectionEntry, Company, ContentPage, Envelope, Post } from '../api/types';
 import { serverApi } from '../api/server';
+import { entryLocale } from '../content/entry';
 import { apiCache } from './cache';
 
 /**
@@ -62,6 +63,29 @@ export function getAllEntries(collection: string, query: EntriesQuery = {}, clie
 
 export function getEntry(collection: string, slug: string, client?: ApiClient): Promise<CollectionEntry> {
   return cached(`/api/v1/content/collections/${encodeURIComponent(collection)}/entries/${encodeURIComponent(slug)}`, undefined, [tags.collection(collection)], (api) => api.entry(collection, slug), client);
+}
+
+/**
+ * Все записи коллекции; locale не фильтрует API, поэтому отбор идёт по values.locale.
+ * Отдаются записи любого статуса: отбор «только published» — на стороне страницы.
+ */
+export async function listEntries(
+  collection: string,
+  options: { locale?: string } = {},
+  client?: ApiClient,
+): Promise<CollectionEntry[]> {
+  const entries = await getAllEntries(collection, {}, client);
+  const locale = options.locale;
+  if (!locale) return entries;
+  return entries.filter((entry) => entryLocale(entry) === locale);
+}
+
+/** Посты локали, только опубликованные, новые первыми. */
+export async function listPosts(locale: string, client?: ApiClient): Promise<Post[]> {
+  const posts = await getAllPosts({ locale }, client);
+  return posts
+    .filter((post) => post.status === 'published')
+    .sort((left, right) => Date.parse(right.published_at ?? '0') - Date.parse(left.published_at ?? '0'));
 }
 
 export function getCompany(client?: ApiClient): Promise<Company> {
