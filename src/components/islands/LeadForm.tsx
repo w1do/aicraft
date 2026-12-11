@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type SubmitEvent } from 'react';
 import { postJson, FORM_ERROR_KEY, LEAD_ENDPOINT } from '../../lib/client/http';
 import { strings, type Locale } from '../../lib/client/i18n';
+import { readPrompt } from '../../lib/client/prompt';
 import { Field } from './Field';
 
 /**
@@ -66,6 +67,14 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
   useEffect(() => {
     if (blockedUntil !== null && blockedSeconds === 0) setBlockedUntil(null);
   }, [blockedUntil, blockedSeconds]);
+
+  // Описание из prompt card лежит в sessionStorage: подставляем его в «Сообщение» один раз,
+  // когда форма появляется (модалка монтируется по событию). Свой текст посетителя не трогаем.
+  useEffect(() => {
+    const preset = readPrompt();
+    if (!preset) return;
+    setValues((current) => (current.message ? current : { ...current, message: preset }));
+  }, []);
 
   const onSubmit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();

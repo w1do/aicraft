@@ -58,7 +58,7 @@ const links = otherFeatures.length > 0 ? { title: text.sections.features, items:
 {
   found && head && content ? (
     <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
-      <LandingEntry locale={locale} kind="feature" content={content} crumbs={crumbs} scenarios={[]} links={links} />
+      <LandingEntry locale={locale} kind="feature" content={content} crumbs={crumbs} scenarios={[]} links={links} catalogs={catalogs[locale]} />
     </BaseLayout>
   ) : (
     <ErrorPage

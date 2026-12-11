@@ -1,9 +1,28 @@
 ---
+/**
+ * Hero главной (design.md D5, D6): центрированная колонка H1 → лид → две кнопки →
+ * prompt card поверх пейзажа, по краям — doodle-стикеры. Сплита с обложкой больше нет:
+ * обложка CMS уходит в фото-карточку шагов (4.6) и остаётся здесь только у страницы без шагов.
+ * Декоративные стикеры скрыты от скринридера, не двигают вёрстку (position: absolute) и
+ * на ширине < 768px остаётся только пейзаж и «искра».
+ */
 import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../islands/RegisterCta';
 import LeadPopup from '../islands/LeadPopup';
+import PromptCard from './PromptCard.astro';
+import Container from '../ui/Container.astro';
+import Button from '../ui/Button.astro';
+import Arrow from '../ui/doodle/Arrow.astro';
+import Figure from '../ui/doodle/Figure.astro';
+import HandwrittenTag from '../ui/doodle/HandwrittenTag.astro';
+import Landscape from '../ui/doodle/Landscape.astro';
+import SelectionFrame from '../ui/doodle/SelectionFrame.astro';
+import SparkLogo from '../ui/doodle/SparkLogo.astro';
+import Sticker from '../ui/doodle/Sticker.astro';
+import TrafficPill from '../ui/doodle/TrafficPill.astro';
+import { PROMPT_EVENT } from '../../lib/client/prompt';
 import type { MediaAsset } from '../../lib/api/types';
-import { uiText, type Locale } from '../../lib/slots';
+import { uiText, type Locale, type PromptChoice } from '../../lib/slots';
 
 interface Props {
   locale: Locale;
@@ -18,6 +37,12 @@ interface Props {
   /** Вторая ссылка рядом с CTA (например, «Каналы» на хабе). */
   secondary?: { href: string; label: string } | null;
   dataCta?: string;
+  /** Каналы из CMS для чипса prompt card. */
+  channels?: PromptChoice[];
+  /** Ниши из CMS для чипса prompt card. */
+  niches?: PromptChoice[];
+  /** У страницы есть шаги: обложка живёт в #steps, а не в hero. */
+  hasSteps?: boolean;
 }
 
 const {
@@ -31,6 +56,9 @@ const {
   eyebrow = null,
   secondary = null,
   dataCta = 'hero',
+  channels = [],
+  niches = [],
+  hasSteps = false,
 } = Astro.props;
 
 const text = uiText(locale);
@@ -38,59 +66,259 @@ const buttonLabel = ctaText?.trim() || text.cta;
 // Обложка из API приходит без размеров: в CMS она 1200×630, из неё и берём пропорции.
 const COVER_WIDTH = 1200;
 const COVER_HEIGHT = 630;
+const showCover = cover !== null && !hasSteps;
 ---
 
-<section class="relative overflow-hidden border-b border-border">
-  <div class="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
-    <div data-reveal>
+<section class="hero">
+  <div class="hero__landscape" aria-hidden="true">
+    <Landscape variant="hero" id="hero" />
+  </div>
+
+  <div class="hero__decor hero__decor--spark" aria-hidden="true">
+    <Sticker x="4%" y="9%" rotate={-8}>
+      <SparkLogo size="sm" />
+    </Sticker>
+  </div>
+
+  <div class="hero__decor hero__decor--traffic" aria-hidden="true">
+    <Sticker x="4.5%" y="27%" rotate={-7} delay={400}>
+      <TrafficPill dots={4} />
+    </Sticker>
+  </div>
+
+  <div class="hero__decor hero__decor--figure" aria-hidden="true">
+    <Sticker x="6.5%" y="58%" rotate={5} delay={1200}>
+      <Figure name="freelancer" size="104px" />
+    </Sticker>
+  </div>
+
+  <div class="hero__decor hero__decor--arrow" aria-hidden="true">
+    <Sticker x="7%" y="70%" rotate={-14} delay={700}>
+      <Arrow variant="up-right" size="64px" />
+    </Sticker>
+  </div>
+
+  <div class="hero__decor hero__decor--frame" aria-hidden="true">
+    <Sticker x="93%" y="34%" rotate={-4} delay={900}>
+      <span class="hero__frame">
+        <HandwrittenTag label={text.brand} rotate={-6} />
+        <SelectionFrame>
+          <Figure name="rocket" size="84px" />
+        </SelectionFrame>
+      </span>
+    </Sticker>
+  </div>
+
+  <div class="hero__stage">
+    <Container>
+      <div class="hero__copy" data-reveal>
+        {
+          eyebrow && (
+            <p class="hero__eyebrow">
+              {eyebrow}
+            </p>
+          )
+        }
+        <h1 class="hero__title">{h1}</h1>
+        {lead && <p class="hero__lead">{lead}</p>}
+        <div class="hero__actions">
+          {
+            ctaKind === 'waitlist' ? (
+              <LeadPopup
+                client:visible
+                locale={locale}
+                intent="waitlist"
+                label={text.waitlist}
+                source={source}
+                data-cta={`${dataCta}-primary`}
+              />
+            ) : (
+              <RegisterCta
+                client:visible
+                locale={locale}
+                label={buttonLabel}
+                source={source}
+                panelUrl={PANEL_URL}
+                data-cta={`${dataCta}-primary`}
+              />
+            )
+          }
+          {
+            secondary && (
+              <Button
+                variant="secondary"
+                href={secondary.href}
+                data-cta={`${dataCta}-secondary`}
+                class="hero__secondary"
+              >
+                {secondary.label}
+              </Button>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="hero__prompt" data-reveal>
+        <PromptCard locale={locale} channels={channels} niches={niches} />
+      </div>
+
       {
-        eyebrow && (
-          <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            {eyebrow}
-          </p>
+        showCover && (
+          <div class="hero__cover" data-reveal>
+            <img
+              src={cover.url}
+              alt={cover.alt ?? h1}
+              width={COVER_WIDTH}
+              height={COVER_HEIGHT}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
         )
       }
-      <h1 class="text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-        {h1}
-      </h1>
-      {lead && <p class="mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{lead}</p>}
-      <div class="mt-8 flex flex-wrap items-center gap-3">
-        {
-          ctaKind === 'waitlist' ? (
-            <LeadPopup client:visible locale={locale} intent="waitlist" label={text.waitlist} source={source} />
-          ) : (
-            <RegisterCta client:visible locale={locale} label={buttonLabel} source={source} panelUrl={PANEL_URL} />
-          )
-        }
-        {
-          secondary && (
-            <a
-              href={secondary.href}
-              class="rounded-full border border-white/15 px-5 py-2.5 text-sm text-muted-foreground transition hover:border-white/35 hover:text-foreground"
-              data-cta={`${dataCta}-secondary`}
-            >
-              {secondary.label}
-            </a>
-          )
-        }
-      </div>
-    </div>
+    </Container>
+  </div>
 
-    {
-      cover && (
-        <div class="card-light overflow-hidden rounded-2xl" data-reveal>
-          <img
-            src={cover.url}
-            alt={cover.alt ?? h1}
-            width={COVER_WIDTH}
-            height={COVER_HEIGHT}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            class="h-auto w-full object-cover"
-          />
-        </div>
-      )
-    }
+  <!-- Скрытый триггер: форму открывает prompt card, поэтому штатной кнопки у острова нет. -->
+  <div class="hero__popup" data-prompt-popup>
+    <LeadPopup client:visible locale={locale} source="prompt" trigger="hidden" openOnEvent={PROMPT_EVENT} />
   </div>
 </section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(4.5rem, 11vw, 9rem);
+    overflow: hidden;
+    background-color: var(--paper);
+  }
+
+  .hero__landscape {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 0;
+  }
+
+  /* Холмы проявляются из белого, а не начинаются горизонтальной линией. */
+  .hero__landscape :global(.landscape) {
+    mask-image: linear-gradient(to bottom, transparent, black 16%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 16%);
+  }
+
+  .hero__stage {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: calc(var(--container-max) + 2 * var(--gutter));
+    margin-inline: auto;
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero__eyebrow {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 0.25rem 0.75rem;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .hero__title {
+    max-width: 16ch;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--text-h1--line-height);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .hero__lead {
+    max-width: 60ch;
+    margin-top: 1.25rem;
+    color: var(--ink-muted);
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    text-wrap: pretty;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  .hero__prompt {
+    margin-top: 2.5rem;
+  }
+
+  /* Обложка остаётся в hero только у страницы без шагов: пропорции держит aspect-ratio. */
+  .hero__cover {
+    max-width: 46rem;
+    margin: 2.5rem auto 0;
+    overflow: hidden;
+    aspect-ratio: 1200 / 630;
+    background: linear-gradient(135deg, var(--paper-warm), var(--paper-soft));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+  }
+
+  .hero__cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__frame {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  .hero__frame :global(.selection-frame) {
+    padding: 0.75rem;
+    background: var(--paper);
+  }
+
+  .hero__frame :global(.handwritten-tag) {
+    background: var(--paper);
+  }
+
+  @media (max-width: 63.99rem) {
+    .hero__decor--traffic,
+    .hero__decor--figure,
+    .hero__decor--arrow {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .hero__decor--frame {
+      display: none;
+    }
+
+    .hero__decor--spark :global(.sticker) {
+      top: 0.75rem;
+      left: 50%;
+    }
+  }
+</style>

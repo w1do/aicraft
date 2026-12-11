@@ -1,13 +1,23 @@
 ---
+/**
+ * Шаги запуска (#steps). Фото-карточка слева — обложка записи CMS (design.md D5, D6):
+ * без обложки остаётся детерминированный тёплый градиент с пиктограммой, пропорции
+ * держит aspect-ratio — пустой рамки и скачка макета нет. Таймлайн шагов — этап 5.x,
+ * здесь меняется только источник иллюстрации.
+ */
+import Figure from '../ui/doodle/Figure.astro';
+import type { MediaAsset } from '../../lib/api/types';
 import type { StepItem } from '../../lib/slots';
 
 interface Props {
   title?: string | null;
   items: StepItem[];
   id?: string;
+  /** Обложка записи CMS: 1200×630, как в контракте платформы. */
+  cover?: MediaAsset | null;
 }
 
-const { title = null, items, id = 'steps' } = Astro.props;
+const { title = null, items, id = 'steps', cover = null } = Astro.props;
 ---
 
 {
@@ -18,6 +28,22 @@ const { title = null, items, id = 'steps' } = Astro.props;
           {title}
         </h2>
       )}
+      <div class="steps__photo" data-reveal>
+        {cover ? (
+          <img
+            src={cover.url}
+            alt={cover.alt ?? ''}
+            width="1200"
+            height="630"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <span class="steps__fallback">
+            <Figure name="rocket" size="96px" />
+          </span>
+        )}
+      </div>
       <ol class="mt-8 grid gap-4 sm:grid-cols-2">
         {items.map((item) => (
           <li class="surface flex gap-4 rounded-2xl p-5" data-reveal>
@@ -31,3 +57,30 @@ const { title = null, items, id = 'steps' } = Astro.props;
     </section>
   )
 }
+
+<style>
+  .steps__photo {
+    display: grid;
+    aspect-ratio: 1200 / 630;
+    max-height: 22rem;
+    margin-top: 2rem;
+    overflow: hidden;
+    place-items: center;
+    background: linear-gradient(135deg, var(--paper-warm), var(--paper-soft));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+  }
+
+  .steps__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .steps__fallback {
+    display: grid;
+    place-items: center;
+  }
+</style>

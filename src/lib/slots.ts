@@ -44,6 +44,12 @@ export interface LandingContent {
   ctaText: string;
 }
 
+/** Вариант чипса prompt card hero: значение нативного select и его подпись из данных CMS. */
+export interface PromptChoice {
+  value: string;
+  label: string;
+}
+
 /** Разделы Markdown-тела страницы: лид, проза, шаги и FAQ вынимаются по разметке. */
 export interface SplitBody {
   lead: string;
@@ -82,6 +88,16 @@ export interface UiText {
   channelLive: string;
   waitlist: string;
   cta: string;
+  /** Prompt card hero (design.md D6): подписи поля, трёх чипсов и пилюли. */
+  prompt: {
+    channel: string;
+    niche: string;
+    goal: string;
+    /** Три служебных варианта чипса «что нужно»: не контент, а подписи интерфейса. */
+    goals: string[];
+    placeholder: string;
+    submit: string;
+  };
   lead: { title: string; text: string };
   footer: { about: string; rights: string };
   breadcrumbs: { home: string };
@@ -108,6 +124,14 @@ export const UI: Record<Locale, UiText> = {
     channelLive: 'Работает',
     waitlist: 'В лист ожидания',
     cta: 'Создать своего бота',
+    prompt: {
+      channel: 'Канал',
+      niche: 'Ниша',
+      goal: 'Что нужно',
+      goals: ['Отвечать клиентам', 'Собирать заявки', 'Подключать оператора'],
+      placeholder: 'Опишите ваш бизнес: чем занимаетесь и что должен делать ассистент',
+      submit: 'Собрать ассистента',
+    },
     lead: {
       title: 'Обсудим вашего ассистента',
       text: 'Оставьте контакт — вернёмся с ответом и предложим сценарий под вашу задачу.',
@@ -143,6 +167,14 @@ export const UI: Record<Locale, UiText> = {
     channelLive: 'Live',
     waitlist: 'Join waitlist',
     cta: 'Create your bot',
+    prompt: {
+      channel: 'Channel',
+      niche: 'Industry',
+      goal: 'What you need',
+      goals: ['Answer customers', 'Capture leads', 'Hand off to a human'],
+      placeholder: 'Describe your business: what you do and what the assistant should handle',
+      submit: 'Build my assistant',
+    },
     lead: {
       title: 'Let’s discuss your assistant',
       text: 'Leave a contact and we will get back with a scenario for your case.',

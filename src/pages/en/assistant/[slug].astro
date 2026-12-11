@@ -84,6 +84,7 @@ const links =
         ctaKind={scope.kind === 'channel' ? channelCta(scope.entry) : 'register'}
         scenarios={scope.kind === 'niche' ? nicheScenarios(scope.entry) : []}
         links={links}
+        catalogs={catalogs[locale]}
       />
     </BaseLayout>
   ) : (

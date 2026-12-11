@@ -20,6 +20,9 @@ interface Props {
 const { locale, content, channels, niches } = Astro.props;
 const text = uiText(locale);
 const source = 'hub';
+// Чипсы prompt card — только данные CMS: каналы и ниши хаба, без придуманных пунктов.
+const channelChoices = channels.map((card) => ({ value: card.slug, label: card.title }));
+const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title }));
 ---
 
 <Hero
@@ -30,6 +33,9 @@ const source = 'hub';
   cover={content.cover}
   source={source}
   secondary={{ href: '#channels', label: text.sections.channels }}
+  channels={channelChoices}
+  niches={nicheChoices}
+  hasSteps={content.steps.length > 0}
 />
 
 <ChannelCards locale={locale} title={text.sections.channels} items={channels} id="channels" />
@@ -40,7 +46,7 @@ const source = 'hub';
 
 <Prose markdown={content.body} />
 
-{content.steps.length > 0 && <Steps title={text.sections.steps} items={content.steps} />}
+{content.steps.length > 0 && <Steps title={text.sections.steps} items={content.steps} cover={content.cover} />}
 
 {content.faq.length > 0 && <Faq title={text.sections.faq} items={content.faq} />}
 
