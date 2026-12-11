@@ -4,6 +4,7 @@ import node from '@astrojs/node';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { loadEnv } from 'vite';
+import { fileURLToPath } from 'node:url';
 
 const configuredSite = process.env.SITE_URL || loadEnv(process.env.NODE_ENV || 'development', process.cwd(), 'SITE_URL').SITE_URL;
 // Адрес сайта вшивается в сборку (canonical, sitemap, hreflang), поэтому без него не собираем.
@@ -52,5 +53,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      // Короткий импорт ~/… — тот же, что в tsconfig paths: его ждут шаблоны и тесты.
+      alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
   },
 });
