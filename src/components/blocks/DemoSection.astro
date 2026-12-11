@@ -19,7 +19,7 @@ const { locale, title = null, text = null, id = 'demo' } = Astro.props;
 const copy = uiText(locale);
 ---
 
-<Section id={id} tone="cocoa">
+<Section id={id} tone="night">
   <div class="demo__head" data-reveal>
     <h2 class="demo__title">{title || copy.sections.demo}</h2>
     {text && <p class="demo__text">{text}</p>}

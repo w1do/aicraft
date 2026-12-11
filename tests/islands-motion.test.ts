@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type MotionModule = typeof import('../src/lib/client/motion');
@@ -295,22 +295,5 @@ describe('initMotion', () => {
     // jsdom отдаёт readyState complete — refresh идёт сразу после создания триггеров.
     expect(scrollTrigger.refresh).toHaveBeenCalled();
     handle.destroy();
-  });
-});
-
-describe('CSS «парение» стикеров', () => {
-  // Путь от корня проекта: jsdom-окружение не даёт file-URL модуля.
-  const source = readFileSync('src/components/ui/doodle/Sticker.astro', 'utf8');
-
-  it('анимирует только transform и не вешает will-change', () => {
-    const keyframes = source.slice(source.indexOf('@keyframes sticker-float'));
-    expect(keyframes).toContain('translate3d(0, -5px, 0) rotate(');
-    expect(source).not.toContain('will-change');
-  });
-
-  it('выключает анимацию при reduce и на ширине меньше 768px', () => {
-    const block = source.slice(source.indexOf('@media (max-width: 47.99rem)'));
-    expect(block).toContain('(prefers-reduced-motion: reduce)');
-    expect(block).toContain('animation: none');
   });
 });

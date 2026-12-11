@@ -30,16 +30,16 @@
 
 ## 2. Примитивы
 
-- [ ] 2.1 `src/components/ui/Button.astro`: варианты `primary/outline/ghost/on-dark`, размеры lg 56 / md 48 / sm 44, radius 12, padding 32/24/16, hover/active по D5, `focus-visible` 2px `--focus`/`--focus-dark`. Результат: в файле нет hex; `grep -c "hover:" Button.astro` ≥ 3. Кадр: [`11-desktop-btn-hover.png`](assets/reference/11-desktop-btn-hover.png) (наш hover обязан менять фон).
-- [ ] 2.2 `src/components/ui/IconButton.astro`: 44×44, radius 12, hover `--tint`, `aria-label` обязателен. Результат: кнопки карусели и закрытия меню ≥ 44px.
-- [ ] 2.3 `src/components/ui/Card.astro`: варианты `light/tint/accent/dark/photo`, radius 20, padding 28/32 (20/24 ≤30rem), hover `translateY(-2px)` + `--line-strong`, без тени. Результат: `grep "shadow" Card.astro` пуст.
-- [ ] 2.4 Новый `src/components/ui/Panel.astro`: full-bleed, `border-radius: var(--radius-panel)`, `padding-block: var(--panel-py)`, тон `paper|night`, внутри `Container`. Результат: радиус панели на 1440 — 60px, на 390 — 24px (замер). Кадр: [`10-section-capabilities.png`](assets/reference/10-section-capabilities.png).
-- [ ] 2.5 `src/components/ui/Section.astro`: тона `page/panel/night`, убрать `frame` и `soft/cocoa`. Результат: `grep -rn "tone=\"cocoa\"\|tone=\"soft\"\|frame=" src` пуст.
-- [ ] 2.6 Новый `src/components/ui/Icon.astro`: линейный набор 24×24, stroke 1.75, `currentColor` — канал, шаг, плюс, стрелка, скрепка, микрофон, отправка, крестик. Результат: все иконки одного веса, `aria-hidden` по умолчанию.
-- [ ] 2.7 Новый `src/components/ui/Marquee.astro`: трек ×2, 24s linear infinite, маска 48px, пауза `:hover/:focus-within`, `aria-hidden`, только `<span>`. Результат: при `prefers-reduced-motion` анимации нет, при 390 лента не рендерится. Кадр: [`10-section-audience.png`](assets/reference/10-section-audience.png).
-- [ ] 2.8 `src/components/ui/Field.astro` (новый, для Astro-форм) + стили полей в `global.css`: h 48, radius 12, border `--line-strong`, плавающая подпись 14/500, focus `--primary`, error `--danger`. Результат: поле в фокусе имеет рамку и кольцо, подпись не прыгает.
-- [ ] 2.9 `src/components/ui/Chip.astro`, `Badge.astro`: radius 12/999, высота 40/24, фон `--tint`/`--tint-2`, hover `--line-strong`. Результат: чипсы prompt card 40px, бейдж «Скоро» 24px.
-- [ ] 2.10 Удалить doodle-примитивы `src/components/ui/doodle/{Sticker,SelectionFrame,TrafficPill,HandwrittenTag,Figure,Landscape,Arrow,Underline,Cursor}.astro`, оставить `SparkLogo.astro` (цвет `--primary`). Результат: `grep -rn "ui/doodle" src | grep -v SparkLogo` пуст; `tests/islands-motion.test.ts` (блок «CSS „парение“ стикеров») удалён в этом же коммите.
+- [x] 2.1 `src/components/ui/Button.astro`: варианты `primary/outline/ghost/on-dark`, размеры lg 56 / md 48 / sm 44, radius 12, padding 32/24/16, hover/active по D5, `focus-visible` 2px `--focus`/`--focus-dark`. Результат: в файле нет hex; `grep -c "hover:" Button.astro` ≥ 3. Кадр: [`11-desktop-btn-hover.png`](assets/reference/11-desktop-btn-hover.png) (наш hover обязан менять фон).
+- [x] 2.2 `src/components/ui/IconButton.astro`: 44×44, radius 12, hover `--tint`, `aria-label` обязателен. Результат: кнопки карусели и закрытия меню ≥ 44px.
+- [x] 2.3 `src/components/ui/Card.astro`: варианты `light/tint/accent/dark/photo`, radius 20, padding 28/32 (20/24 ≤30rem), hover `translateY(-2px)` + `--line-strong`, без тени. Результат: `grep "shadow" Card.astro` пуст.
+- [x] 2.4 Новый `src/components/ui/Panel.astro`: full-bleed, `border-radius: var(--radius-panel)`, `padding-block: var(--panel-py)`, тон `paper|night`, внутри `Container`. Результат: радиус панели на 1440 — 60px, на 390 — 24px (замер). Кадр: [`10-section-capabilities.png`](assets/reference/10-section-capabilities.png).
+- [x] 2.5 `src/components/ui/Section.astro`: тона `page/panel/night`, убрать `frame` и `soft/cocoa`. Результат: `grep -rn "tone=\"cocoa\"\|tone=\"soft\"\|frame=" src` пуст.
+- [x] 2.6 Новый `src/components/ui/Icon.astro`: линейный набор 24×24, stroke 1.75, `currentColor` — канал, шаг, плюс, стрелка, скрепка, микрофон, отправка, крестик. Результат: все иконки одного веса, `aria-hidden` по умолчанию.
+- [x] 2.7 Новый `src/components/ui/Marquee.astro`: трек ×2, 24s linear infinite, маска 48px, пауза `:hover/:focus-within`, `aria-hidden`, только `<span>`. Результат: при `prefers-reduced-motion` анимации нет, при 390 лента не рендерится. Кадр: [`10-section-audience.png`](assets/reference/10-section-audience.png).
+- [x] 2.8 `src/components/ui/Field.astro` (новый, для Astro-форм) + стили полей в `global.css`: h 48, radius 12, border `--line-strong`, плавающая подпись 14/500, focus `--primary`, error `--danger`. Результат: поле в фокусе имеет рамку и кольцо, подпись не прыгает.
+- [x] 2.9 `src/components/ui/Chip.astro`, `Badge.astro`: radius 12/999, высота 40/24, фон `--tint`/`--tint-2`, hover `--line-strong`. Результат: чипсы prompt card 40px, бейдж «Скоро» 24px.
+- [x] 2.10 Удалить doodle-примитивы `src/components/ui/doodle/{Sticker,SelectionFrame,TrafficPill,HandwrittenTag,Figure,Landscape,Arrow,Underline,Cursor}.astro`, оставить `SparkLogo.astro` (цвет `--primary`). Результат: `grep -rn "ui/doodle" src | grep -v SparkLogo` пуст; `tests/islands-motion.test.ts` (блок «CSS „парение“ стикеров») удалён в этом же коммите.
 
 ## 3. Шапка, мобильное меню, подвал
 

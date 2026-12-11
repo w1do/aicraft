@@ -1,0 +1,63 @@
+---
+/**
+ * Иконки (design.md D5): один линейный набор 24×24, stroke 1.75, currentColor —
+ * канал, шаг, плюс, стрелка, скрепка, микрофон, отправка, крестик. Вес шрифта не
+ * зависит от размера: штрих задан в viewBox, поэтому иконки читаются одинаково.
+ * По умолчанию декоративная (aria-hidden); с label — role="img" и доступное имя.
+ */
+
+type Name = 'channel' | 'step' | 'plus' | 'arrow' | 'attach' | 'mic' | 'send' | 'close';
+
+interface Props {
+  name: Name;
+  /** Сторона квадрата в px: набор рисуется без потери веса штриха. */
+  size?: number;
+  /** Доступное имя: без него иконка скрыта от скринридера. */
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 24, label, class: className } = Astro.props;
+
+const paths: Record<Name, string[]> = {
+  channel: ['M21 11.5a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-5.1A8.5 8.5 0 1 1 21 11.5Z'],
+  step: ['M6 21V4', 'M6 4h11l-2.6 4.5L17 13H6'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  arrow: ['M5 12h14', 'm13 6 6 6-6 6'],
+  attach: [
+    'M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48',
+  ],
+  mic: [
+    'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z',
+    'M19 10v2a7 7 0 0 1-14 0v-2',
+    'M12 19v3',
+  ],
+  send: ['M12 19V5', 'm5 12 7-7 7 7'],
+  close: ['M18 6 6 18', 'M6 6l12 12'],
+};
+---
+
+<svg
+  class:list={['icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {paths[name].map((d) => <path d={d} />)}
+</svg>
+
+<style>
+  .icon {
+    display: inline-block;
+    flex: none;
+  }
+</style>

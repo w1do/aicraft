@@ -1,8 +1,9 @@
 ---
 /**
- * Чипс-пилюля на нативном <select> (design.md D6): подпись, значение браузера и
- * шеврон в одной пилюле. Открывается и выбирается с клавиатуры без JS, высота 44px.
- * Фокус-кольцо рисуется на обёртке, чтобы пилюля целиком читалась как один контрол.
+ * Чипс-пилюля на нативном <select> (design.md D5, D9): подпись, значение браузера и
+ * шеврон в одной пилюле. Высота 40, радиус 12, фон --tint; hover обводит --line-strong.
+ * Открывается и выбирается с клавиатуры без JS. Фокус-кольцо рисуется на обёртке,
+ * чтобы пилюля целиком читалась как один контрол.
  */
 
 interface Option {
@@ -26,12 +27,12 @@ interface Props {
 const { label, options, name, value, id, disabled = false, class: className } = Astro.props;
 
 const ring =
-  'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring';
+  'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus';
 ---
 
 <label
   class:list={[
-    'relative inline-flex h-11 max-w-full items-center gap-2 rounded-pill bg-paper pl-4 pr-10 text-sm ring-1 ring-inset ring-line-strong transition-shadow duration-[var(--transition-fast)] hover:ring-ink/25',
+    'relative inline-flex h-10 max-w-full items-center gap-2 rounded-[var(--radius-chip)] bg-tint pl-4 pr-10 text-sm ring-1 ring-inset ring-transparent transition-shadow duration-[var(--transition-fast)] hover:ring-line-strong',
     disabled && 'pointer-events-none opacity-50',
     ring,
     className,

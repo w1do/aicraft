@@ -1,11 +1,10 @@
 ---
 /**
- * Ниши (#niches) — какао-секция по референсу (design.md D5): панель --cocoa-900 с
- * радиусом 20, H2 слева, подсказка и белая пилюля справа, под ними четыре белые карточки
- * с пиктограммами Figure (по индексу). Панель садится на белую страницу с отступом,
- * поэтому скругление видно. Текст на какао — только белый и --sand: контраст ≥ 4.5:1.
+ * Ниши (#niches) — тёмная секция по референсу (design.md D5): панель --night-900 с
+ * радиусом 20, H2 слева, подсказка и белая пилюля справа, под ними белые карточки
+ * (пиктограммы doodle удалены на этапе 2). Панель садится на белую страницу с отступом,
+ * поэтому скругление видно. Текст на тёмной панели — только белый и --sand: контраст ≥ 4.5:1.
  */
-import Figure, { type FigureName } from '../ui/doodle/Figure.astro';
 import Button from '../ui/Button.astro';
 import Card from '../ui/Card.astro';
 import Section from '../ui/Section.astro';
@@ -27,14 +26,11 @@ interface Props {
 const { locale, title = null, items, id = 'niches', ctaText = null } = Astro.props;
 const text = uiText(locale);
 const pillLabel = ctaText?.trim() || text.cta;
-
-// Пиктограммы распределяются по индексу карточки: порядок задаёт CMS, набор стабилен.
-const figures: FigureName[] = ['rocket', 'megaphone', 'freelancer', 'cart'];
 ---
 
 {
   items.length > 0 && (
-    <Section id={id} tone="cocoa" class="niches">
+    <Section id={id} tone="night" class="niches">
       <div class="niches__head">
         <h2 class="niches__title" data-reveal>
           {title || text.sections.niches}
@@ -47,14 +43,13 @@ const figures: FigureName[] = ['rocket', 'megaphone', 'freelancer', 'cart'];
         </div>
       </div>
       <ul class="niches__grid">
-        {items.map((item, index) => (
+        {items.map((item) => (
           <Card as="li" variant="light" class="relative flex flex-col items-center gap-4 p-5 text-center" data-reveal>
             <h3 class="niches__name">
               <a class="niches__link" href={item.href} data-cta={`niche-card-${item.slug}`}>
                 {item.title}
               </a>
             </h3>
-            <Figure name={figures[index % figures.length] ?? 'rocket'} size="72px" />
             {item.lead && <p class="niches__lead">{item.lead}</p>}
           </Card>
         ))}

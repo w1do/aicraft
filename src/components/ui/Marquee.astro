@@ -1,0 +1,32 @@
+---
+/**
+ * Декоративная лента названий (design.md D5, D9): трек из двух одинаковых групп,
+ * 24s linear infinite, маска затухания 48px, пауза при hover и focus-within.
+ * Внутри только <span aria-hidden> — ссылок и текста для чтения нет, чтобы лента
+ * не дублировала навигацию в DOM и SEO. При reduce и < 64rem лента скрыта (CSS).
+ */
+
+interface Props {
+  /** Названия для ленты; порядок берётся из данных вызывающего блока. */
+  items: string[];
+  /** Секунды на полный проход трека. */
+  duration?: number;
+  class?: string;
+}
+
+const { items, duration = 24, class: className } = Astro.props;
+---
+
+<div class:list={['marquee', className]} style={`--marquee-duration:${duration}s`} aria-hidden="true">
+  <div class="marquee__track">
+    {
+      [0, 1].map(() => (
+        <span class="marquee__group">
+          {items.map((item) => (
+            <span class="marquee__item">{item}</span>
+          ))}
+        </span>
+      ))
+    }
+  </div>
+</div>

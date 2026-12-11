@@ -1,0 +1,94 @@
+---
+/**
+ * Поле Astro-формы (design.md D5): высота 48, радиус 12, граница --line-strong,
+ * подпись 14/500 стоит на верхней рамке и не смещается — при фокусе меняется только
+ * её цвет, вместе с границей и кольцом. Ошибка — --danger с текстом 14, подсказка —
+ * --ink-muted. id/name/aria-describedby сохраняются: контракт форм не меняется.
+ */
+
+type FieldType = 'text' | 'email' | 'tel' | 'url' | 'password' | 'search';
+
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  type?: FieldType;
+  value?: string;
+  placeholder?: string;
+  autocomplete?: string;
+  required?: boolean;
+  disabled?: boolean;
+  /** Поле в несколько строк: для «Сообщения» без правки API форм. */
+  multiline?: boolean;
+  rows?: number;
+  hint?: string;
+  error?: string;
+  class?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  type = 'text',
+  value,
+  placeholder,
+  autocomplete,
+  required = false,
+  disabled = false,
+  multiline = false,
+  rows = 3,
+  hint,
+  error,
+  class: className,
+} = Astro.props;
+
+const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+---
+
+<div class:list={['field', className]}>
+  {
+    multiline ? (
+      <textarea
+        id={id}
+        name={name}
+        rows={rows}
+        placeholder={placeholder}
+        autocomplete={autocomplete}
+        required={required}
+        disabled={disabled}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        class="field__input"
+      >
+        {value}
+      </textarea>
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        autocomplete={autocomplete}
+        required={required}
+        disabled={disabled}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        class="field__input"
+      />
+    )
+  }
+  <label for={id} class="field__label">{label}</label>
+  {
+    error ? (
+      <p id={`${id}-error`} class="field__error">
+        {error}
+      </p>
+    ) : hint ? (
+      <p id={`${id}-hint`} class="field__hint">
+        {hint}
+      </p>
+    ) : null
+  }
+</div>

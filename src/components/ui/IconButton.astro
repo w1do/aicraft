@@ -1,11 +1,13 @@
 ---
 /**
- * Круглая кнопка-иконка 44×44 (design.md D8.3): стрелки карусели, переключатели.
- * Подпись обязательна и уходит в aria-label — иконка в слоте декоративная.
+ * Кнопка-иконка 44×44 с радиусом 12 (design.md D5): стрелки карусели, закрытие меню
+ * и модалки. Подпись обязательна и уходит в aria-label — иконка в слоте декоративная.
+ * Hover меняет заливку на --tint, focus-visible рисует кольцо на светлом и тёмном.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'light' | 'cocoa';
+// cocoa — прежнее имя on-dark: удалить на этапе 11.
+type Variant = 'light' | 'on-dark' | 'cocoa';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'class' | 'aria-label' | 'aria-disabled'> {
   /** Подпись кнопки для скринридера; текст в разметку не выводится. */
@@ -29,12 +31,15 @@ const {
 const isDisabled = Boolean(disabled);
 
 const base =
-  'grid size-11 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color,box-shadow] duration-[var(--transition-fast)] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40';
+  'grid size-11 shrink-0 place-items-center rounded-[var(--radius-btn)] border transition-[background-color,border-color,color,box-shadow] duration-[var(--transition-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40';
 
-const variants: Record<Variant, string> = {
-  light: 'border-line-strong bg-paper text-ink hover:border-ink/25 hover:bg-paper-soft',
-  cocoa: 'border-cocoa-800 bg-cocoa-800 text-paper hover:bg-cocoa-950 focus-visible:outline-ring-on-cocoa',
+const baseVariants: Record<Exclude<Variant, 'cocoa'>, string> = {
+  light: 'border-line bg-paper text-ink hover:border-line-strong hover:bg-tint active:bg-tint-2',
+  'on-dark':
+    'border-on-night-line bg-night-800 text-paper hover:bg-night-900 focus-visible:outline-focus-dark',
 };
+
+const variants: Record<Variant, string> = { ...baseVariants, cocoa: baseVariants['on-dark'] };
 
 const classes = [base, variants[variant], className];
 ---

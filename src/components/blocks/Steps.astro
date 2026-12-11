@@ -2,10 +2,9 @@
 /**
  * Шаги запуска (#steps) — по референсу (design.md D5): фото-карточка CMS с оверлеем слева
  * и таймлайн справа. Пропорции держит aspect-ratio (max-height этапа 4 убран), поэтому
- * обложка не двигает макет; без обложки остаётся детерминированный тёплый градиент с
- * пиктограммой. Таймлайн — <ol> с вертикальной линией, точками-номерами и текстом из данных.
+ * обложка не двигает макет; без обложки остаётся детерминированный тёплый градиент.
+ * Таймлайн — <ol> с вертикальной линией, точками-номерами и текстом из данных.
  */
-import Figure from '../ui/doodle/Figure.astro';
 import Section from '../ui/Section.astro';
 import type { MediaAsset } from '../../lib/api/types';
 import type { StepItem } from '../../lib/slots';
@@ -25,7 +24,7 @@ const caption = cover?.alt?.trim() || title;
 
 {
   items.length > 0 && (
-    <Section id={id} tone="light">
+    <Section id={id} tone="panel">
       {title && (
         <h2 class="steps__title" data-reveal>
           {title}
@@ -42,11 +41,7 @@ const caption = cover?.alt?.trim() || title;
               loading="lazy"
               decoding="async"
             />
-          ) : (
-            <span class="steps__fallback" aria-hidden="true">
-              <Figure name="rocket" size="96px" />
-            </span>
-          )}
+          ) : null}
           {caption && <figcaption class="steps__caption">{caption}</figcaption>}
         </figure>
         <ol class="steps__timeline">
@@ -97,13 +92,6 @@ const caption = cover?.alt?.trim() || title;
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  .steps__fallback {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
   }
 
   .steps__caption {

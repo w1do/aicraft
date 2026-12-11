@@ -21,7 +21,7 @@ const html = renderMarkdown(markdown);
 
 {
   html && (
-    <Section id={id} tone="light" class={className} data-reveal>
+    <Section id={id} tone="panel" class={className} data-reveal>
       <Container>
         <div class="prose-column">
           <div class="prose-landing" set:html={html} />

@@ -1,12 +1,14 @@
 ---
 /**
- * Карточка-поверхность (design.md D4, D5): light — белая с границей --line,
- * cocoa — какао-панель, photo — медиа-фон с оверлеем контента. Hover-поднятие
- * только токенами: тень --shadow-2 и сдвиг на 2px.
+ * Карточка (design.md D4, D5): радиус 20, padding 28/32 (20/24 на ≤30rem), граница
+ * 1px --line, hover поднимает на 2px и делает границу --line-strong. Тени нет.
+ * Варианты заливки: light — --paper, tint — --tint, accent — --primary,
+ * dark — --night-800, photo — медиа с затемнением 0.55.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'light' | 'cocoa' | 'photo';
+// cocoa — прежнее имя dark: удалить на этапе 11.
+type Variant = 'light' | 'tint' | 'accent' | 'dark' | 'photo' | 'cocoa';
 
 interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
   variant?: Variant;
@@ -17,15 +19,19 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
   class?: string;
 }
 
-const { variant = 'light', as, href, class: className, ...attrs } = Astro.props;
+const { variant: variantProp = 'light', as, href, class: className, ...attrs } = Astro.props;
 
-const variants: Record<Variant, string> = {
-  light: 'card-light hover:-translate-y-0.5',
-  cocoa: 'card-cocoa',
-  photo: 'relative overflow-hidden border border-line bg-paper-warm',
+const variant: Exclude<Variant, 'cocoa'> = variantProp === 'cocoa' ? 'dark' : variantProp;
+
+const variants: Record<Exclude<Variant, 'cocoa'>, string> = {
+  light: 'card',
+  tint: 'card card--tint',
+  accent: 'card card--accent',
+  dark: 'card card--dark',
+  photo: 'card relative overflow-hidden bg-night-900 text-paper',
 };
 
-// Медиа-слот photo-варианта живёт под контентом; без него остаётся тёплая заливка.
+// Медиа-слот photo-варианта живёт под контентом и затемняется накладкой.
 const hasMedia = variant === 'photo' && Astro.slots.has('media');
 
 const Tag = as ?? 'div';
@@ -40,6 +46,9 @@ const classes = [variants[variant], className];
           <slot name="media" />
         </div>
       )}
+      {variant === 'photo' && (
+        <div class="absolute inset-0 bg-night-900/55" aria-hidden="true" />
+      )}
       <div class:list={[variant === 'photo' ? 'relative' : 'contents']}>
         <slot />
       </div>
@@ -50,6 +59,9 @@ const classes = [variants[variant], className];
         <div class="absolute inset-0 [&>img]:size-full [&>img]:object-cover">
           <slot name="media" />
         </div>
+      )}
+      {variant === 'photo' && (
+        <div class="absolute inset-0 bg-night-900/55" aria-hidden="true" />
       )}
       <div class:list={[variant === 'photo' ? 'relative' : 'contents']}>
         <slot />

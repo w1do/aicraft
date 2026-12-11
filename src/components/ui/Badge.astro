@@ -1,8 +1,9 @@
 ---
 /**
- * Бейдж-пилюля (design.md D2, D5): live — «Работает» на --success, soon — «Скоро»
- * на --paper-warm, neutral — служебная метка. Текстовые пары проверены на AA:
- * белый на --success 5.04:1, --warning на --paper-warm 4.85:1, --ink-muted на --paper 5.90:1.
+ * Бейдж-пилюля (design.md D3, D5): высота 24, радиус 999. live — «Работает» на
+ * --success, soon — «Скоро» на --tint-2, neutral — служебная метка на --tint-2.
+ * Текстовые пары проверены на AA: белый на --success 5.32:1,
+ * --ink-soft на --tint-2 8.29:1, --ink-muted на --tint-2 5.22:1.
  */
 
 type Variant = 'live' | 'soon' | 'neutral';
@@ -15,15 +16,15 @@ interface Props {
 const { variant = 'neutral', class: className } = Astro.props;
 
 const variants: Record<Variant, string> = {
-  live: 'border-transparent bg-success text-primary-foreground',
-  soon: 'border-transparent bg-paper-warm text-warning',
-  neutral: 'border-line bg-paper text-ink-muted',
+  live: 'bg-success text-primary-foreground',
+  soon: 'bg-tint-2 text-ink-soft',
+  neutral: 'bg-tint-2 text-ink-muted',
 };
 ---
 
 <span
   class:list={[
-    'inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 text-sm font-medium leading-none',
+    'inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] px-2.5 text-sm font-medium leading-none',
     variants[variant],
     className,
   ]}

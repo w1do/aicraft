@@ -1,0 +1,26 @@
+---
+/**
+ * Панель (design.md D4, D5): full-bleed полоса во всю ширину вьюпорта, радиус
+ * --radius-panel (60 / 32 на ≤48rem / 24 на ≤30rem) и паддинг --panel-py.
+ * Тон paper — белая панель, night — тёмная --night-950. Контент держит Container
+ * внутри, поэтому gutter не дублируется и панель не «двойнит» отступы.
+ */
+import Container from './Container.astro';
+
+type Tone = 'paper' | 'night';
+
+interface Props {
+  tone?: Tone;
+  /** Якорь панели (#channels, #niches…). */
+  id?: string;
+  class?: string;
+}
+
+const { tone = 'paper', id, class: className } = Astro.props;
+---
+
+<section id={id} class:list={[tone === 'night' ? 'panel panel--night' : 'panel', className]}>
+  <Container>
+    <slot />
+  </Container>
+</section>

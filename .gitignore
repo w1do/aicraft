@@ -12,3 +12,4 @@ test-results/
 playwright-report/
 .memory/*
 !.memory/annotations.json
+.side-by-side/

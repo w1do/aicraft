@@ -3,13 +3,12 @@
  * Возможности и сценарии (design.md D5, D8.5, D10): на месте сетки — scroll-snap
  * карусель ui/Carousel. Тип карточки чередуется по индексу: photo → cocoa → light.
  * Фото берётся только из медиа записи CMS; без него остаётся детерминированная
- * тёплая заливка с пиктограммой, пропорции держит aspect-ratio (D11) — пустой
- * рамки нет. Без данных блок не рендерится, поэтому его id на хабе не появляется.
+ * тёплая заливка, пропорции держит aspect-ratio (D11) — пустой рамки нет.
+ * Без данных блок не рендерится, поэтому его id на хабе не появляется.
  */
 import Carousel from '../ui/Carousel.astro';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
-import Figure from '../ui/doodle/Figure.astro';
 import type { MediaAsset } from '../../lib/api/types';
 import { DEFAULT_LOCALE, uiText, type Locale } from '../../lib/slots';
 
@@ -44,7 +43,7 @@ const carouselLabel = title?.trim() || text.sections.features;
 
 {
   items.length > 0 && (
-    <Section id={id} tone="light">
+    <Section id={id} tone="panel">
       <Container>
         {title && (
           <h2 class="features__title" data-reveal>
@@ -84,9 +83,7 @@ const carouselLabel = title?.trim() || text.sections.features;
                         decoding="async"
                       />
                     ) : (
-                      <span class="feature__fallback">
-                        <Figure name="rocket" size="72px" />
-                      </span>
+                      null
                     )}
                   </div>
                 )}
@@ -189,15 +186,6 @@ const carouselLabel = title?.trim() || text.sections.features;
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  /* Fallback без фото: пиктограмма по центру тёплой заливки (design.md D11). */
-  .feature__fallback {
-    display: grid;
-    width: 100%;
-    height: 100%;
-    place-items: center;
-    color: var(--cocoa-900);
   }
 
   .feature__body {
