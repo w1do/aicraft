@@ -65,6 +65,10 @@ export interface UiText {
   brand: string;
   nav: { assistant: string; channels: string; niches: string; blog: string };
   localeSwitch: { label: string; title: string };
+  /** «Войти» в шапке: ведёт на существующий PANEL_URL, нового маршрута не заводит. */
+  login: string;
+  /** Мобильное меню: подписи бургера и кнопки закрытия для скринридера. */
+  menu: { label: string; close: string };
   sections: {
     channels: string;
     niches: string;
@@ -89,6 +93,8 @@ export const UI: Record<Locale, UiText> = {
     brand: 'Assist',
     nav: { assistant: 'Ассистент', channels: 'Каналы', niches: 'Ниши', blog: 'Блог' },
     localeSwitch: { label: 'EN', title: 'English version' },
+    login: 'Войти',
+    menu: { label: 'Меню', close: 'Закрыть' },
     sections: {
       channels: 'Каналы',
       niches: 'Ниши',
@@ -122,6 +128,8 @@ export const UI: Record<Locale, UiText> = {
     brand: 'Assist',
     nav: { assistant: 'Assistant', channels: 'Channels', niches: 'Industries', blog: 'Blog' },
     localeSwitch: { label: 'RU', title: 'Русская версия' },
+    login: 'Log in',
+    menu: { label: 'Menu', close: 'Close' },
     sections: {
       channels: 'Channels',
       niches: 'Industries',

@@ -1,7 +1,14 @@
 ---
+/**
+ * Какао-подвал (design.md D5): белый основной текст, вторичный — --sand, три колонки
+ * (бренд с описанием, навигация, форма заявки на светлой карточке). Новых сущностей
+ * нет: только nav из шаблона и тексты uiText.footer/lead.
+ */
 import LeadForm from '../islands/LeadForm';
 import { uiText, type Locale } from '../../lib/slots';
-import { blogPath, hubPath } from '../templates/links';
+import { hubPath } from '../templates/links';
+import Container from '../ui/Container.astro';
+import SparkLogo from '../ui/doodle/SparkLogo.astro';
 
 interface NavItem {
   label: string;
@@ -19,30 +26,63 @@ const { locale, nav, brand = uiText(locale).brand, year = new Date().getFullYear
 const text = uiText(locale);
 ---
 
-<footer class="mt-24 border-t border-border bg-secondary">
-  <div class="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_1fr_1.4fr]">
+<footer class="footer-cocoa mt-24 bg-cocoa-900 text-paper">
+  <Container class="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.1fr_0.7fr_1.2fr] lg:gap-12">
     <div class="space-y-3">
-      <a href={hubPath(locale)} class="flex items-center gap-2 text-sm font-semibold tracking-tight" data-cta="footer-home">
-        <span class="grid size-8 place-items-center rounded-xl bg-primary/20 text-primary" aria-hidden="true">
-          <span class="text-base leading-none">◆</span>
-        </span>
-        {brand}
+      <a
+        href={hubPath(locale)}
+        class="inline-flex min-h-11 items-center gap-2 rounded-pill text-paper"
+        data-cta="footer-home"
+      >
+        <SparkLogo size="md" class="text-sand" />
+        <span class="text-base font-semibold tracking-tight">{brand}</span>
       </a>
-      <p class="max-w-xs text-sm leading-relaxed text-muted-foreground">{text.footer.about}</p>
-      <p class="text-xs text-muted-foreground/70">© {year} {brand}. {text.footer.rights}</p>
+      <p class="max-w-xs text-sm leading-relaxed text-sand">{text.footer.about}</p>
+      <p class="text-sm leading-relaxed text-sand">© {year} {brand}. {text.footer.rights}</p>
     </div>
 
-    <nav class="flex flex-col gap-2 text-sm text-muted-foreground" aria-label="footer">
-      {nav.map((item) => <a href={item.href} class="transition hover:text-foreground">{item.label}</a>)}
-      <a href={blogPath(locale)} class="transition hover:text-foreground">{text.nav.blog}</a>
+    <nav class="flex flex-col gap-0.5" aria-label="footer">
+      <!-- nav уже содержит блог из BaseLayout: отдельная ссылка давала дубль «Блог». -->
+      {
+        nav.map((item) => (
+          <a href={item.href} class="footer-link">
+            {item.label}
+          </a>
+        ))
+      }
     </nav>
 
-    <div class="card-light rounded-2xl p-5">
-      <p class="text-sm font-medium text-foreground">{text.lead.title}</p>
-      <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{text.lead.text}</p>
+    <div class="card-light rounded-lg p-5 text-ink sm:p-6 md:col-span-2 lg:col-span-1">
+      <p class="text-sm font-medium text-ink">{text.lead.title}</p>
+      <p class="mt-1 text-sm leading-relaxed text-ink-muted">{text.lead.text}</p>
       <div class="mt-4">
         <LeadForm client:visible variant="footer" locale={locale} source="footer" />
       </div>
     </div>
-  </div>
+  </Container>
 </footer>
+
+<style>
+  /* Ссылки подвала на какао: строка не ниже 44px, вторичный цвет --sand (8.7:1). */
+  .footer-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--text-small);
+    color: var(--sand);
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .footer-link:hover {
+    color: var(--paper);
+    transform: translateX(2px);
+  }
+
+  /* Focus-visible на какао — второе кольцо --ring-on-cocoa (design.md D8.3). */
+  .footer-cocoa :where(a):focus-visible {
+    outline: 2px solid var(--ring-on-cocoa);
+    outline-offset: 2px;
+  }
+</style>

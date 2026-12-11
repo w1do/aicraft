@@ -51,6 +51,9 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     <link rel="preload" href={fontPreload} as="font" type="font/woff2" crossorigin />
     <SeoHead meta={meta} jsonLd={jsonLd} />
     <script is:inline>
+      // Класс js ставится до первого кадра: мобильное меню становится drawer'ом без
+      // вспышки открытого списка, а без JS шапка остаётся со списком ссылок.
+      document.documentElement.classList.add('js');
       // Начальные состояния reveal включаются только там, где движение разрешено.
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('motion-ok');

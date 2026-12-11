@@ -1,8 +1,17 @@
 ---
+/**
+ * Шапка по референсу WeblyAI (design.md D5): светлая sticky-полоса с blur, слева
+ * знак-«искра» и бренд, по центру навигация, справа «Войти» текстом на тот же
+ * PANEL_URL, что и раньше (нового маршрута нет), primary-пилюля CTA и RU/EN.
+ * Ниже lg навигация живёт в drawer'е: бургер — единственная точка входа, а без JS
+ * остаётся обычный список ссылок, поэтому меню доступно всегда.
+ */
 import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../islands/RegisterCta';
 import { uiText, type Locale } from '../../lib/slots';
 import { hubPath } from '../templates/links';
+import Container from '../ui/Container.astro';
+import SparkLogo from '../ui/doodle/SparkLogo.astro';
 
 interface NavItem {
   label: string;
@@ -19,58 +28,434 @@ interface Props {
 }
 
 const { locale, nav, localeSwitch, brand = uiText(locale).brand, ctaLabel = uiText(locale).cta } = Astro.props;
+const text = uiText(locale);
+
+// Пилюля RU/EN: в строке шапки от md, в drawer'е — строкой списка.
+const langPill =
+  'inline-flex h-11 items-center rounded-pill border border-line-strong px-3.5 text-sm font-medium text-ink-muted transition-colors duration-[var(--transition-fast)] hover:border-ink/25 hover:text-ink';
+const loginLink =
+  'hidden h-11 items-center rounded-pill px-3 text-sm font-medium text-ink-muted transition-colors duration-[var(--transition-fast)] hover:bg-paper-warm hover:text-ink md:inline-flex';
 ---
 
-<header class="sticky top-0 z-40 border-b border-white/10 bg-background/80 backdrop-blur-xl">
-  <div class="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
-    <a
-      href={hubPath(locale)}
-      class="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground"
-      data-cta="header-home"
-    >
-      <span class="grid size-8 place-items-center rounded-xl bg-primary/20 text-primary" aria-hidden="true">
-        <span class="text-base leading-none">◆</span>
-      </span>
-      {brand}
+<!-- Размытие нарисовано псевдоэлементом: backdrop-filter на самой шапке сделал бы её
+     containing block, и drawer с position: fixed выпал бы из координат вьюпорта. -->
+<header class="site-header sticky top-0 z-40 border-b border-line" data-site-header>
+  <Container class="flex flex-wrap items-center gap-2 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+    <a href={hubPath(locale)} class="flex shrink-0 items-center gap-2 text-ink" data-cta="header-home">
+      <SparkLogo size="md" class="text-primary" />
+      <span class="text-base font-semibold tracking-tight">{brand}</span>
     </a>
 
-    <nav class="ml-auto hidden items-center gap-1 text-sm text-muted-foreground md:flex" aria-label="main">
-      {
-        nav.map((item) => (
-          <a
-            href={item.href}
-            class="rounded-full px-3 py-1.5 transition hover:bg-white/5 hover:text-foreground"
-          >
-            {item.label}
-          </a>
-        ))
-      }
-    </nav>
+    <div class="site-nav-shell">
+      <nav id="site-menu" class="site-nav" aria-label="main" data-site-menu>
+        <div class="site-nav__head">
+          <span class="text-sm font-semibold text-ink">{text.menu.label}</span>
+          <button type="button" class="site-nav__close" data-menu-close aria-label={text.menu.close}>
+            <svg
+              class="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </div>
 
-    <div class="ml-auto flex items-center gap-2 md:ml-0">
+        <ul class="site-nav__list">
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href} class="site-nav__link">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="site-nav__meta">
+          <a href={PANEL_URL} class="site-nav__link" data-cta="header-login">{text.login}</a>
+          {
+            localeSwitch && (
+              <a
+                href={localeSwitch.href}
+                hreflang={localeSwitch.label.toLowerCase()}
+                title={localeSwitch.title}
+                class="site-nav__link"
+              >
+                {localeSwitch.label}
+              </a>
+            )
+          }
+        </div>
+      </nav>
+    </div>
+
+    <div class="ml-auto flex shrink-0 items-center gap-2 lg:ml-0 lg:justify-self-end">
       {
         localeSwitch && (
           <a
             href={localeSwitch.href}
             hreflang={localeSwitch.label.toLowerCase()}
             title={localeSwitch.title}
-            class="rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-white/35 hover:text-foreground"
+            class:list={[langPill, 'hidden md:inline-flex']}
           >
             {localeSwitch.label}
           </a>
         )
       }
+      <a href={PANEL_URL} class={loginLink} data-cta="header-login">{text.login}</a>
       <RegisterCta client:visible locale={locale} label={ctaLabel} source="header" panelUrl={PANEL_URL} />
+      <button
+        type="button"
+        class="site-menu-toggle"
+        data-menu-toggle
+        aria-controls="site-menu"
+        aria-expanded="false"
+        aria-label={text.menu.label}
+      >
+        <svg
+          class="size-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
     </div>
-  </div>
-
-  <nav class="flex items-center gap-1 overflow-x-auto border-t border-white/5 px-4 pb-2 text-sm text-muted-foreground md:hidden" aria-label="main-mobile">
-    {
-      nav.map((item) => (
-        <a href={item.href} class="shrink-0 rounded-full px-3 py-1.5 transition hover:text-foreground">
-          {item.label}
-        </a>
-      ))
-    }
-  </nav>
+  </Container>
 </header>
+
+<script is:inline>
+  // Мобильное меню без острова и без зависимостей: инлайновый ванильный скрипт,
+  // поэтому бюджет островов не растёт. Без JS остаётся обычный список ссылок.
+  (() => {
+    const header = document.querySelector('[data-site-header]');
+    const toggle = header?.querySelector('[data-menu-toggle]');
+    const panel = document.getElementById('site-menu');
+    if (!header || !toggle || !panel) return;
+
+    const FOCUSABLE =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const closeButton = panel.querySelector('[data-menu-close]');
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    let open = false;
+
+    /** Видимые цели внутри drawer'а — по ним замыкается Tab. */
+    const targets = () => Array.from(panel.querySelectorAll(FOCUSABLE)).filter((node) => node.offsetParent !== null);
+
+    // Блокировка скролла: убираем полосу прокрутки и возвращаем её ширину отступом,
+    // иначе страница дёргается в бок на ширину скроллбара.
+    const lock = () => {
+      const gap = window.innerWidth - document.documentElement.clientWidth;
+      document.documentElement.style.overflow = 'hidden';
+      if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+    };
+    const unlock = () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.paddingRight = '';
+    };
+
+    const show = () => {
+      if (open) return;
+      open = true;
+      panel.removeAttribute('inert');
+      panel.classList.add('is-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      lock();
+      // Фокус переносим через два кадра: снятый inert применяется в обновлении
+      // рендеринга, и focus() в том же кадре браузер игнорирует.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const first = targets()[0];
+          if (first) first.focus();
+        });
+      });
+    };
+
+    const hide = () => {
+      if (!open) return;
+      open = false;
+      panel.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      // На десктопе эта же навигация стоит в строке шапки — inert ей не ставим.
+      if (!desktop.matches) panel.setAttribute('inert', '');
+      unlock();
+      // Возврат фокуса на бургер: на десктопе он скрыт, тогда фокус просто не переносится.
+      if (toggle.offsetParent !== null) toggle.focus();
+    };
+
+    if (!desktop.matches) panel.setAttribute('inert', '');
+    toggle.addEventListener('click', () => (open ? hide() : show()));
+    closeButton?.addEventListener('click', hide);
+
+    // Переход по ссылке закрывает меню: якорь и переход на другую страницу — оба случая.
+    panel.addEventListener('click', (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('a')) hide();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!open) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        hide();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = targets();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    // Клик мимо панели (например, по CTA) закрывает drawer.
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!open || !(target instanceof Node)) return;
+      if (panel.contains(target) || toggle.contains(target)) return;
+      hide();
+    });
+
+    // На десктопе drawer не нужен: навигация возвращается в строку шапки.
+    // Смена брейкпоинта в открытом состоянии закрывает панель и снимает блокировку.
+    const onBreakpoint = () => {
+      if (desktop.matches) {
+        hide();
+        panel.removeAttribute('inert');
+      } else if (!open) {
+        panel.setAttribute('inert', '');
+      }
+    };
+    desktop.addEventListener('change', onBreakpoint);
+    onBreakpoint();
+  })();
+</script>
+
+<style>
+  /* Высота шапки держит --header-h: по ней считаются и scroll-margin-top якорей,
+     и отступ выезжающей панели. */
+  .site-header {
+    min-height: var(--header-h);
+  }
+
+  /* Стеклянная шапка по референсу: размытие живёт на псевдоэлементе, а не на самой
+     шапке, иначе backdrop-filter сделал бы её containing block для fixed-drawer'а. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: color-mix(in srgb, var(--paper) 85%, transparent);
+    backdrop-filter: blur(24px);
+  }
+
+  /* Обёртка drawer'а: на десктопе растворяется, и nav становится ячейкой сетки шапки. */
+  .site-nav-shell {
+    display: contents;
+  }
+
+  /* Без JS бургера нет: навигация ниже остаётся обычным списком ссылок. */
+  .site-menu-toggle {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    transition: background-color var(--transition-fast);
+  }
+
+  .site-menu-toggle:hover {
+    background-color: var(--paper-warm);
+  }
+
+  .site-header :where(a, button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0.25rem 0;
+    list-style: none;
+  }
+
+  .site-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .site-nav__link:hover {
+    color: var(--ink);
+    background-color: var(--paper-soft);
+  }
+
+  .site-nav__head {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .site-nav__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink-muted);
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .site-nav__close:hover {
+    color: var(--ink);
+    background-color: var(--paper-soft);
+  }
+
+  .site-nav__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Узкие экраны: панель под строкой шапки — в потоке без JS, drawer'ом с JS. */
+  @media (max-width: 63.9375rem) {
+    .site-nav {
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    :global(html.js) .site-menu-toggle {
+      display: grid;
+    }
+
+    /* Оболочка держит панель в пределах вьюпорта: закрытый drawer за кадром
+       не увеличивает scrollWidth страницы. */
+    :global(html.js) .site-nav-shell {
+      position: fixed;
+      top: var(--header-h);
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 45;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    :global(html.js) .site-nav {
+      /* visibility переключается без задержки при открытии (фокус должен сработать
+         сразу) и с задержкой при закрытии — чтобы панель успела уехать. */
+      --drawer-hide-delay: 240ms;
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: min(20rem, calc(100% - 3rem));
+      padding: 0.75rem 1rem 1.5rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background-color: var(--paper);
+      border-left: 1px solid var(--line);
+      box-shadow: var(--shadow-3);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateX(100%);
+      transition:
+        transform var(--transition-base),
+        opacity var(--transition-fast),
+        visibility 0s linear var(--drawer-hide-delay);
+    }
+
+    /* Закрытая панель не перехватывает клики и фокус — её держит ещё и inert. */
+    :global(html.js) .site-nav:not(.is-open) {
+      pointer-events: none;
+    }
+
+    :global(html.js) .site-nav.is-open {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+      transition:
+        transform var(--transition-base),
+        opacity var(--transition-fast),
+        visibility 0s;
+    }
+
+    :global(html.js) .site-nav__head {
+      display: flex;
+    }
+  }
+
+  /* Десктоп: та же навигация встаёт в строку шапки, по центру сетки. */
+  @media (min-width: 64rem) {
+    .site-nav {
+      width: 100%;
+      text-align: center;
+    }
+
+    .site-nav__list {
+      flex-direction: row;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .site-nav__meta {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Остров CTA рисует собственный <button> со старым радиусом: в шапке он —
+     primary-пилюля по референсу. Правка живёт только внутри .site-header. */
+  .site-header [data-cta^='register:'] {
+    min-height: 2.75rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--shadow-1);
+    transition: background-color var(--transition-fast);
+  }
+
+  .site-header [data-cta^='register:']:hover {
+    background-color: var(--primary-hover);
+  }
+</style>
