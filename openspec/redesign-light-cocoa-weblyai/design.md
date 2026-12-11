@@ -271,7 +271,9 @@ Faq `#section-faq` → CtaStrip `#cta` → LeadSection `#lead`. Секция б�
 ### D9. Движение и производительность
 - Новых зависимостей нет: GSAP/Lenis остаются динамическими чанками (`src/lib/client/motion.ts`),
   reveal — по `[data-reveal]`, счётчики — по `[data-count]`; `prefers-reduced-motion` учитывается
-  inline-скриптом в `BaseLayout.astro` и `@media` в `global.css`.
+  в `motion.ts` и `@media` в `global.css`. Скрывающий класс `motion-ok` ставится только после
+  успешной загрузки gsap; при ошибке импорта скрытия нет, а страховка (таймер/скролл) и
+  `ScrollTrigger.refresh()` после `load`, `fonts.ready` и изменения высоты не дают контенту остаться скрытым.
 - Параллакс пейзажа — `transform: translate3d` в ScrollTrigger, ≤ 12px, отключается на <1024px и при reduce.
 - LCP — текст H1 и пейзаж-SVG; обложка шагов ниже сгиба: `loading="lazy"`, `decoding="async"`,
   `width`/`height` из CMS-контракта (1200×630) и `aspect-ratio`.

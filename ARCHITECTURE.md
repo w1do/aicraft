@@ -45,7 +45,10 @@
 
 Движение — `src/lib/client/motion.ts`: `[data-reveal]`, `[data-count]`, `[data-parallax]`.
 Lenis и параллакс пейзажа (≤ 12px) включаются только от `64rem` и при отсутствии
-`prefers-reduced-motion`; gsap и Lenis грузятся ленивыми чанками. «Парение» стикеров — CSS
+`prefers-reduced-motion`; gsap и Lenis грузятся ленивыми чанками. Скрытие reveal (`motion-ok`)
+включается только после успешной инициализации gsap: при ошибке импорта контент сразу виден,
+а таймер-страховка и `ScrollTrigger.refresh()` после `load`/`fonts.ready`/ресайза не дают
+элементам остаться прозрачными. «Парение» стикеров — CSS
 в `Sticker.astro` (от `48rem`, только `no-preference`). Палитра и обоснования —
 `openspec/redesign-light-cocoa-weblyai/design.md` (D1–D12).
 

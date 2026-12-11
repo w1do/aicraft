@@ -54,10 +54,8 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
       // Класс js ставится до первого кадра: мобильное меню становится drawer'ом без
       // вспышки открытого списка, а без JS шапка остаётся со списком ссылок.
       document.documentElement.classList.add('js');
-      // Начальные состояния reveal включаются только там, где движение разрешено.
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('motion-ok');
-      }
+      // Скрытие [data-reveal] (класс motion-ok) ставит клиентский motion.ts и только
+      // после загрузки gsap: упавший чанк или скрипт не должен прятать контент.
     </script>
   </head>
   <body class="flex min-h-dvh flex-col">
@@ -70,10 +68,10 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     <script>
       import { initMotion } from '../lib/client/motion';
 
-      void initMotion().then((handle) => {
-        // Библиотеки анимации не загрузились — снимаем скрытие, контент остаётся видимым.
-        if (!handle.enabled) document.documentElement.classList.remove('motion-ok');
-      });
+      // Скрипт модуля может не загрузиться (500 в dev, обрыв сети): тогда класса
+      // motion-ok нет вовсе, и страница остаётся видимой. Дальше за скрытие и его
+      // снятие отвечает только motion.ts.
+      void initMotion();
     </script>
   </body>
 </html>

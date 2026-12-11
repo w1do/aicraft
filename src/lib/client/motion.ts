@@ -12,6 +12,11 @@ import type Lenis from 'lenis';
  * reveal и счётчики работают как раньше, а режим переключается по matchMedia при ресайзе.
  * Начальное состояние элементов [data-reveal] живёт в global.css под `.motion-ok`,
  * поэтому скрытие появляется ровно тогда, когда JS готов его снять (CLS = 0).
+ * Класс `motion-ok` ставится не раньше, чем загрузились gsap и ScrollTrigger:
+ * если чанк не пришёл или скрипт упал, скрытия нет и контент виден.
+ * Сверх этого работают страховки: таймер/скролл-проверка показывает всё, что уже
+ * попало в кадр, но осталось прозрачным, а ScrollTrigger.refresh() повторяется после
+ * window.load, document.fonts.ready и изменения высоты body.
  */
 export const MOTION_CLASS = 'motion-ok';
 
@@ -27,6 +32,11 @@ const WIDE_QUERY = '(min-width: 64rem)';
 const PARALLAX_MAX_Y = 12;
 const PARALLAX_START = 'top bottom';
 const PARALLAX_END = 'bottom top';
+
+/** Сколько элемент может оставаться прозрачным, уже попав в кадр, прежде чем его покажет страховка. */
+const REVEAL_GUARD_DELAY = 1500;
+/** Задержка склейки частых refresh (ResizeObserver, ресайз): больше одного пересчёта на пачку. */
+const REFRESH_DEBOUNCE = 120;
 
 type LenisCtor = typeof Lenis;
 type GsapApi = typeof gsap;
@@ -56,6 +66,19 @@ function prefersReducedMotion(win: Window & typeof globalThis): boolean {
   }
 }
 
+/** Computed opacity элемента: среда без getComputedStyle считается видимой. */
+function computedOpacity(win: Window & typeof globalThis, element: HTMLElement): number {
+  try {
+    // getComputedStyle нельзя вызывать отвязанным от окна: берём метод вместе с this.
+    const read = win.getComputedStyle?.bind(win) ?? globalThis.getComputedStyle?.bind(globalThis);
+    const style = read?.(element);
+    const value = Number.parseFloat(style?.opacity ?? '');
+    return Number.isFinite(value) ? value : 1;
+  } catch {
+    return 1;
+  }
+}
+
 async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<MotionHandle> {
   const loadLenis = deps.loadLenis ?? (async () => (await import('lenis')).default);
   const loadGsap =
@@ -78,22 +101,33 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
   if (!wide && !reveals.length && !counts.length) return { enabled: true, destroy() {} };
 
   const { gsap, ScrollTrigger } = await loadGsap();
+  if (!gsap || typeof gsap.registerPlugin !== 'function' || !ScrollTrigger) {
+    throw new Error('gsap/ScrollTrigger не загрузились');
+  }
   gsap.registerPlugin(ScrollTrigger);
+
+  // Скрытие включается только здесь: чанки получены, триггеры создаются следующими строками.
+  // Пока класс не стоит, [data-reveal] видны — упавший импорт или сломанный скрипт
+  // страницу не прячут (и без JS контент тоже виден).
+  doc.documentElement.classList.add(MOTION_CLASS);
 
   let lenis: Lenis | undefined;
   const tweens: Array<{ kill(): void }> = [];
   let parallaxTweens: Array<{ kill(): void }> = [];
+  const revealTweens = new Map<HTMLElement, { kill(): void; progress?(): number }>();
+  const hiddenReveals = new Set<HTMLElement>(reveals);
+  const inReachSince = new Map<HTMLElement, number>();
 
   for (const element of reveals) {
-    tweens.push(
-      gsap.to(element, {
-        opacity: 1,
-        y: 0,
-        duration: REVEAL_DURATION,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: element, start: REVEAL_START, once: true },
-      }),
-    );
+    const tween = gsap.to(element, {
+      opacity: 1,
+      y: 0,
+      duration: REVEAL_DURATION,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: element, start: REVEAL_START, once: true },
+    });
+    revealTweens.set(element, tween);
+    tweens.push(tween);
   }
 
   for (const element of counts) {
@@ -157,11 +191,124 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
     }
   }
 
+  /** Элемент вошёл в кадр (или остался выше него): от него ждём видимости. */
+  function inReach(element: HTMLElement): boolean {
+    const viewport = win.innerHeight || doc.documentElement.clientHeight || 0;
+    if (!viewport) return false;
+    return element.getBoundingClientRect().top < viewport;
+  }
+
+  /**
+   * Страховка reveal: элемент в кадре, его твин так и не стартовал, а прошло больше
+   * REVEAL_GUARD_DELAY — показываем принудительно. Твин не трогаем, если он уже играет,
+   * поэтому анимация не обрывается. Закрывает случаи, когда ScrollTrigger не рефрешится
+   * после гидрации, подгрузки шрифтов или смены высоты документа.
+   */
+  function guardReveals(): void {
+    if (!hiddenReveals.size) return;
+    const now = win.performance?.now?.() ?? Date.now();
+    for (const element of [...hiddenReveals]) {
+      if (computedOpacity(win, element) > 0.99) {
+        hiddenReveals.delete(element);
+        continue;
+      }
+      if (!inReach(element)) {
+        inReachSince.delete(element);
+        continue;
+      }
+      const since = inReachSince.get(element);
+      if (since === undefined) {
+        inReachSince.set(element, now);
+        continue;
+      }
+      if (now - since < REVEAL_GUARD_DELAY) continue;
+      // Твин уже пошёл (пусть и медленно) — не мешаем анимации.
+      if ((revealTweens.get(element)?.progress?.() ?? 0) > 0) continue;
+      revealTweens.get(element)?.kill();
+      revealTweens.delete(element);
+      hiddenReveals.delete(element);
+      inReachSince.delete(element);
+      gsap.set(element, { opacity: 1, y: 0 });
+    }
+  }
+
+  let guardTimer: ReturnType<typeof setTimeout> | undefined;
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  let scrollQueued = false;
+  let active = true;
+
+  /** Первая проверка — после загрузки: тот, кто виден сразу, должен быть виден и без ScrollTrigger. */
+  function armGuard(): void {
+    if (guardTimer !== undefined) return;
+    guardTimer = setTimeout(() => {
+      guardTimer = undefined;
+      guardReveals();
+    }, REVEAL_GUARD_DELAY);
+  }
+
+  function refresh(): void {
+    // Заглушки в тестах и урезанные реализации могут не давать refresh — это не повод падать.
+    if (typeof ScrollTrigger.refresh === 'function') ScrollTrigger.refresh();
+    guardReveals();
+  }
+
+  /** Рефреш склеивается: ResizeObserver и load могут прийти пачкой в одном кадре. */
+  function scheduleRefresh(): void {
+    if (refreshTimer !== undefined) return;
+    refreshTimer = setTimeout(() => {
+      refreshTimer = undefined;
+      refresh();
+    }, REFRESH_DEBOUNCE);
+  }
+
+  const onScroll = (): void => {
+    if (!active || scrollQueued) return;
+    scrollQueued = true;
+    const raf = win.requestAnimationFrame?.bind(win) ?? ((callback: () => void) => setTimeout(callback, 16));
+    raf(() => {
+      scrollQueued = false;
+      if (active) guardReveals();
+    });
+  };
+
+  const onLoad = (): void => refresh();
+
+  win.addEventListener?.('scroll', onScroll, { passive: true });
+  if (doc.readyState === 'complete') refresh();
+  else win.addEventListener?.('load', onLoad, { once: true });
+
+  try {
+    void doc.fonts?.ready.then(
+      () => refresh(),
+      () => {},
+    );
+  } catch {
+    // Нет FontFaceSet — остаются load и ResizeObserver.
+  }
+
+  let resizeObserver: ResizeObserver | undefined;
+  const ResizeObserverCtor = (win as unknown as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+  if (ResizeObserverCtor && doc.body) {
+    // Высота документа меняется после гидрации островов и подгрузки картинок:
+    // без рефреша start'ы триггеров остаются на старых позициях.
+    resizeObserver = new ResizeObserverCtor(() => scheduleRefresh());
+    resizeObserver.observe(doc.body);
+  }
+
+  // Кто уже в кадре на момент запуска, тот ждёт страховку ровно с этого момента.
+  const bootNow = win.performance?.now?.() ?? Date.now();
+  for (const element of reveals) {
+    if (inReach(element)) inReachSince.set(element, bootNow);
+  }
+
+  armGuard();
+
   const onWideChange = (event: MediaQueryListEvent): void => {
     if (event.matches === wide) return;
     wide = event.matches;
     parallax(wide);
     void smoothScroll(wide);
+    scheduleRefresh();
   };
 
   if (wide) {
@@ -174,21 +321,29 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
   return {
     enabled: true,
     destroy() {
+      active = false;
       media?.removeEventListener('change', onWideChange);
+      win.removeEventListener?.('scroll', onScroll);
+      win.removeEventListener?.('load', onLoad);
+      resizeObserver?.disconnect();
+      if (guardTimer !== undefined) clearTimeout(guardTimer);
+      if (refreshTimer !== undefined) clearTimeout(refreshTimer);
       // Флаг широкого режима снимается первым: загрузка Lenis в полёте не создаст его после destroy.
       wide = false;
       for (const tween of tweens) tween.kill();
       parallax(false);
       void smoothScroll(false);
       ScrollTrigger.killAll();
+      // Скрытие — наше: после teardown контент обязан быть видимым.
+      doc.documentElement.classList.remove(MOTION_CLASS);
     },
   };
 }
 
 /**
  * Включает движение на странице. Идемпотентна: повторные вызовы возвращают тот же промис.
- * Класс `motion-ok` ставится синхронно — до первого кадра, поэтому скрытые
- * элементы не успевают мигнуть видимыми.
+ * Скрытие [data-reveal] включает boot() уже после загрузки gsap и создания триггеров,
+ * поэтому упавший импорт, сломанный скрипт или окружение без JS оставляют контент видимым.
  */
 export function initMotion(deps: MotionDeps = {}): Promise<MotionHandle> {
   const win = deps.window ?? (typeof window === 'undefined' ? undefined : window);
@@ -197,11 +352,15 @@ export function initMotion(deps: MotionDeps = {}): Promise<MotionHandle> {
   if (pending) return pending;
 
   const doc = win.document;
-  doc.documentElement.classList.add(MOTION_CLASS);
 
   pending = boot(win, deps).catch(() => {
-    // Библиотеки не загрузились: снимаем класс, чтобы контент не остался скрытым.
+    // Библиотеки не загрузились или инициализация упала: снимаем скрытие и стили,
+    // которые gsap мог успеть выставить, чтобы контент не остался прозрачным.
     doc.documentElement.classList.remove(MOTION_CLASS);
+    for (const element of doc.querySelectorAll<HTMLElement>('[data-reveal]')) {
+      element.style.removeProperty('opacity');
+      element.style.removeProperty('transform');
+    }
     pending = undefined;
     return DISABLED;
   });

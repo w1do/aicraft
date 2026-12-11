@@ -48,7 +48,7 @@ function fakeMedia(media: string, matches: boolean): FakeMedia {
   };
 }
 
-function fakeWindow(options: { reduced?: boolean; wide?: boolean } = {}): {
+function fakeWindow(options: { reduced?: boolean; wide?: boolean; innerHeight?: number } = {}): {
   window: Window & typeof globalThis;
   wideMedia: FakeMedia;
 } {
@@ -56,6 +56,7 @@ function fakeWindow(options: { reduced?: boolean; wide?: boolean } = {}): {
   const wideMedia = fakeMedia('(min-width: 64rem)', options.wide ?? false);
   const win = {
     document,
+    innerHeight: options.innerHeight ?? 0,
     matchMedia: (query: string) => (query.includes('prefers-reduced-motion') ? reduceMedia : wideMedia),
   } as unknown as Window & typeof globalThis;
   return { window: win, wideMedia };
@@ -210,6 +211,90 @@ describe('initMotion', () => {
 
     handle.destroy();
     expect(wideMedia.listenerCount()).toBe(0);
+  });
+
+  it('ставит motion-ok только после загрузки gsap и создания триггеров', async () => {
+    document.body.innerHTML = '<div data-reveal></div>';
+    const scrollTrigger = { update: vi.fn(), killAll: vi.fn(), refresh: vi.fn() };
+    const { gsap, tweens } = gsapStub(scrollTrigger);
+    let resolveGsap: (value: Awaited<ReturnType<GsapLoad>>) => void = () => {};
+    const gsapPromise = new Promise<Awaited<ReturnType<GsapLoad>>>((resolve) => {
+      resolveGsap = resolve;
+    });
+    const loadGsap = vi.fn<GsapLoad>(() => gsapPromise);
+    const { LenisCtor } = lenisStub();
+    const loadLenis = vi.fn<LenisLoad>(async () => LenisCtor);
+    const { window: win } = fakeWindow({ wide: true });
+
+    const started = motion.initMotion({ window: win, loadLenis, loadGsap });
+    // До загрузки чанка контент не скрыт: упавший скрипт не должен прятать страницу.
+    expect(document.documentElement.classList.contains(motion.MOTION_CLASS)).toBe(false);
+
+    resolveGsap({ gsap, ScrollTrigger: scrollTrigger } as unknown as Awaited<ReturnType<GsapLoad>>);
+    const handle = await started;
+
+    expect(handle.enabled).toBe(true);
+    expect(tweens).toHaveLength(1);
+    expect(document.documentElement.classList.contains(motion.MOTION_CLASS)).toBe(true);
+
+    handle.destroy();
+    expect(document.documentElement.classList.contains(motion.MOTION_CLASS)).toBe(false);
+  });
+
+  it('при падении загрузки gsap не скрывает reveal и снимает следы анимации', async () => {
+    document.body.innerHTML = '<div data-reveal style="opacity: 0"></div>';
+    const reveal = document.querySelector<HTMLElement>('[data-reveal]');
+    const loadGsap = vi.fn<GsapLoad>(async () => {
+      throw new Error('gsap chunk 500');
+    });
+    const loadLenis = vi.fn<LenisLoad>();
+    const { window: win } = fakeWindow({ wide: true });
+
+    const handle = await motion.initMotion({ window: win, loadLenis, loadGsap });
+
+    expect(handle.enabled).toBe(false);
+    expect(document.documentElement.classList.contains(motion.MOTION_CLASS)).toBe(false);
+    expect(reveal?.style.opacity).toBe('');
+  });
+
+  it('страховка показывает reveal, который остался прозрачным в кадре', async () => {
+    vi.useFakeTimers();
+    try {
+      document.body.innerHTML = '<div data-reveal style="opacity: 0"></div>';
+      const reveal = document.querySelector<HTMLElement>('[data-reveal]');
+      const scrollTrigger = { update: vi.fn(), killAll: vi.fn(), refresh: vi.fn() };
+      const { gsap } = gsapStub(scrollTrigger);
+      const loadGsap = vi.fn<GsapLoad>(
+        async () => ({ gsap, ScrollTrigger: scrollTrigger }) as unknown as Awaited<ReturnType<GsapLoad>>,
+      );
+      const { window: win } = fakeWindow({ wide: false, innerHeight: 800 });
+
+      const handle = await motion.initMotion({ window: win, loadGsap });
+      expect(gsap.set).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1500);
+
+      expect(gsap.set).toHaveBeenCalledWith(reveal, { opacity: 1, y: 0 });
+      handle.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('пересчитывает триггеры после загрузки документа', async () => {
+    document.body.innerHTML = '<div data-reveal></div>';
+    const scrollTrigger = { update: vi.fn(), killAll: vi.fn(), refresh: vi.fn() };
+    const { gsap } = gsapStub(scrollTrigger);
+    const loadGsap = vi.fn<GsapLoad>(
+      async () => ({ gsap, ScrollTrigger: scrollTrigger }) as unknown as Awaited<ReturnType<GsapLoad>>,
+    );
+    const { window: win } = fakeWindow({ wide: false });
+
+    const handle = await motion.initMotion({ window: win, loadGsap });
+
+    // jsdom отдаёт readyState complete — refresh идёт сразу после создания триггеров.
+    expect(scrollTrigger.refresh).toHaveBeenCalled();
+    handle.destroy();
   });
 });
 
