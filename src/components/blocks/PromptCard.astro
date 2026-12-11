@@ -178,8 +178,10 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
       outline-color var(--transition-fast);
   }
 
-  .prompt-card__submit:hover {
-    background-color: var(--primary-hover);
+  @media (hover: hover) {
+    .prompt-card__submit:hover {
+      background-color: var(--primary-hover);
+    }
   }
 
   .prompt-card__submit:active {

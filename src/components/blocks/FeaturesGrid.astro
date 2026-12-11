@@ -201,13 +201,15 @@ const tall = items.length > 2;
       border-color var(--transition-fast);
   }
 
-  .feature:has(.feature__link):hover {
-    border-color: var(--line-strong);
-    transform: translateY(-2px);
-  }
+  @media (hover: hover) {
+    .feature:has(.feature__link):hover {
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
+    }
 
-  .feature--accent:has(.feature__link):hover {
-    border-color: var(--primary-hover);
+    .feature--accent:has(.feature__link):hover {
+      border-color: var(--primary-hover);
+    }
   }
 
   @media (min-width: 48rem) {

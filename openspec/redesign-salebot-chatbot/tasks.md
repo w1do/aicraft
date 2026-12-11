@@ -117,11 +117,11 @@
 
 ## 9. Анимации и `prefers-reduced-motion`
 
-- [ ] 9.1 Reveal: `translateY(16px)` → 0, 420ms, stagger 60ms; скрытие только под `.motion-ok` после gsap; страховка и `refresh` остаются. Результат: e2e `reveal.spec.ts` (3 сценария) зелёные, контент не остаётся прозрачным.
-- [ ] 9.2 Hover-состояния: карточки `-2px` + граница, кнопки смена фона, ссылки `--primary`; переходы 160ms. Результат: `grep -rn "transition" src/components/ui src/components/blocks` покрывает hover каждого интерактивного элемента.
-- [ ] 9.3 `Marquee`: 24s, пауза при hover/focus, маска; при reduce — статичный список; <64rem не рендерится. Результат: в DevTools при reduce анимаций нет.
-- [ ] 9.4 `@media (prefers-reduced-motion: reduce)` в `global.css` гасит все переходы/анимации; e2e `edge-cases.spec.ts:74` не подключает чанки gsap/lenis. Результат: сценарий зелёный.
-- [ ] 9.5 Проверить, что `content-visibility: auto` нигде не используется и полный скриншот страницы не пустеет. Результат: `grep -rn "content-visibility" src` пуст; `pnpm test:visual` снимает всю страницу.
+- [x] 9.1 Reveal: `translateY(16px)` → 0, 420ms, stagger 60ms; скрытие только под `.motion-ok` после gsap; страховка и `refresh` остаются. Результат: `REVEAL_DURATION = 0.42`, шаг 60ms по порядку в общем родителе (не больше 6 шагов), стартовый сдвиг 16px; e2e `reveal.spec.ts` (3 сценария) зелёные, контент не остаётся прозрачным.
+- [x] 9.2 Hover-состояния: карточки `-2px` + граница, кнопки смена фона, ссылки `--primary`; переходы 160ms. Результат: hover-правила в `src/components/**/*.astro` и `global.css` обёрнуты в `@media (hover: hover)` (31 правило, `:focus-visible` и `[open]` вне медиа), переходы 160ms в `Faq`, `LeadSection`, `Header` и островах; `grep` не находит `:hover` вне медиазапроса.
+- [x] 9.3 `Marquee`: 24s, пауза при hover/focus, маска; при reduce — статичный список; <64rem не рендерится. Результат: при reduce трек без анимации, вторая копия (`aria-hidden`) скрыта; 24s, пауза и маска 48px не менялись.
+- [x] 9.4 `@media (prefers-reduced-motion: reduce)` в `global.css` гасит все переходы/анимации; e2e `edge-cases.spec.ts:74` не подключает чанки gsap/lenis. Результат: правило оставлено как есть, сценарий зелёный.
+- [x] 9.5 Проверить, что `content-visibility: auto` нигде не используется и полный скриншот страницы не пустеет. Результат: `grep -rn "content-visibility" src` пуст; visual-спека снимает `fullPage: true`.
 
 ## 10. Тесты, baseline, бюджеты, Lighthouse, a11y
 

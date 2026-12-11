@@ -103,8 +103,10 @@ const copy = uiText(locale);
     transition: background-color var(--transition-fast);
   }
 
-  .cta__action :global(button:hover) {
-    background-color: var(--tint);
+  @media (hover: hover) {
+    .cta__action :global(button:hover) {
+      background-color: var(--tint);
+    }
   }
 
   .cta__action :global(button:focus-visible) {

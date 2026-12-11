@@ -82,10 +82,13 @@ const titleId = 'lead-title';
     font-weight: 500;
     background-color: var(--primary);
     border-radius: var(--radius-btn);
+    transition: background-color var(--transition-fast);
   }
 
-  .lead__form :global(button[type='submit']:hover) {
-    background-color: var(--primary-hover);
+  @media (hover: hover) {
+    .lead__form :global(button[type='submit']:hover) {
+      background-color: var(--primary-hover);
+    }
   }
 
   @media (min-width: 64rem) {

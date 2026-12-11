@@ -20,8 +20,8 @@ const { items, duration = 24, class: className } = Astro.props;
 <div class:list={['marquee', className]} style={`--marquee-duration:${duration}s`} aria-hidden="true">
   <div class="marquee__track">
     {
-      [0, 1].map(() => (
-        <span class="marquee__group">
+      [0, 1].map((copy) => (
+        <span class="marquee__group" aria-hidden={copy === 1 ? 'true' : undefined}>
           {items.map((item) => (
             <span class="marquee__item">{item}</span>
           ))}

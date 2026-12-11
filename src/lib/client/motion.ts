@@ -23,7 +23,11 @@ export const MOTION_CLASS = 'motion-ok';
 /** Отступ первого появления секции: 'top 85%' — элемент входит в кадр на четверть. */
 const REVEAL_START = 'top 85%';
 const COUNTER_START = 'top 90%';
-const REVEAL_DURATION = 0.7;
+/** Появление секции: 420ms (design.md D9), соседние карточки входят с шагом 60ms. */
+const REVEAL_DURATION = 0.42;
+const REVEAL_STAGGER = 0.06;
+/** Не больше шести шагов: дальше группа идёт синхронно, а не «догоняет» себя. */
+const REVEAL_STAGGER_MAX = 5;
 const COUNTER_DURATION = 1.4;
 
 /** Широкий режим (lg Tailwind = 64rem): только здесь живут Lenis и параллакс. */
@@ -118,11 +122,19 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
   const hiddenReveals = new Set<HTMLElement>(reveals);
   const inReachSince = new Map<HTMLElement, number>();
 
+  // Карточки одной сетки или списка входят в кадр одновременно: шаг 60ms по порядку
+  // в общем родителе. Одиночный заголовок остаётся без задержки — он в группе первый.
+  const groupIndexes = new Map<Element, number>();
+
   for (const element of reveals) {
+    const parent = element.parentElement;
+    const index = parent ? (groupIndexes.get(parent) ?? 0) : 0;
+    if (parent) groupIndexes.set(parent, index + 1);
     const tween = gsap.to(element, {
       opacity: 1,
       y: 0,
       duration: REVEAL_DURATION,
+      delay: Math.min(index, REVEAL_STAGGER_MAX) * REVEAL_STAGGER,
       ease: 'power2.out',
       scrollTrigger: { trigger: element, start: REVEAL_START, once: true },
     });

@@ -272,9 +272,11 @@ const accentText = words.slice(words.length - accentCount).join(' ');
       border-color var(--transition-fast);
   }
 
-  .hero__waitlist :global(button:hover) {
-    background-color: var(--primary-soft);
-    border-color: var(--primary-hover);
+  @media (hover: hover) {
+    .hero__waitlist :global(button:hover) {
+      background-color: var(--primary-soft);
+      border-color: var(--primary-hover);
+    }
   }
 
   .hero__waitlist :global(button:active) {

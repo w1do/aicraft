@@ -345,21 +345,29 @@ const text = uiText(locale);
     border-radius: var(--radius-pill);
     color: var(--ink-muted);
     font-size: var(--text-small);
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
   }
 
-  .site-header__lang:hover {
-    border-color: var(--primary);
-    color: var(--primary);
+  @media (hover: hover) {
+    .site-header__lang:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
   }
 
   .site-header__login {
     padding-inline: 0.75rem;
     color: var(--ink);
     font-size: var(--text-body);
+    transition: color var(--transition-fast);
   }
 
-  .site-header__login:hover {
-    color: var(--primary);
+  @media (hover: hover) {
+    .site-header__login:hover {
+      color: var(--primary);
+    }
   }
 
   @media (min-width: 48rem) {
@@ -380,8 +388,10 @@ const text = uiText(locale);
     transition: background-color var(--transition-fast);
   }
 
-  .site-menu-toggle:hover {
-    background-color: var(--tint);
+  @media (hover: hover) {
+    .site-menu-toggle:hover {
+      background-color: var(--tint);
+    }
   }
 
   /* Обёртка drawer'а: на десктопе растворяется, и nav становится ячейкой сетки шапки. */
@@ -410,8 +420,10 @@ const text = uiText(locale);
     transition: color var(--transition-fast);
   }
 
-  .site-nav__link:hover {
-    color: var(--primary);
+  @media (hover: hover) {
+    .site-nav__link:hover {
+      color: var(--primary);
+    }
   }
 
   /* Голова и низ панели нужны только мобильному меню. */
@@ -437,8 +449,10 @@ const text = uiText(locale);
     transition: background-color var(--transition-fast);
   }
 
-  .site-nav__close:hover {
-    background-color: var(--tint);
+  @media (hover: hover) {
+    .site-nav__close:hover {
+      background-color: var(--tint);
+    }
   }
 
   /* Две кнопки мобильного меню: 56px на всю ширину, как в ориентире. */
@@ -461,8 +475,10 @@ const text = uiText(locale);
     color: var(--primary-fg);
   }
 
-  .site-nav__action--primary:hover {
-    background-color: var(--primary-hover);
+  @media (hover: hover) {
+    .site-nav__action--primary:hover {
+      background-color: var(--primary-hover);
+    }
   }
 
   .site-nav__action--primary:active {
@@ -474,8 +490,10 @@ const text = uiText(locale);
     color: var(--primary);
   }
 
-  .site-nav__action--outline:hover {
-    background-color: var(--primary-soft);
+  @media (hover: hover) {
+    .site-nav__action--outline:hover {
+      background-color: var(--primary-soft);
+    }
   }
 
   /* Узкие экраны: полноэкранная белая панель — в потоке без JS, drawer'ом с JS. */
@@ -614,8 +632,10 @@ const text = uiText(locale);
     transition: background-color var(--transition-fast);
   }
 
-  .site-header [data-cta^='register:']:hover {
-    background-color: var(--primary-hover);
+  @media (hover: hover) {
+    .site-header [data-cta^='register:']:hover {
+      background-color: var(--primary-hover);
+    }
   }
 
   .site-header [data-cta^='register:']:active {

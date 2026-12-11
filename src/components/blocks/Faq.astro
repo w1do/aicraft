@@ -67,9 +67,14 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
     transition: border-color var(--transition-fast);
   }
 
-  .faq__item:hover,
   .faq__item[open] {
     border-color: var(--line-strong);
+  }
+
+  @media (hover: hover) {
+    .faq__item:hover {
+      border-color: var(--line-strong);
+    }
   }
 
   /* Родной треугольник заменён плюсом; строка держит высоту 72px и цель нажатия ≥ 44px. */
@@ -94,10 +99,13 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
     font-weight: 500;
     line-height: 1.35;
     text-wrap: pretty;
+    transition: color var(--transition-fast);
   }
 
-  .faq__summary:hover .faq__question {
-    color: var(--primary);
+  @media (hover: hover) {
+    .faq__summary:hover .faq__question {
+      color: var(--primary);
+    }
   }
 
   .faq__summary:focus-visible {

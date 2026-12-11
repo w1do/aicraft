@@ -100,9 +100,11 @@ const { title = null, items, id = 'steps', cover = null } = Astro.props;
   }
 
   /* Карточка шага не кликабельна: hover-подъём общей .card здесь не нужен. */
-  .steps__step:hover {
-    border-color: var(--line);
-    transform: none;
+  @media (hover: hover) {
+    .steps__step:hover {
+      border-color: var(--line);
+      transform: none;
+    }
   }
 
   .steps__text {

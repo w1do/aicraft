@@ -117,8 +117,10 @@ const text = uiText(locale);
     transition: color var(--transition-fast);
   }
 
-  .site-footer__link:hover {
-    color: var(--primary);
+  @media (hover: hover) {
+    .site-footer__link:hover {
+      color: var(--primary);
+    }
   }
 
   .site-footer__form {

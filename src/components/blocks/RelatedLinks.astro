@@ -116,10 +116,16 @@ const { title = null, items, id = 'related' } = Astro.props;
       transform var(--transition-fast);
   }
 
-  .related__card:hover .related__arrow,
   .related__card:focus-visible .related__arrow {
     color: var(--primary-hover);
     transform: translateX(3px);
+  }
+
+  @media (hover: hover) {
+    .related__card:hover .related__arrow {
+      color: var(--primary-hover);
+      transform: translateX(3px);
+    }
   }
 
   .related__lead {

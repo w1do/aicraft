@@ -241,6 +241,22 @@ describe('initMotion', () => {
     expect(document.documentElement.classList.contains(motion.MOTION_CLASS)).toBe(false);
   });
 
+  it('раскладывает reveal общего родителя с шагом 60ms и длительностью 420ms', async () => {
+    document.body.innerHTML = '<section><div data-reveal></div><div data-reveal></div><div data-reveal></div></section>';
+    const scrollTrigger = { update: vi.fn(), killAll: vi.fn(), refresh: vi.fn() };
+    const { gsap, tweens } = gsapStub(scrollTrigger);
+    const loadGsap = vi.fn<GsapLoad>(
+      async () => ({ gsap, ScrollTrigger: scrollTrigger }) as unknown as Awaited<ReturnType<GsapLoad>>,
+    );
+    const { window: win } = fakeWindow({ wide: false });
+
+    const handle = await motion.initMotion({ window: win, loadGsap });
+
+    expect(tweens.map((tween) => tween.vars['delay'])).toEqual([0, 0.06, 0.12]);
+    expect(tweens.map((tween) => tween.vars['duration'])).toEqual([0.42, 0.42, 0.42]);
+    handle.destroy();
+  });
+
   it('при падении загрузки gsap не скрывает reveal и снимает следы анимации', async () => {
     document.body.innerHTML = '<div data-reveal style="opacity: 0"></div>';
     const reveal = document.querySelector<HTMLElement>('[data-reveal]');

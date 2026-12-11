@@ -353,9 +353,11 @@
     color: var(--paper);
   }
 
-  .card:hover {
-    border-color: var(--line-strong);
-    transform: translateY(-2px);
+  @media (hover: hover) {
+    .card:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
+    }
   }
 
   .section--page {
@@ -451,9 +453,11 @@
       transform var(--transition-base);
   }
 
-  .card-light:hover {
-    border-color: var(--line-strong);
-    transform: translateY(-2px);
+  @media (hover: hover) {
+    .card-light:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
+    }
   }
 
   .card-cocoa {
@@ -490,7 +494,7 @@
  */
 .motion-ok [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 16px, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -534,10 +538,13 @@
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 3px;
+  transition: color var(--transition-fast);
 }
 
-.prose-landing a:hover {
-  color: var(--primary-hover);
+@media (hover: hover) {
+  .prose-landing a:hover {
+    color: var(--primary-hover);
+  }
 }
 
 .prose-landing strong {
@@ -775,9 +782,14 @@
     animation: marquee-scroll var(--marquee-duration, 24s) linear infinite;
   }
 
-  .marquee:hover .marquee__track,
   .marquee:focus-within .marquee__track {
     animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    .marquee:hover .marquee__track {
+      animation-play-state: paused;
+    }
   }
 
   .marquee__group {
@@ -812,6 +824,11 @@
   @media (prefers-reduced-motion: reduce) {
     .marquee__track {
       animation: none;
+    }
+
+    /* Без анимации вторая копия трека — визуальный дубль списка: остаётся одна. */
+    .marquee__group[aria-hidden='true'] {
+      display: none;
     }
   }
 
@@ -864,9 +881,11 @@ html.js .site-main {
   text-align: center;
 }
 
-.error-page__card:hover {
-  border-color: var(--line);
-  transform: none;
+@media (hover: hover) {
+  .error-page__card:hover {
+    border-color: var(--line);
+    transform: none;
+  }
 }
 
 .error-page__code {
@@ -1016,9 +1035,11 @@ body:has([role='dialog']) [data-prompt-card] {
     color var(--transition-fast);
 }
 
-.post-chip:hover {
-  border-color: var(--line-strong);
-  color: var(--ink);
+@media (hover: hover) {
+  .post-chip:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
 }
 
 .post-list {
@@ -1051,9 +1072,11 @@ body:has([role='dialog']) [data-prompt-card] {
     transform var(--transition-base);
 }
 
-.post-card:hover {
-  border-color: var(--line-strong);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .post-card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
 }
 
 .post-card__link {
@@ -1110,8 +1133,10 @@ body:has([role='dialog']) [data-prompt-card] {
   transition: color var(--transition-fast);
 }
 
-.post-card:hover .post-card__title {
-  color: var(--primary);
+@media (hover: hover) {
+  .post-card:hover .post-card__title {
+    color: var(--primary);
+  }
 }
 
 .post-card__lead {
@@ -1156,9 +1181,11 @@ body:has([role='dialog']) [data-prompt-card] {
     color var(--transition-fast);
 }
 
-.post-pager__link:hover {
-  background-color: var(--tint);
-  color: var(--primary-hover);
+@media (hover: hover) {
+  .post-pager__link:hover {
+    background-color: var(--tint);
+    color: var(--primary-hover);
+  }
 }
 
 @media (min-width: 48rem) {
@@ -1236,8 +1263,10 @@ body:has([role='dialog']) [data-prompt-card] {
   transition: color var(--transition-fast);
 }
 
-.post__eyebrow:hover {
-  color: var(--primary-hover);
+@media (hover: hover) {
+  .post__eyebrow:hover {
+    color: var(--primary-hover);
+  }
 }
 
 .post__title {
@@ -1326,10 +1355,12 @@ body:has([role='dialog']) [data-prompt-card] {
   transition: color var(--transition-fast);
 }
 
-.post-toc__link:hover {
-  color: var(--primary-hover);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .post-toc__link:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 @media (min-width: 64rem) {

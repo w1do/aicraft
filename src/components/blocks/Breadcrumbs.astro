@@ -74,8 +74,10 @@ const { items } = Astro.props;
     transition: color var(--transition-fast);
   }
 
-  .breadcrumbs__link:hover {
-    color: var(--primary-hover);
+  @media (hover: hover) {
+    .breadcrumbs__link:hover {
+      color: var(--primary-hover);
+    }
   }
 
   .breadcrumbs__link:focus-visible {

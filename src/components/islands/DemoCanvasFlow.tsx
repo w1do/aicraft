@@ -77,7 +77,9 @@ const FLOW_OVERRIDES = `
   border-radius: var(--radius-sm);
 }
 .react-flow__controls-button:last-child { border-bottom: 0; }
-.react-flow__controls-button:hover { background: var(--tint); }
+@media (hover: hover) {
+  .react-flow__controls-button:hover { background: var(--tint); }
+}
 .react-flow__controls-button svg { width: 1rem; height: 1rem; fill: var(--ink); }
 .react-flow__attribution {
   right: auto;
@@ -225,7 +227,7 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
               type="button"
               aria-pressed={edgeKind === kind}
               onClick={() => setEdgeKind(kind)}
-              className={`inline-flex min-h-11 items-center rounded-pill px-3 transition ${
+              className={`inline-flex min-h-11 items-center rounded-pill px-3 transition duration-[160ms] ${
                 edgeKind === kind
                   ? 'bg-primary font-semibold text-primary-foreground'
                   : 'border border-line-strong hover:bg-tint hover:text-ink'
