@@ -61,7 +61,7 @@ export default function LeadPopup({ locale, label, source, intent, openOnEvent, 
             type="button"
             onClick={close}
             aria-label={t.close}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-pill border border-line-strong text-sm text-ink-muted transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-tint-2 hover:text-ink"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-line-strong text-sm text-ink-muted transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-tint-2 hover:text-ink"
           >
             ✕
           </button>
