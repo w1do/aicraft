@@ -1,0 +1,83 @@
+import type { ApiClient, EntriesQuery, PostsQuery, QueryParams } from '../api/client';
+import type { Category, CollectionEntry, Company, ContentPage, Envelope, Post } from '../api/types';
+import { serverApi } from '../api/server';
+import { apiCache } from './cache';
+
+/**
+ * Чтение контента платформы с кешем. Теги — то, что присылает вебхук CMS:
+ * page:<slug>, post:<slug>, collection:<slug>, list:posts:<locale>, list:categories или общий
+ * list для списков коллекций. Ключ кеша — метод и полный URL запроса.
+ */
+export const tags = {
+  page: (slug: string): string => `page:${slug}`,
+  post: (slug: string): string => `post:${slug}`,
+  collection: (collection: string): string => `collection:${collection}`,
+  postsList: (locale?: string): string => `list:posts:${locale ?? 'all'}`,
+  categories: (): string => 'list:categories',
+  entriesList: (collection: string): string => `list:entries:${collection}`,
+  company: (): string => 'company',
+} as const;
+
+async function cached<T>(
+  path: string,
+  query: QueryParams | undefined,
+  cacheTags: string[],
+  loader: (client: ApiClient) => Promise<T>,
+  client?: ApiClient,
+  /** Отличие «все страницы» от «одна страница» в ключе кеша. */
+  suffix = '',
+): Promise<T> {
+  const api = client ?? serverApi();
+  const key = `GET ${api.url(path, query)}${suffix}`;
+  return apiCache.get(key, cacheTags, () => loader(api));
+}
+
+export function getPage(slug: string, client?: ApiClient): Promise<ContentPage> {
+  return cached(`/api/v1/content/pages/${encodeURIComponent(slug)}`, undefined, [tags.page(slug)], (api) => api.page(slug), client);
+}
+
+export function getPosts(query: PostsQuery = {}, client?: ApiClient): Promise<Envelope<Post[]>> {
+  return cached('/api/v1/content/posts', { locale: query.locale, category: query.category, tag: query.tag, cursor: query.cursor ?? undefined }, [tags.postsList(query.locale)], (api) => api.posts(query), client);
+}
+
+export function getAllPosts(query: PostsQuery = {}, client?: ApiClient): Promise<Post[]> {
+  return cached('/api/v1/content/posts', { locale: query.locale, category: query.category, tag: query.tag }, [tags.postsList(query.locale)], (api) => api.allPosts(query), client, ' #all');
+}
+
+export function getPost(slug: string, locale?: string, client?: ApiClient): Promise<Post> {
+  return cached(`/api/v1/content/posts/${encodeURIComponent(slug)}`, { locale }, [tags.post(slug), tags.postsList(locale)], (api) => api.post(slug, locale), client);
+}
+
+export function getCategories(client?: ApiClient): Promise<Category[]> {
+  return cached('/api/v1/content/categories', undefined, [tags.categories()], (api) => api.categories(), client);
+}
+
+export function getEntries(collection: string, query: EntriesQuery = {}, client?: ApiClient): Promise<Envelope<CollectionEntry[]>> {
+  return cached(`/api/v1/content/collections/${encodeURIComponent(collection)}/entries`, entriesQueryParams(query), [tags.collection(collection), tags.entriesList(collection)], (api) => api.entries(collection, query), client);
+}
+
+export function getAllEntries(collection: string, query: EntriesQuery = {}, client?: ApiClient): Promise<CollectionEntry[]> {
+  return cached(`/api/v1/content/collections/${encodeURIComponent(collection)}/entries`, entriesQueryParams(query), [tags.collection(collection), tags.entriesList(collection)], (api) => api.allEntries(collection, query), client, ' #all');
+}
+
+export function getEntry(collection: string, slug: string, client?: ApiClient): Promise<CollectionEntry> {
+  return cached(`/api/v1/content/collections/${encodeURIComponent(collection)}/entries/${encodeURIComponent(slug)}`, undefined, [tags.collection(collection)], (api) => api.entry(collection, slug), client);
+}
+
+export function getCompany(client?: ApiClient): Promise<Company> {
+  return cached('/api/v1/site/company', undefined, [tags.company()], (api) => api.company(), client);
+}
+
+function entriesQueryParams(query: EntriesQuery): QueryParams {
+  const params: Record<string, string | number | boolean | undefined> = {
+    sort: query.sort,
+    direction: query.direction,
+    page: query.page,
+    per_page: query.per_page,
+  };
+  for (const [field, value] of Object.entries(query.filter ?? {})) {
+    if (value === undefined || value === null) continue;
+    params[`filter[${field}]`] = value;
+  }
+  return params;
+}
