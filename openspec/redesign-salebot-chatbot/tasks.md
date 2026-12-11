@@ -94,9 +94,9 @@
 
 ## 7. Блог: лента, рубрика, пост
 
-- [ ] 7.1 `src/components/templates/BlogFeed.astro` + `src/components/blocks/PostList.astro`: сетка карточек 3/2/1, обложка `aspect-ratio 16/9`, дата 14/400 `--ink-muted`, заголовок 20/600, hover `-2px`. Результат: `/blog` без пустой третьей колонки на 1440 (проблема 20).
-- [ ] 7.2 `src/components/templates/BlogPost.astro`: колонка 68ch, `prose-landing` на новых токенах, H1 40→56, обложка 16:9 `loading="lazy"`, один h1 и порядок h1→h2→h3. Результат: пост читается без «голых» островков, CLS = 0.
-- [ ] 7.3 `src/components/blocks/PostToc.astro`: панель `--tint`, ссылки `--primary`, sticky ≥64rem. Результат: TOC не перекрывает текст на 1024, ссылки работают с клавиатуры.
+- [x] 7.1 `src/components/templates/BlogFeed.astro` + `src/components/blocks/PostList.astro`: сетка карточек 3/2/1, обложка `aspect-ratio 16/9`, дата 14/400 `--ink-muted`, заголовок 20/600, hover `-2px`. Результат: `/blog` без пустой третьей колонки на 1440 (проблема 20).
+- [x] 7.2 `src/components/templates/BlogPost.astro`: колонка 68ch, `prose-landing` на новых токенах, H1 40→56, обложка 16:9 `loading="lazy"`, один h1 и порядок h1→h2→h3. Результат: пост читается без «голых» островков, CLS = 0.
+- [x] 7.3 `src/components/blocks/PostToc.astro`: панель `--tint`, ссылки `--primary`, sticky ≥64rem. Результат: TOC не перекрывает текст на 1024, ссылки работают с клавиатуры.
 - [ ] 7.4 Проверить `RelatedLinks` и `Faq` в посте: те же примитивы, JSON-LD `BlogPosting`/`FAQPage` не меняются. Результат: `pnpm test` (seo-jsonld) зелёный.
 
 ## 8. Страницы ошибок 404/503

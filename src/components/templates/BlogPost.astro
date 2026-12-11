@@ -1,11 +1,21 @@
 ---
+/**
+ * Страница поста (design.md D8, задача 7.2): белая панель radius 60, колонка
+ * текста ≤ 68ch, H1 40→56, обложка 16:9 с ленивой загрузкой. Тело раздела
+ * рендерится сразу в колонку: у каждого раздела не появляется собственной
+ * белой панели, поэтому пост читается сплошным текстом, а не «островками».
+ * TOC — в отдельной колонке сетки (≥64rem sticky), на узком экране над текстом.
+ * FAQ, связанные материалы, CTA и форма заявки приходят готовыми блоками:
+ * их разметка, тексты и JSON-LD не меняются.
+ */
 import Breadcrumbs from '../blocks/Breadcrumbs.astro';
 import CtaStrip from '../blocks/CtaStrip.astro';
 import Faq from '../blocks/Faq.astro';
 import LeadSection from '../blocks/LeadSection.astro';
 import PostToc from '../blocks/PostToc.astro';
-import Prose from '../blocks/Prose.astro';
 import RelatedLinks from '../blocks/RelatedLinks.astro';
+import Panel from '../ui/Panel.astro';
+import { renderMarkdown } from '../../lib/content/markdown';
 import type { Crumb } from './links';
 import { uiText, type FaqItem, type Locale, type PostSection } from '../../lib/slots';
 import type { MediaAsset, Post } from '../../lib/api/types';
@@ -25,6 +35,11 @@ const text = uiText(locale);
 const source = `post:${post.slug}`;
 const cover: MediaAsset | null = post.cover;
 
+// Разделы рендерятся в общую колонку: markdown санитизируется так же, как в Prose.
+const body = sections.map((section) => ({ ...section, html: renderMarkdown(section.markdown) }));
+// Оглавление и его колонка появляются только при двух и более разделах.
+const hasToc = sections.length > 1;
+
 const formatDate = (value: string | null): string => {
   if (!value) return '';
   const date = new Date(value);
@@ -39,55 +54,65 @@ const formatDate = (value: string | null): string => {
 
 <Breadcrumbs items={crumbs} />
 
-<article class="mx-auto w-full max-w-3xl px-4 pt-8 sm:px-6">
-  <header data-reveal>
-    {category && (
-      <a
-        href={category.href}
-        class="inline-flex min-h-11 items-center text-sm uppercase tracking-[0.16em] text-terracotta-ink transition hover:text-cocoa-950"
-      >
-        {category.name}
-      </a>
-    )}
-    <h1 class="mt-3 text-balance text-h2 text-ink">{post.title}</h1>
-    <p class="mt-4 text-sm text-ink-muted">
-      {formatDate(post.published_at)}
-      {post.tags.length > 0 && <span> · {post.tags.join(', ')}</span>}
-    </p>
-  </header>
+<Panel tone="paper" class="post-panel">
+  <article class="post">
+    <div class:list={['post-layout', hasToc && 'post-layout--toc']}>
+      <header class="post__head" data-reveal>
+        {
+          category && (
+            <a href={category.href} class="post__eyebrow">
+              {category.name}
+            </a>
+          )
+        }
+        <h1 class="post__title">{post.title}</h1>
+        <p class="post__meta">
+          {formatDate(post.published_at)}
+          {post.tags.length > 0 && <span> · {post.tags.join(', ')}</span>}
+        </p>
+      </header>
 
-  {
-    cover && (
-      // Обложка стоит выше сгиба и является LCP-картинкой статьи: грузим сразу,
-      // но рамку 16:9 задаём заранее, чтобы подгрузка не сдвигала текст.
-      <div class="mt-8 aspect-video w-full overflow-hidden rounded-lg bg-paper-warm" data-reveal>
-        <img
-          src={cover.url}
-          alt={cover.alt ?? post.title}
-          width={1200}
-          height={630}
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-          class="h-full w-full object-cover"
-        />
+      {
+        cover && (
+          // Обложка ниже первого экрана и не LCP: грузим лениво, но рамку 16:9
+          // задаём заранее, чтобы подгрузка не сдвигала текст (CLS = 0).
+          <div class="post__cover" data-reveal>
+            <img
+              src={cover.url}
+              alt={cover.alt ?? post.title}
+              width={1200}
+              height={630}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        )
+      }
+
+      {
+        hasToc && (
+          <PostToc
+            title={text.blog.toc}
+            items={sections.map((section) => ({ id: section.id, title: section.title }))}
+          />
+        )
+      }
+
+      <div class="post-body">
+        {
+          body.map((section) => (
+            <section class="post-section" data-reveal>
+              <h2 id={section.id} class="post-section__title">
+                {section.title}
+              </h2>
+              {section.html && <div class="prose-landing" set:html={section.html} />}
+            </section>
+          ))
+        }
       </div>
-    )
-  }
-</article>
-
-<PostToc title={text.blog.toc} items={sections.map((section) => ({ id: section.id, title: section.title }))} />
-
-{
-  sections.map((section) => (
-    <section class="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6" data-reveal>
-      <h2 id={section.id} class="text-balance text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-        {section.title}
-      </h2>
-      <Prose markdown={section.markdown} />
-    </section>
-  ))
-}
+    </div>
+  </article>
+</Panel>
 
 {faq.length > 0 && <Faq title={text.sections.faq} items={faq} />}
 

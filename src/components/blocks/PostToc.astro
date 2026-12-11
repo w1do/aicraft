@@ -1,4 +1,10 @@
 ---
+/**
+ * Оглавление поста (design.md D8, задача 7.3): панель --tint с радиусом 20,
+ * ссылки --primary и цель 44px. С ≥64rem оглавление прилипает к верху экрана
+ * (sticky) и живёт в своей колонке сетки, поэтому текст не перекрывает.
+ * Пунктов меньше двух — оглавления нет: одна ссылка ничего не даёт читателю.
+ */
 interface TocItem {
   id: string;
   title: string;
@@ -14,19 +20,17 @@ const { title, items } = Astro.props;
 
 {
   items.length > 1 && (
-    <nav class="mx-auto w-full max-w-3xl px-4 pt-8 sm:px-6" aria-label="toc">
-      <div class="rounded-lg border border-line bg-paper-soft p-5 sm:p-6">
-        <p class="text-sm uppercase tracking-[0.16em] text-ink-muted">{title}</p>
-        <ol class="mt-3 space-y-1 border-l border-line-strong pl-4 text-sm text-ink-muted">
-          {items.map((item) => (
-            <li>
-              <a href={`#${item.id}`} class="inline-flex min-h-11 items-center transition hover:text-ink">
-                {item.title}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <nav class="post-toc" aria-label="toc">
+      <p class="post-toc__title">{title}</p>
+      <ol class="post-toc__list">
+        {items.map((item) => (
+          <li>
+            <a href={`#${item.id}`} class="post-toc__link">
+              {item.title}
+            </a>
+          </li>
+        ))}
+      </ol>
     </nav>
   )
 }

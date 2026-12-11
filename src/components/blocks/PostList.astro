@@ -1,4 +1,11 @@
 ---
+/**
+ * Лента постов (design.md D8, задача 7.1): карточки radius 20 с обложкой 16:9,
+ * дата 14/400 --ink-muted, заголовок 20/600, hover поднимает на 2px и обводит
+ * --line-strong. Колонок ровно столько, сколько карточек (до трёх): при двух
+ * постах ряд не оставляет пустой третьей колонки.
+ */
+import Container from '../ui/Container.astro';
 import type { MediaAsset } from '../../lib/api/types';
 import type { PostCard } from '../../lib/slots';
 
@@ -28,85 +35,66 @@ const formatDate = (value: string | null): string => {
 };
 
 const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
+
+// Сетка 3/2/1 по design.md D8: третья колонка появляется только под третий пост.
+const columns = Math.min(items.length, 3);
 ---
 
-<section id={id} class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-  {
-    items.length === 0 ? (
-      <p class="text-sm text-muted-foreground">{emptyLabel}</p>
-    ) : (
-      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, index) => (
-          <article class="card-light flex h-full flex-col overflow-hidden" data-reveal>
-            {coverOf(item.cover) && (
-              // Обложка 16:9 задаёт высоту заранее — картинка не двигает карточку (CLS).
-              // Первая в списке выше сгиба: её грузим сразу, остальные — лениво.
-              <div class="aspect-video w-full shrink-0 overflow-hidden bg-paper-warm">
-                <img
-                  src={coverOf(item.cover)}
-                  alt=""
-                  width={1200}
-                  height={630}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchpriority={index === 0 ? 'high' : undefined}
-                  decoding="async"
-                  class="h-full w-full object-cover"
-                />
-              </div>
-            )}
-            <div class="flex h-full flex-col p-5">
-              {item.categoryLabel && (
-                <p class="text-sm uppercase tracking-[0.14em] text-terracotta-ink">{item.categoryLabel}</p>
-              )}
-              <h2 class="mt-2 text-base font-semibold leading-snug">
-                <a
-                  href={item.href}
-                  class="post-card__link transition hover:text-terracotta-ink"
-                  data-cta={`post-${item.slug}`}
-                >
-                  {item.title}
-                </a>
-              </h2>
-              {item.lead && <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{item.lead}</p>}
-              <p class="mt-auto pt-4 text-sm text-ink-muted">{formatDate(item.publishedAt)}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    )
-  }
+<section id={id} class="post-list">
+  <Container>
+    {
+      items.length === 0 ? (
+        <p class="post-list__empty">{emptyLabel}</p>
+      ) : (
+        <div class:list={['post-grid', `post-grid--${columns}`]}>
+          {items.map((item, index) => (
+            <article class="post-card" data-reveal>
+              <a class="post-card__link" href={item.href} data-cta={`post-${item.slug}`}>
+                {coverOf(item.cover) && (
+                  // Обложка 16:9 задаёт высоту заранее — картинка не двигает карточку (CLS).
+                  // Первая в списке выше сгиба: её грузим сразу, остальные — лениво.
+                  <div class="post-card__cover">
+                    <img
+                      src={coverOf(item.cover)}
+                      alt=""
+                      width={1200}
+                      height={630}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchpriority={index === 0 ? 'high' : undefined}
+                      decoding="async"
+                    />
+                  </div>
+                )}
+                <div class="post-card__body">
+                  {item.categoryLabel && <p class="post-card__eyebrow">{item.categoryLabel}</p>}
+                  <h2 class="post-card__title">{item.title}</h2>
+                  {item.lead && <p class="post-card__lead">{item.lead}</p>}
+                  <p class="post-card__date">{formatDate(item.publishedAt)}</p>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      )
+    }
 
-  {
-    (nextHref || prevHref) && (
-      <nav class="mt-10 flex items-center justify-between text-sm" aria-label="pagination">
-        {prevHref ? (
-          <a
-            href={prevHref}
-            class="inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-ink-muted transition hover:border-ink/25 hover:text-ink"
-          >
-            ← {prevLabel}
-          </a>
-        ) : (
-          <span />
-        )}
-        {nextHref && (
-          <a
-            href={nextHref}
-            class="inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-ink-muted transition hover:border-ink/25 hover:text-ink"
-          >
-            {nextLabel} →
-          </a>
-        )}
-      </nav>
-    )
-  }
+    {
+      (nextHref || prevHref) && (
+        <nav class="post-pager" aria-label="pagination">
+          {prevHref ? (
+            <a href={prevHref} class="post-pager__link">
+              ← {prevLabel}
+            </a>
+          ) : (
+            <span />
+          )}
+          {nextHref && (
+            <a href={nextHref} class="post-pager__link">
+              {nextLabel} →
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </Container>
 </section>
-
-<style>
-  /* Заголовок-ссылка карточки — цель не ниже 44px даже в одну строку. */
-  .post-card__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
-</style>
