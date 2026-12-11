@@ -1,7 +1,7 @@
 ---
 /**
- * Хлебные крошки (design.md D5, задача 6.1): мелкий вторичный текст --ink-muted
- * в общем контейнере, разделители декоративные — от скринридера скрыты.
+ * Хлебные крошки (design.md D8, задача 6.3): 14/400 --ink-muted в общем контейнере,
+ * ссылка — акцентная --primary, разделители декоративные — от скринридера скрыты.
  * Последний пункт — текущая страница (aria-current).
  */
 import Container from '../ui/Container.astro';
@@ -69,13 +69,13 @@ const { items } = Astro.props;
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    color: var(--ink-muted);
+    color: var(--primary);
     border-radius: var(--radius-sm);
     transition: color var(--transition-fast);
   }
 
   .breadcrumbs__link:hover {
-    color: var(--ink);
+    color: var(--primary-hover);
   }
 
   .breadcrumbs__link:focus-visible {

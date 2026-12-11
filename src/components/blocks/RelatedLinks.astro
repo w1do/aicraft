@@ -1,11 +1,13 @@
 ---
 /**
- * Перелинковка (design.md D5, задача 6.4): карточки-ссылки на светлой секции.
- * Hover поднимает тень и подчёркивает заголовок, focus-visible даёт кольцо --ring;
- * data-cta="related-*" сохранён для аналитики.
+ * Перелинковка (design.md D8, задачи 6.3 и 7.4): белая панель radius 60 стоит на поле
+ * --page с тем же зазором, что и панели главной, поэтому в посте её полоса не липнет
+ * к FAQ. Карточки — примитив ui/Card варианта tint: radius 20, hover на -2px и
+ * --line-strong, без тени. data-cta="related-*" сохранён для аналитики.
  */
-import Container from '../ui/Container.astro';
-import Section from '../ui/Section.astro';
+import Card from '../ui/Card.astro';
+import Icon from '../ui/Icon.astro';
+import Panel from '../ui/Panel.astro';
 
 interface LinkItem {
   title: string;
@@ -24,52 +26,40 @@ const { title = null, items, id = 'related' } = Astro.props;
 
 {
   items.length > 0 && (
-    <Section id={id} tone="panel">
-      <Container>
-        {title && (
-          <h2 class="related__title" data-reveal>
-            {title}
-          </h2>
-        )}
-        <ul class="related__grid">
-          {items.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class="related__card"
-                data-cta={`related-${item.href}`}
-                data-reveal
-              >
-                <span class="related__head">
-                  <span class="related__name">{item.title}</span>
-                  <span class="related__arrow" aria-hidden="true">
-                    <svg
-                      class="related__arrow-icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      focusable="false"
-                    >
-                      <path d="M5 12h14"></path>
-                      <path d="m13 6 6 6-6 6"></path>
-                    </svg>
-                  </span>
+    <Panel id={id} tone="paper" class="related">
+      {title && (
+        <h2 class="related__title" data-reveal>
+          {title}
+        </h2>
+      )}
+      <ul class="related__grid">
+        {items.map((item) => (
+          <li class="related__item">
+            <Card
+              variant="tint"
+              href={item.href}
+              class="related__card"
+              data-cta={`related-${item.href}`}
+              data-reveal
+            >
+              <span class="related__head">
+                <span class="related__name">{item.title}</span>
+                <span class="related__arrow" aria-hidden="true">
+                  <Icon name="arrow" size={18} />
                 </span>
-                {item.lead && <span class="related__lead">{item.lead}</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </Section>
+              </span>
+              {item.lead && <span class="related__lead">{item.lead}</span>}
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   )
 }
 
 <style>
   .related__title {
+    max-width: 28ch;
     color: var(--ink);
     font-size: var(--text-h2);
     font-weight: var(--text-h2--font-weight);
@@ -80,50 +70,26 @@ const { title = null, items, id = 'related' } = Astro.props;
 
   .related__grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--grid-gap);
-    margin-top: 1.75rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  @media (min-width: 40rem) {
-    .related__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .related__item {
+    display: flex;
   }
 
-  @media (min-width: 64rem) {
-    .related__grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  /* Карточка-ссылка: белая поверхность, граница --line, hover — тень --shadow-2. */
+  /* Карточка-ссылка: заливку, радиус и hover даёт .card--tint, здесь — раскладка. */
   .related__card {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 0.5rem;
-    height: 100%;
     min-height: 2.75rem;
-    padding: 1.25rem;
     color: var(--ink);
-    background-color: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-1);
-    transition:
-      transform var(--transition-base),
-      border-color var(--transition-fast),
-      box-shadow var(--transition-base);
-  }
-
-  .related__card:hover {
-    transform: translateY(-2px);
-    border-color: var(--line-strong);
-    box-shadow: var(--shadow-2);
-  }
-
-  .related__card:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    text-decoration: none;
   }
 
   .related__head {
@@ -140,21 +106,19 @@ const { title = null, items, id = 'related' } = Astro.props;
     text-wrap: pretty;
   }
 
-  /* Стрелка-шеврон: акцентная, сдвигается на hover и focus-visible. */
+  /* Стрелка-шеврон: акцентная, темнеет и сдвигается на hover и focus-visible. */
   .related__arrow {
     display: inline-flex;
     flex: none;
-    color: var(--terracotta-ink);
-    transition: transform var(--transition-fast);
-  }
-
-  .related__arrow-icon {
-    width: 1.125rem;
-    height: 1.125rem;
+    color: var(--primary);
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
   }
 
   .related__card:hover .related__arrow,
   .related__card:focus-visible .related__arrow {
+    color: var(--primary-hover);
     transform: translateX(3px);
   }
 
@@ -166,5 +130,17 @@ const { title = null, items, id = 'related' } = Astro.props;
     line-height: 1.5;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+  }
+
+  @media (min-width: 40rem) {
+    .related__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .related__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 </style>

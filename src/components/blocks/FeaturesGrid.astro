@@ -1,111 +1,91 @@
 ---
 /**
- * Возможности и сценарии (design.md D5, D8.5, D10): на месте сетки — scroll-snap
- * карусель ui/Carousel. Тип карточки чередуется по индексу: photo → cocoa → light.
- * Фото берётся только из медиа записи CMS; без него остаётся детерминированная
- * тёплая заливка, пропорции держит aspect-ratio (D11) — пустой рамки нет.
- * Без данных блок не рендерится, поэтому его id на хабе не появляется.
+ * Возможности и сценарии страниц ассистентов (design.md D7–D8, приём «Why»):
+ * первая плитка — акцентная --primary, остальные — белые карточки 2×2 с иконкой
+ * 48×48 в --tint-2. Карусель и медиа-фон из прежнего вида убраны: сетка стоит
+ * на панели, карточки плоские (заливка + 1px --line, без тени). Без данных блок
+ * не рендерится, поэтому пустого заголовка на странице не появляется.
  */
-import Carousel from '../ui/Carousel.astro';
-import Container from '../ui/Container.astro';
+import Icon from '../ui/Icon.astro';
 import Section from '../ui/Section.astro';
-import type { MediaAsset } from '../../lib/api/types';
-import { DEFAULT_LOCALE, uiText, type Locale } from '../../lib/slots';
 
 interface FeatureItem {
   title: string;
   text?: string | null;
   href?: string | null;
-  icon?: string | null;
 }
+
+type Tone = 'page' | 'panel';
 
 interface Props {
   title?: string | null;
   items: FeatureItem[];
   id?: string;
-  locale?: Locale;
-  /** Медиа записи CMS: фон photo-карточки, иначе fallback. */
-  media?: MediaAsset | null;
+  /** Тон секции: панель чередуется с page-секциями страницы (design.md D8). */
+  tone?: Tone;
 }
 
-const { title = null, items, id, locale = DEFAULT_LOCALE, media = null } = Astro.props;
-const text = uiText(locale);
+// Иконки — из набора ui/Icon: вес штриха общий, легенда не зависит от CMS.
+type IconName = 'channel' | 'step' | 'send' | 'attach';
+const ICONS: IconName[] = ['step', 'send', 'attach', 'channel'];
+// Декор акцентной плитки: три плитки-иконки внизу, как кластер ориентира (aria-hidden).
+const DECO: IconName[] = ['channel', 'send', 'attach'];
 
-// Индекс % 3 задаёт вид карточки: фото-фон, какао-панель, светлая — как в референсе.
-type Variant = 'photo' | 'cocoa' | 'light';
-const variantOf = (index: number): Variant => {
-  const rest = index % 3;
-  return rest === 0 ? 'photo' : rest === 1 ? 'cocoa' : 'light';
-};
-const carouselId = id ? `${id}-carousel` : undefined;
-const carouselLabel = title?.trim() || text.sections.features;
+const { title = null, items, id, tone = 'panel' } = Astro.props;
+const iconOf = (index: number): IconName => ICONS[index % ICONS.length] ?? 'step';
+// Высокая акцентная плитка на две строки: при двух карточках она заняла бы лишнюю высоту.
+const tall = items.length > 2;
 ---
 
 {
   items.length > 0 && (
-    <Section id={id} tone="panel">
-      <Container>
-        {title && (
-          <h2 class="features__title" data-reveal>
-            {title}
-          </h2>
-        )}
-        <Carousel
-          id={carouselId}
-          label={carouselLabel}
-          prevLabel={text.carousel.prev}
-          nextLabel={text.carousel.next}
-          class="features__carousel"
-        >
-          {items.map((item, index) => {
-            const variant = variantOf(index);
-            // Подпись слайда «N из M» не зависит от языка и не требует новых строк словаря.
-            const slideLabel = `${index + 1} / ${items.length}`;
-            const Tag = item.href ? 'a' : 'article';
-            return (
-              <Tag
-                href={item.href ?? undefined}
-                class:list={['feature', `feature--${variant}`, item.href && 'feature--link']}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={slideLabel}
-                data-reveal
-              >
-                {variant === 'photo' && (
-                  <div class="feature__media">
-                    {media ? (
-                      <img
-                        src={media.url}
-                        alt={media.alt ?? ''}
-                        width="1200"
-                        height="630"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      null
-                    )}
-                  </div>
+    <Section id={id} tone={tone} class:list={['features', tone === 'panel' && 'features--panel']}>
+      {title && (
+        <h2 class="features__title" data-reveal>
+          {title}
+        </h2>
+      )}
+      <ul class="features__grid" class:list={[tall && 'features__grid--tall']}>
+        {items.map((item, index) => {
+          const accent = index === 0;
+          return (
+            <li
+              class:list={['feature', accent ? 'feature--accent' : 'feature--light', accent && 'features__cell--accent']}
+              data-reveal
+            >
+              <span class="feature__icon" aria-hidden="true">
+                <Icon name={iconOf(index)} size={24} />
+              </span>
+              <h3 class="feature__title">
+                {item.href ? (
+                  <a class="feature__link" href={item.href}>
+                    {item.title}
+                  </a>
+                ) : (
+                  item.title
                 )}
-                <div class="feature__body">
-                  <span class="feature__index" aria-hidden="true">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <h3 class="feature__title">{item.title}</h3>
-                  {item.text && <p class="feature__text">{item.text}</p>}
-                </div>
-              </Tag>
-            );
-          })}
-        </Carousel>
-      </Container>
+              </h3>
+              {item.text && <p class="feature__text">{item.text}</p>}
+              {accent && (
+                <span class="feature__deco" aria-hidden="true">
+                  {DECO.map((name) => (
+                    <span class="feature__deco-chip">
+                      <Icon name={name} size={18} />
+                    </span>
+                  ))}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </Section>
   )
 }
 
 <style>
   .features__title {
-    max-width: 22ch;
+    max-width: 24ch;
     color: var(--ink);
     font-size: var(--text-h2);
     font-weight: var(--text-h2--font-weight);
@@ -114,104 +94,56 @@ const carouselLabel = title?.trim() || text.sections.features;
     text-wrap: balance;
   }
 
-  .features__carousel {
-    margin-top: 2rem;
+  .features__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  /*
-   * На широком экране карточки чуть шире трети контейнера: третья срезается краем,
-   * как в референсе, и лента остаётся листаемой даже при трёх слайдах.
-   * На меньших ширинах ширину держит сам ui/Carousel (1.15 карточки, design.md D10).
-   * Правило глобальное по имени блока: корень трека рендерит ui/Carousel, и scope-атрибут
-   * родителя на него не попадает.
-   */
-  @media (min-width: 64rem) {
-    :global(.features__carousel .carousel-track) {
-      --carousel-item: calc((100% - 2 * var(--grid-gap)) / 2.8);
-    }
-  }
-
-  /* Карточка слайда: общий каркас, вид задаёт модификатор по индексу. */
+  /* Карточка: плоская, без тени; на узком — одна колонка, с 48rem — 2×2 (design.md D4). */
   .feature {
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    min-height: 17rem;
+    gap: 0.75rem;
     padding: clamp(1.25rem, 2vw, 1.75rem);
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    transition:
-      transform var(--transition-base),
-      border-color var(--transition-fast),
-      box-shadow var(--transition-base);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
   }
 
-  /* Фото-карточка держит собственные пропорции: подложка не прыгает без картинки. */
-  .feature--photo {
-    aspect-ratio: 4 / 3;
-    color: var(--paper);
-    background: linear-gradient(155deg, var(--sand), var(--cocoa-800) 70%);
-  }
-
-  .feature--photo::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-    background: linear-gradient(to top, color-mix(in srgb, var(--cocoa-950) 82%, transparent), transparent 72%);
-    pointer-events: none;
-  }
-
-  .feature--cocoa {
-    color: var(--paper);
-    background-color: var(--cocoa-900);
-    border: 1px solid var(--cocoa-800);
-    box-shadow: var(--shadow-cocoa);
+  .feature--accent {
+    color: var(--primary-fg);
+    background-color: var(--primary);
+    border-color: var(--primary);
   }
 
   .feature--light {
     color: var(--ink);
     background-color: var(--paper);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-1);
   }
 
-  .feature__media {
-    position: absolute;
-    inset: 0;
+  /* Иконка 48×48 в квадрате с радиусом 12: на акцентной плитке — светлая заливка. */
+  .feature__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--primary);
+    background-color: var(--tint-2);
+    border-radius: var(--radius-sm);
   }
 
-  .feature__media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .feature__body {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .feature__index {
-    font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.08em;
-  }
-
-  .feature--photo .feature__index,
-  .feature--cocoa .feature__index {
-    color: var(--sand);
-  }
-
-  .feature--light .feature__index {
-    color: var(--terracotta-ink);
+  .feature--accent .feature__icon {
+    color: var(--primary-fg);
+    background-color: var(--on-night-line);
   }
 
   .feature__title {
+    color: inherit;
     font-size: var(--text-h3);
     font-weight: var(--text-h3--font-weight);
     line-height: var(--text-h3--line-height);
@@ -220,38 +152,72 @@ const carouselLabel = title?.trim() || text.sections.features;
   }
 
   .feature__text {
+    color: inherit;
     font-size: var(--text-small);
     line-height: 1.55;
     text-wrap: pretty;
-  }
-
-  .feature--photo .feature__text,
-  .feature--cocoa .feature__text {
-    color: var(--sand);
+    opacity: 0.88;
   }
 
   .feature--light .feature__text {
-    color: var(--ink-muted);
+    opacity: 1;
   }
 
-  /* Ссылка-карточка поднимается тенью, текст ведёт себя как ссылка. */
-  .feature--link:hover {
+  /* Кластер иконок внизу акцентной плитки: декоративный приём ориентира. */
+  .feature__deco {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+
+  .feature__deco-chip {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--primary-fg);
+    background-color: var(--on-night-line);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Ссылка-карточка поднимается на 2px, граница становится --line-strong (D4). */
+  .feature__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .feature__link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border-radius: var(--radius-card);
+  }
+
+  .feature:has(.feature__link) {
+    transition:
+      transform var(--transition-base),
+      border-color var(--transition-fast);
+  }
+
+  .feature:has(.feature__link):hover {
+    border-color: var(--line-strong);
     transform: translateY(-2px);
   }
 
-  .feature--link:hover .feature__title {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  .feature--accent:has(.feature__link):hover {
+    border-color: var(--primary-hover);
   }
 
-  .feature--link:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
+  @media (min-width: 48rem) {
+    .features__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-  /* На какао-карточке кольцо берёт светлый токен: тёмная обводка там не видна. */
-  .feature--cocoa:focus-visible,
-  .feature--photo:focus-visible {
-    outline-color: var(--ring-on-cocoa);
+    /* Акцентная плитка на две строки: справа от неё встают две белые карточки. */
+    .features__grid--tall .features__cell--accent {
+      grid-row: span 2;
+    }
   }
 </style>

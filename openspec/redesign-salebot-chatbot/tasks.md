@@ -86,18 +86,28 @@
 
 ## 6. Страницы ассистентов, каналов, ниш, возможностей
 
-- [ ] 6.1 `src/components/templates/LandingEntry.astro`: hero-вариант канала, крошки 14/400, одна сетка, чередование page/panel, отступы D4. Результат: `/assistant/telegram`, `/assistant/max`, `/assistant/avtoservis`, `/assistant/telegram/avtoservis` без горизонтального скролла на 390/1440.
-- [ ] 6.2 `src/components/blocks/FeaturesGrid.astro`: приём «Why» — акцентная плитка #1A53C6 + белые карточки 2×2 с иконками, 2/1 колонки на узком; карусель и `media`-фон убираются, без данных не рендерится. Результат: на `/assistant/telegram` и `/assistant/features/*` сетка 2×2 на 1440. Кадр: [`10-section-why.png`](assets/reference/10-section-why.png).
-- [ ] 6.3 `src/components/blocks/RelatedLinks.astro`, `Breadcrumbs.astro`: карточки radius 20 с hover `-2px`, крошки 14/400 `--ink-muted` со ссылкой `--primary`. Результат: `data-cta="related-*"` сохранены, hover меняет границу.
-- [ ] 6.4 Waitlist-вариант (`Hero.astro`, `CtaStrip.astro`, `LeadPopup`): кнопка «В лист ожидания» на `on-dark`/outline 56. Результат: e2e `leads.spec.ts:33` зелёный.
-- [ ] 6.5 EN-страницы `/en/*`: те же шаблоны, `theme-color`, шрифт latin, переключатель RU/EN виден. Результат: `/en/assistant` рендерится без горизонтального скролла, hreflang-пара не меняется.
+- [x] 6.1 `src/components/templates/LandingEntry.astro`: hero-вариант канала, крошки 14/400, одна сетка, чередование page/panel, отступы D4. Результат: `/assistant/telegram`, `/assistant/max`, `/assistant/avtoservis`, `/assistant/telegram/avtoservis` без горизонтального скролла на 390/1440.
+- [x] 6.2 `src/components/blocks/FeaturesGrid.astro`: приём «Why» — акцентная плитка #1A53C6 + белые карточки 2×2 с иконками, 2/1 колонки на узком; карусель и `media`-фон убираются, без данных не рендерится. Результат: на `/assistant/telegram` и `/assistant/features/*` сетка 2×2 на 1440. Кадр: [`10-section-why.png`](assets/reference/10-section-why.png).
+> Замечание этапа 6: иконка карточки берётся из набора `ui/Icon` по её индексу — поля иконки
+> у `benefits`/`scenarios` в CMS нет, выдумывать контент нельзя. Акцентная плитка — первая карточка
+> данных (высота в две строки при трёх и более пунктах), отдельного текста для неё не заводим.
+- [x] 6.3 `src/components/blocks/RelatedLinks.astro`, `Breadcrumbs.astro`: карточки radius 20 с hover `-2px`, крошки 14/400 `--ink-muted` со ссылкой `--primary`. Результат: `data-cta="related-*"` сохранены, hover меняет границу.
+- [x] 6.4 Waitlist-вариант (`Hero.astro`, `CtaStrip.astro`, `LeadPopup`): кнопка «В лист ожидания» на `on-dark`/outline 56. Результат: e2e `leads.spec.ts:33` зелёный.
+- [x] 6.5 EN-страницы `/en/*`: те же шаблоны, `theme-color`, шрифт latin, переключатель RU/EN виден. Результат: `/en/assistant` рендерится без горизонтального скролла, hreflang-пара не меняется.
+> Замечание этапа 6: EN-шаблоны не менялись — `/en/*` рендерят те же `LandingEntry`/`Hero`; в e2e-моке
+> EN-переводов нет, поэтому `/en/assistant` отдаёт 301 на RU (edge-cases.spec.ts:45). Проверено на
+> временном моке с EN-копиями: 390/768/1440 без горизонтального скролла, `lang="en"`, `theme-color`
+> #F1F5F9, preload `onest-latin.woff2`, пара hreflang ru/en/x-default, переключатель RU виден.
 
 ## 7. Блог: лента, рубрика, пост
 
 - [x] 7.1 `src/components/templates/BlogFeed.astro` + `src/components/blocks/PostList.astro`: сетка карточек 3/2/1, обложка `aspect-ratio 16/9`, дата 14/400 `--ink-muted`, заголовок 20/600, hover `-2px`. Результат: `/blog` без пустой третьей колонки на 1440 (проблема 20).
 - [x] 7.2 `src/components/templates/BlogPost.astro`: колонка 68ch, `prose-landing` на новых токенах, H1 40→56, обложка 16:9 `loading="lazy"`, один h1 и порядок h1→h2→h3. Результат: пост читается без «голых» островков, CLS = 0.
 - [x] 7.3 `src/components/blocks/PostToc.astro`: панель `--tint`, ссылки `--primary`, sticky ≥64rem. Результат: TOC не перекрывает текст на 1024, ссылки работают с клавиатуры.
-- [ ] 7.4 Проверить `RelatedLinks` и `Faq` в посте: те же примитивы, JSON-LD `BlogPosting`/`FAQPage` не меняются. Результат: `pnpm test` (seo-jsonld) зелёный.
+- [x] 7.4 Проверить `RelatedLinks` и `Faq` в посте: те же примитивы, JSON-LD `BlogPosting`/`FAQPage` не меняются. Результат: `pnpm test` (seo-jsonld) зелёный.
+> Замечание этапа 6: `RelatedLinks` в посте переведён на белую панель radius 60 (`ui/Panel`),
+> поэтому её верх стоит с зазором панелей главной — 12px на 390 и 20px на 1440 — и не липнет к FAQ.
+> Карточки — `ui/Card` варианта tint. `Faq`, JSON-LD `BlogPosting`/`FAQPage` и тексты не менялись.
 
 ## 8. Страницы ошибок 404/503
 

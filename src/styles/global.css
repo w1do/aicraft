@@ -1350,3 +1350,33 @@ body:has([role='dialog']) [data-prompt-card] {
     top: calc(var(--header-h) + 1.5rem);
   }
 }
+
+/* этап 6: страницы ассистентов */
+
+/*
+ * Проза и page-секции страницы канала/ниши/возможности идут одним полем страницы:
+ * паддинги соседних page-секций не суммируются (design.md D4, D8), поэтому после
+ * .prose-block верхний отступ секции убирается — как у .section--page + .section--page.
+ */
+.site-main > .prose-block + .section--page {
+  padding-top: 0;
+}
+
+/*
+ * FeaturesGrid на страницах ассистентов — такая же белая панель, как ui/Panel у
+ * соседних секций: radius 60/32/24, паддинг --panel-py и зазор поля --page.
+ * Глобальный .section--panel остаётся квадратным: им пользуются Steps, Faq и
+ * DemoSection хаба, поэтому скругление включается только классом блока.
+ */
+.site-main > .section--panel.features--panel {
+  padding-block: var(--panel-py);
+  border-radius: var(--radius-panel);
+  margin-block: clamp(0.75rem, 1.4vw, 1.25rem);
+}
+
+/*
+ * Перелинковка (RelatedLinks) — белая панель radius 60, а не белая полоса во всю
+ * высоту: в посте её верх больше не липнет к FAQ, потому что зазор 12–20px между
+ * панелями даёт .site-main > .panel из этапа 5. Карточки-ссылки лежат на --tint:
+ * на белой панели их держит заливка, hover — -2px и граница --line-strong (D4).
+ */
