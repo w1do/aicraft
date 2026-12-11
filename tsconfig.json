@@ -3,6 +3,8 @@
   "compilerOptions": {
     "types": ["node"],
     "noUncheckedIndexedAccess": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "baseUrl": ".",
     "paths": {
       "~/*": ["src/*"]
