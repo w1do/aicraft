@@ -212,7 +212,14 @@ const accentText = words.slice(words.length - accentCount).join(' ');
   }
 
   .hero__lead {
-    max-width: 60ch;
+    /*
+     * Ширина колонки в rem, а не в ch (этап 10.8): 1ch у Onest — 12px, у метрического
+     * `Onest Fallback` — 9px, поэтому 60ch давало 720px до подмены шрифта и 540px после
+     * (или наоборот), лид перестраивался с одной строки на две и сдвигал мокап с кнопками
+     * (CLS 0.0372). 45rem = 720px = 60ch при кегле 18px у Onest — раскладка на загруженном
+     * шрифте не меняется.
+     */
+    max-width: 45rem;
     margin-top: 1.25rem;
     color: var(--ink-soft);
     font-size: var(--text-lead);
