@@ -161,7 +161,7 @@ export default function LeadForm({
             setValues(EMPTY);
             setSent(false);
           }}
-          className="mt-4 inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-sm text-ink transition duration-[160ms] hover:border-ink/25 hover:bg-paper"
+          className="mt-4 inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-sm text-ink transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-paper"
         >
           {t.again}
         </button>
@@ -277,7 +277,7 @@ export default function LeadForm({
           id={submitId}
           type="submit"
           disabled={pending || blockedSeconds > 0}
-          className={`inline-flex w-full items-center justify-center rounded-[var(--radius-btn)] bg-primary px-5 font-semibold text-primary-foreground transition duration-[160ms] hover:bg-primary-hover active:bg-primary-active disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`inline-flex w-full items-center justify-center rounded-[var(--radius-btn)] bg-primary px-5 font-semibold text-primary-foreground transition duration-[var(--duration-fast)] ease-out hover:bg-primary-hover active:bg-primary-active disabled:cursor-not-allowed disabled:opacity-50 ${
             layout === 'section' ? 'min-h-14 text-base' : 'min-h-11 text-sm'
           }`}
         >

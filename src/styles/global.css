@@ -137,6 +137,9 @@
   --header-h: 80px;
   --transition-fast: 160ms ease-out;
   --transition-base: 240ms ease-out;
+  /* Голые длительности для утилит duration-[…]: --transition-* содержат easing. */
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
 }
 
 /* D4: панели и шапка сжимаются на узких экранах. */

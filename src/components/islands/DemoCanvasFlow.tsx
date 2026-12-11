@@ -227,7 +227,7 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
               type="button"
               aria-pressed={edgeKind === kind}
               onClick={() => setEdgeKind(kind)}
-              className={`inline-flex min-h-11 items-center rounded-pill px-3 transition duration-[160ms] ${
+              className={`inline-flex min-h-11 items-center rounded-pill px-3 transition duration-[var(--duration-fast)] ease-out ${
                 edgeKind === kind
                   ? 'bg-primary font-semibold text-primary-foreground'
                   : 'border border-line-strong hover:bg-tint hover:text-ink'

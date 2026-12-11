@@ -35,7 +35,7 @@ const {
 const isDisabled = Boolean(disabled);
 
 const base =
-  'inline-flex select-none items-center justify-center gap-2 rounded-[var(--radius-btn)] font-medium leading-none transition-[background-color,border-color,color,box-shadow] duration-[var(--transition-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45';
+  'inline-flex select-none items-center justify-center gap-2 rounded-[var(--radius-btn)] font-medium leading-none transition-[background-color,border-color,color,box-shadow] duration-[var(--duration-fast)] ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45';
 
 const baseVariants: Record<Exclude<Variant, 'secondary' | 'on-cocoa'>, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active',
