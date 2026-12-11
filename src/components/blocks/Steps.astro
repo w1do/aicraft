@@ -1,9 +1,9 @@
 ---
 /**
- * Шаги запуска (#steps) — по референсу (design.md D5): фото-карточка CMS с оверлеем слева
- * и таймлайн справа. Пропорции держит aspect-ratio (max-height этапа 4 убран), поэтому
- * обложка не двигает макет; без обложки остаётся детерминированный тёплый градиент.
- * Таймлайн — <ol> с вертикальной линией, точками-номерами и текстом из данных.
+ * Шаги запуска (#steps, design.md D7): над сеткой — широкий кадр 16:9 из обложки CMS
+ * (обложка живёт только здесь и не обрезается), ниже четыре карточки radius 20
+ * с бейджем «#1…#4»; сетка 4/2/1 собирается auto-fit, на 390 — одна колонка.
+ * Своих теней у карточек нет: заливка --paper и граница --line.
  */
 import Section from '../ui/Section.astro';
 import type { MediaAsset } from '../../lib/api/types';
@@ -18,43 +18,38 @@ interface Props {
 }
 
 const { title = null, items, id = 'steps', cover = null } = Astro.props;
-// Подпись на фото: alt обложки из CMS, иначе заголовок секции.
-const caption = cover?.alt?.trim() || title;
 ---
 
 {
   items.length > 0 && (
-    <Section id={id} tone="panel">
+    <Section id={id} tone="page" class="steps">
       {title && (
         <h2 class="steps__title" data-reveal>
           {title}
         </h2>
       )}
-      <div class="steps__body">
-        <figure class:list={['steps__photo', cover ? null : 'steps__photo--plain']} data-reveal>
-          {cover ? (
-            <img
-              src={cover.url}
-              alt={cover.alt ?? ''}
-              width="1200"
-              height="630"
-              loading="lazy"
-              decoding="async"
-            />
-          ) : null}
-          {caption && <figcaption class="steps__caption">{caption}</figcaption>}
+      {cover && (
+        <figure class="steps__cover" data-reveal>
+          <img
+            src={cover.url}
+            alt={cover.alt ?? ''}
+            width="1200"
+            height="630"
+            loading="lazy"
+            decoding="async"
+          />
         </figure>
-        <ol class="steps__timeline">
-          {items.map((item) => (
-            <li class="steps__step" data-reveal>
-              <span class="steps__node" aria-hidden="true">
-                {item.index}
-              </span>
-              <p class="steps__text">{item.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
+      )}
+      <ol class="steps__grid">
+        {items.map((item) => (
+          <li class="steps__step card" data-reveal>
+            <p class="steps__text">{item.text}</p>
+            <span class="steps__badge" aria-hidden="true">
+              #{item.index}
+            </span>
+          </li>
+        ))}
+      </ol>
     </Section>
   )
 }
@@ -64,109 +59,80 @@ const caption = cover?.alt?.trim() || title;
     max-width: 24ch;
     color: var(--ink);
     font-size: var(--text-h2);
-    font-weight: 600;
+    font-weight: var(--text-h2--font-weight);
     line-height: var(--text-h2--line-height);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--text-h2--letter-spacing);
     text-wrap: balance;
   }
 
-  .steps__body {
-    display: grid;
-    gap: clamp(2rem, 4vw, 3rem);
-    margin-top: clamp(2rem, 4vw, 3rem);
-  }
-
-  .steps__photo {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    margin: 0;
+  /* Широкий кадр обложки: пропорции держит aspect-ratio, рамка не режет края. */
+  .steps__cover {
     overflow: hidden;
-    background: linear-gradient(135deg, var(--paper-warm), var(--paper-soft));
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    aspect-ratio: 16 / 9;
+    background-color: var(--tint);
     border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-1);
+    border-radius: var(--radius-card);
   }
 
-  .steps__photo img {
+  .steps__cover img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .steps__caption {
-    position: absolute;
-    inset-inline: 1rem;
-    bottom: 1rem;
-    padding: 0.625rem 0.875rem;
-    color: var(--ink);
-    font-size: var(--text-small);
-    line-height: 1.4;
-    background: var(--paper);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-2);
-  }
-
-  .steps__timeline {
-    position: relative;
+  .steps__grid {
     display: grid;
-    gap: clamp(1.25rem, 2.5vw, 1.75rem);
-    margin: 0;
-    padding: 0 0 0 3.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
     list-style: none;
   }
 
-  /* Линия идёт от центра первой точки до центра последней: кружки её закрывают. */
-  .steps__timeline::before {
-    position: absolute;
-    top: 1rem;
-    bottom: 1rem;
-    left: 1rem;
-    width: 1px;
-    content: '';
-    background: var(--line-strong);
-  }
-
   .steps__step {
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: space-between;
+    min-height: 9rem;
   }
 
-  .steps__node {
-    position: absolute;
-    top: 0;
-    left: -3.25rem;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    color: var(--paper);
-    font-size: var(--text-small);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    background: var(--cocoa-900);
-    border-radius: var(--radius-pill);
+  /* Карточка шага не кликабельна: hover-подъём общей .card здесь не нужен. */
+  .steps__step:hover {
+    border-color: var(--line);
+    transform: none;
   }
 
   .steps__text {
     color: var(--ink);
     font-size: var(--text-body);
-    line-height: 1.6;
+    line-height: var(--text-body--line-height);
     text-wrap: pretty;
   }
 
+  /* В ряд карточки выравниваются по высоте ориентира (397px на 1440). */
   @media (min-width: 64rem) {
-    .steps__body {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      align-items: center;
+    .steps__step {
+      min-height: 15rem;
     }
+  }
 
-    .steps__photo {
-      aspect-ratio: 4 / 5;
-    }
-
-    /* Без обложки пропорция спокойнее: пустой градиент не тянется на пол-экрана. */
-    .steps__photo--plain {
-      aspect-ratio: 4 / 3;
-    }
+  /* Бейдж шага: 16/600, tabular-nums, --tint-2, радиус 10 (design.md D3). */
+  .steps__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    height: 2rem;
+    padding-inline: 0.625rem;
+    color: var(--ink-soft);
+    font-size: var(--text-body);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    background-color: var(--tint-2);
+    border-radius: 10px;
   }
 </style>

@@ -17,7 +17,7 @@ export interface FieldProps {
 }
 
 // Поле светлой темы (design.md D2, D4): бумага, граница --line-strong, высота 44px,
-// ошибка — --destructive, фокус — кольцо --ring из глобального :focus-visible.
+// подпись 14/500 без uppercase, ошибка — --destructive, фокус — кольцо из :focus-visible.
 const inputClass =
   'mt-1.5 min-h-11 w-full rounded-sm border border-line-strong bg-paper px-3 py-2.5 text-sm text-ink transition placeholder:text-ink-muted aria-invalid:border-destructive focus-visible:border-ring';
 
@@ -42,7 +42,7 @@ export function Field({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium uppercase tracking-wide text-ink-muted">
+      <label htmlFor={id} className="block text-sm font-medium text-ink-muted">
         {label}
       </label>
       {multiline ? (

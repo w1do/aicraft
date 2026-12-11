@@ -39,7 +39,7 @@ afterEach(() => {
 describe('LeadForm', () => {
   it('без контакта показывает ошибку и не отправляет запрос', async () => {
     const fetchMock = stubFetch({ status: 201, body: { data: { id: 'lead-1', status: 'new' } } });
-    render(<LeadForm locale="ru" variant="footer" source="footer" />);
+    render(<LeadForm locale="ru" variant="lead" source="footer" />);
 
     fireEvent.change(screen.getByLabelText('Сообщение'), { target: { value: 'Хочу бота' } });
     fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));

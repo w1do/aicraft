@@ -1,8 +1,9 @@
 ---
 /**
- * Демо конструктора (#demo) — какао-полоса по референсу (design.md D5): заголовок по
- * центру и холст в белой рамке. Стрелки и чужие скриншоты не нужны: внутри живёт наш
- * остров DemoCanvasLazy, его API не меняется, а DemoSkeleton держит 440px (CLS не растёт).
+ * Демо конструктора (#demo, design.md D7): светлая секция с заголовком и белой рамкой
+ * холста radius 20 (граница --line). Внутри — остров DemoCanvasLazy, его API не меняется,
+ * DemoSkeleton держит 440px (CLS = 0). Хром холста — «плеер сценария» с подписями,
+ * без отладочной палитры; на < 48rem ширина схемы статичная (без наложений).
  */
 import DemoCanvasLazy from '../islands/DemoCanvasLazy';
 import Section from '../ui/Section.astro';
@@ -19,7 +20,7 @@ const { locale, title = null, text = null, id = 'demo' } = Astro.props;
 const copy = uiText(locale);
 ---
 
-<Section id={id} tone="night">
+<Section id={id} tone="page" class="demo">
   <div class="demo__head" data-reveal>
     <h2 class="demo__title">{title || copy.sections.demo}</h2>
     {text && <p class="demo__text">{text}</p>}
@@ -41,28 +42,28 @@ const copy = uiText(locale);
   }
 
   .demo__title {
-    color: var(--paper);
+    color: var(--ink);
     font-size: var(--text-h2);
-    font-weight: 600;
+    font-weight: var(--text-h2--font-weight);
     line-height: var(--text-h2--line-height);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--text-h2--letter-spacing);
     text-wrap: balance;
   }
 
   .demo__text {
     max-width: 52ch;
-    color: var(--sand);
+    color: var(--ink-soft);
     font-size: var(--text-small);
     line-height: 1.6;
     text-wrap: pretty;
   }
 
-  /* Белая рамка вокруг холста: холст не светится и не «плывёт» — держит paper и радиус. */
+  /* Белая рамка холста: radius 20, граница --line, без тени (design.md D4). */
   .demo__frame {
     margin-top: clamp(2rem, 4vw, 3rem);
     padding: clamp(0.5rem, 1.2vw, 0.75rem);
     background: var(--paper);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-cocoa);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
   }
 </style>

@@ -1,18 +1,14 @@
 ---
 /**
- * CTA-полоса страницы (design.md D5, D8.2): какао-баннер радиуса 20 во всю ширину
- * контейнера, H2 и вторичный текст --sand, белая пилюля действия. Авроры и
- * градиентных бликов больше нет — только токены поверхности.
- *
- * Кнопка приходит островом (RegisterCta или LeadPopup) и остаётся кликабельной
- * без оговорок: белая пилюля на какао задана локальным правилом, чтобы контраст
- * не зависел от оформления острова.
+ * Финальный CTA (#cta, design.md D7): тёмная панель --night-950 radius 60 с паддингом
+ * 120 (56 на узком), H2 34/600 белым и кнопка on-dark 56. Кнопка приходит островом
+ * (RegisterCta или LeadPopup): её вид задан здесь, чтобы контраст не зависел от острова,
+ * а data-cta и открытие модалки остались прежними (e2e leads.spec.ts).
  */
 import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../islands/RegisterCta';
 import LeadPopup from '../islands/LeadPopup';
-import Container from '../ui/Container.astro';
-import Section from '../ui/Section.astro';
+import Panel from '../ui/Panel.astro';
 import { uiText, type Locale } from '../../lib/slots';
 
 interface Props {
@@ -38,92 +34,88 @@ const {
 const copy = uiText(locale);
 ---
 
-<Section id={id} tone="panel">
-  <Container>
-    <div class="cta-banner" data-reveal>
-      <h2 class="cta-banner__title">{title || copy.lead.title}</h2>
-      <p class="cta-banner__text">{text || copy.lead.text}</p>
-      <div class="cta-banner__action">
-        {
-          ctaKind === 'waitlist' ? (
-            <LeadPopup client:visible locale={locale} intent="waitlist" label={copy.waitlist} source={source} />
-          ) : (
-            <RegisterCta
-              client:visible
-              locale={locale}
-              label={ctaText?.trim() || copy.cta}
-              source={source}
-              panelUrl={PANEL_URL}
-            />
-          )
-        }
-      </div>
+<Panel id={id} tone="night" class="panel--cta cta">
+  <div class="cta__inner" data-reveal>
+    <h2 class="cta__title">{title || copy.lead.title}</h2>
+    <p class="cta__text">{text || copy.lead.text}</p>
+    <div class="cta__action">
+      {
+        ctaKind === 'waitlist' ? (
+          <LeadPopup client:visible locale={locale} intent="waitlist" label={copy.waitlist} source={source} />
+        ) : (
+          <RegisterCta
+            client:visible
+            locale={locale}
+            label={ctaText?.trim() || copy.cta}
+            source={source}
+            panelUrl={PANEL_URL}
+          />
+        )
+      }
     </div>
-  </Container>
-</Section>
+  </div>
+</Panel>
 
 <style>
-  /* Какао-баннер: radius 20 (--radius-lg), внутренние отступы сжимаются на мобильном. */
-  .cta-banner {
+  .cta__inner {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    align-items: center;
-    padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3.5rem);
-    color: var(--paper);
-    text-align: center;
-    background-color: var(--cocoa-900);
-    border: 1px solid var(--cocoa-800);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-cocoa);
+    gap: 1rem;
+    align-items: flex-start;
+    max-width: 40rem;
   }
 
-  .cta-banner__title {
-    max-width: 26ch;
-    font-size: var(--text-h2);
-    font-weight: var(--text-h2--font-weight);
-    line-height: var(--text-h2--line-height);
-    letter-spacing: var(--text-h2--letter-spacing);
+  .cta__title {
+    color: var(--paper);
+    font-size: clamp(1.75rem, 1.28rem + 1.9vw, 2.125rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
-  .cta-banner__text {
+  .cta__text {
     max-width: 52ch;
-    color: var(--sand);
+    color: var(--paper);
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
     text-wrap: pretty;
+    opacity: 0.88;
   }
 
-  .cta-banner__action {
+  .cta__action {
     margin-top: 1rem;
   }
 
-  /* Белая пилюля на какао (Button variant="on-cocoa") для кнопки острова. */
-  .cta-banner__action :global(button) {
+  /* Кнопка on-dark: белая, 56, радиус 12; hover меняет фон на --tint (design.md D5). */
+  .cta__action :global(button) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.75rem;
-    padding-inline: 1.5rem;
-    color: var(--cocoa-900);
-    font-size: var(--text-small);
+    min-height: 3.5rem;
+    padding-inline: 2rem;
+    color: var(--ink);
+    font-size: var(--text-body);
     font-weight: 500;
     line-height: 1;
     background-color: var(--paper);
-    border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-1);
-    transition:
-      background-color var(--transition-fast),
-      color var(--transition-fast);
+    border-radius: var(--radius-btn);
+    transition: background-color var(--transition-fast);
   }
 
-  .cta-banner__action :global(button:hover) {
-    background-color: var(--sand);
+  .cta__action :global(button:hover) {
+    background-color: var(--tint);
   }
 
-  .cta-banner__action :global(button:focus-visible) {
-    outline: 2px solid var(--ring-on-cocoa);
-    outline-offset: 3px;
+  .cta__action :global(button:focus-visible) {
+    outline: 2px solid var(--focus-dark);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 30rem) {
+    .cta__action,
+    .cta__action :global(button) {
+      width: 100%;
+    }
   }
 </style>

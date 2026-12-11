@@ -11,7 +11,11 @@ import { Field } from './Field';
  */
 export interface LeadFormProps {
   locale: Locale;
-  variant: 'popup' | 'footer';
+  /**
+   * popup — модалка (полная форма), lead — секция #lead (заголовок даёт панель),
+   * footer — компактная форма подвала: только контакты и одна подсказка.
+   */
+  variant: 'popup' | 'footer' | 'lead';
   /** Канал ещё не запущен: заголовок и текст меняются на «сообщим о запуске». */
   intent?: 'waitlist';
   /** Шаблон или slug страницы: поле source заявки и метка формы для аналитики. */
@@ -57,6 +61,9 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
   const waitlist = intent === 'waitlist';
   const title = waitlist ? t.waitlistTitle : t.formTitle;
   const description = waitlist ? t.waitlistDescription : t.formDescription;
+  // В секции #lead заголовок уже стоит на панели: форма ссылается на него и не дублирует.
+  const compact = variant === 'footer';
+  const showHeading = variant !== 'lead';
 
   useEffect(() => {
     if (blockedUntil === null) return;
@@ -153,27 +160,34 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
 
   return (
     <div className="w-full">
-      <h3 id={titleId} className="text-lg font-semibold text-ink">
-        {title}
-      </h3>
-      <p className="mt-1 text-sm text-ink-muted">{description}</p>
+      {showHeading ? (
+        <>
+          <h3 id={titleId} className="text-lg font-semibold text-ink">
+            {title}
+          </h3>
+          <p className="mt-1 text-sm text-ink-muted">{description}</p>
+        </>
+      ) : null}
 
       <form
-        className="mt-4 space-y-3"
+        className={showHeading ? 'mt-4 space-y-3' : 'space-y-3'}
         onSubmit={onSubmit}
         data-form={`lead:${variant}:${source}`}
+        aria-labelledby={showHeading ? undefined : titleId}
         noValidate
       >
-        <Field
-          id={`${formId}-name`}
-          name="name"
-          label={t.name}
-          value={values.name}
-          onChange={(value) => setValues((current) => ({ ...current, name: value }))}
-          placeholder={t.namePlaceholder}
-          autoComplete="name"
-          error={errors['name']}
-        />
+        {compact ? null : (
+          <Field
+            id={`${formId}-name`}
+            name="name"
+            label={t.name}
+            value={values.name}
+            onChange={(value) => setValues((current) => ({ ...current, name: value }))}
+            placeholder={t.namePlaceholder}
+            autoComplete="name"
+            error={errors['name']}
+          />
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field
             id={`${formId}-phone`}
@@ -208,18 +222,18 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
           hint={errors['contact'] ? undefined : t.contactsHint}
           error={errors['telegram']}
         />
-        <Field
-          id={`${formId}-message`}
-          name="message"
-          label={t.message}
-          multiline
-          value={values.message}
-          onChange={(value) => setValues((current) => ({ ...current, message: value }))}
-          placeholder={t.messagePlaceholder}
-          error={errors['message']}
-        />
-
-        <p className="text-sm text-ink-muted">{t.contactsHint}</p>
+        {compact ? null : (
+          <Field
+            id={`${formId}-message`}
+            name="message"
+            label={t.message}
+            multiline
+            value={values.message}
+            onChange={(value) => setValues((current) => ({ ...current, message: value }))}
+            placeholder={t.messagePlaceholder}
+            error={errors['message']}
+          />
+        )}
 
         {/* Ловушка для ботов: скрыта визуально и от клавиатуры, автозаполнение выключено. */}
         <div style={HONEYPOT_STYLE} aria-hidden="true">
@@ -250,7 +264,9 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
           id={submitId}
           type="submit"
           disabled={pending || blockedSeconds > 0}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover active:bg-cocoa-950 disabled:cursor-not-allowed disabled:opacity-50"
+          className={`inline-flex w-full items-center justify-center rounded-[var(--radius-btn)] bg-primary px-5 font-semibold text-primary-foreground transition hover:bg-primary-hover active:bg-primary-active disabled:cursor-not-allowed disabled:opacity-50 ${
+            variant === 'lead' ? 'min-h-14 text-base' : 'min-h-11 text-sm'
+          }`}
         >
           {submitLabel}
         </button>

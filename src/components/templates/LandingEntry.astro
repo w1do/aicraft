@@ -79,7 +79,6 @@ const nicheChoices = catalogs ? nicheCards(catalogs.niches).map((card) => ({ val
       title={text.sections.features}
       items={scenarios.map((scenario) => ({ title: scenario }))}
       locale={locale}
-      media={content.cover}
     />
   )
 }
@@ -90,7 +89,6 @@ const nicheChoices = catalogs ? nicheCards(catalogs.niches).map((card) => ({ val
       title={text.sections.benefits}
       items={content.benefits.map((benefit) => ({ title: benefit.title, text: benefit.text }))}
       locale={locale}
-      media={content.cover}
     />
   )
 }

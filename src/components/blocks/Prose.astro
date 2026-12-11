@@ -1,12 +1,12 @@
 ---
 /**
- * Проза страницы (design.md D5): markdown-тело записи в светлой секции и
- * контейнере --container-max; читаемую ширину держит внутренний столбец,
- * а не собственный max-w-6xl блока. HTML санитизируется в renderMarkdown.
+ * Проза страницы (design.md D7): markdown-тело записи типографской колонкой ≤ 68ch —
+ * без панели и больших секционных паддингов, поэтому «мёртвой полосы» под разделом нет.
+ * Стили колонки и H2 28/600 — в блоке `этап 5: секции` файла global.css.
+ * HTML санитизируется в renderMarkdown.
  */
 import { renderMarkdown } from '../../lib/content/markdown';
 import Container from '../ui/Container.astro';
-import Section from '../ui/Section.astro';
 
 interface Props {
   /** Markdown-раздел тела страницы: HTML санитизируется в renderMarkdown. */
@@ -21,19 +21,12 @@ const html = renderMarkdown(markdown);
 
 {
   html && (
-    <Section id={id} tone="panel" class={className} data-reveal>
+    <section id={id} class:list={['prose-block', className]} data-reveal>
       <Container>
-        <div class="prose-column">
+        <div class="prose-block__column">
           <div class="prose-landing" set:html={html} />
         </div>
       </Container>
-    </Section>
+    </section>
   )
 }
-
-<style>
-  .prose-column {
-    max-width: 46rem;
-    margin-inline: auto;
-  }
-</style>

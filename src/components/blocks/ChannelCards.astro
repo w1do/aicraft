@@ -1,15 +1,14 @@
 ---
 /**
- * Каналы платформы (#channels) — блок «нам доверяют» по референсу (design.md D5):
- * заголовок по центру и сетка белых карточек с границей --line. Чужих логотипов и цифр,
- * которых нет в данных, здесь нет: метка канала — наши буквенные инициалы, остальной
- * текст приходит из CMS. Сетка 4×2 на ≥1024, 2×4 ниже, одна колонка на <640; при < 8
- * карточках колонки раскладываются по auto-fit, чтобы ряд не расползался.
- * Ширину и вертикальный ритм держит Section (design.md D4): своих max-w и py нет.
+ * Каналы платформы (#channels, design.md D7): белая панель radius 60 и bento-сетка
+ * шести колонок — две плитки по половине, третья на всю ширину, дальше по трети.
+ * Заливки чередуются accent → tint → dark (Telegram, MAX, REST API), у каждой плитки
+ * свой мини-мокап канала на inline SVG. Чужих логотипов и цифр нет: метка канала —
+ * наши инициалы, остальной текст приходит из CMS.
  */
 import { uiText, type ChannelCard, type Locale } from '../../lib/slots';
-import Card from '../ui/Card.astro';
-import Section from '../ui/Section.astro';
+import Badge from '../ui/Badge.astro';
+import Panel from '../ui/Panel.astro';
 
 interface Item extends ChannelCard {
   href: string;
@@ -28,31 +27,38 @@ const { locale, title = null, items, id = 'channels', showLiveBadge = false } = 
 const text = uiText(locale);
 
 // Инициалы вместо брендовых логотипов: чужие ассеты не копируются (design.md D11).
-const icons: Record<string, string> = {
+const initials: Record<string, string> = {
   telegram: 'TG',
   max: 'MAX',
   avito: 'AV',
   api: 'API',
 };
 
-// Меньше двух рядов — карточки одной ширины по auto-fit, а не рваный 4-колоночный ряд.
-const autoFit = items.length < 8;
+// Ритм bento из ориентира: две крупные плитки, широкая, дальше по трети.
+const toneOf = (index: number): string =>
+  index % 3 === 0 ? 'card card--accent' : index % 3 === 1 ? 'card card--tint' : 'card card--dark';
+const spanOf = (index: number): string =>
+  index < 2 ? 'channels__tile--half' : index === 2 ? 'channels__tile--wide' : 'channels__tile--third';
+
+// Мини-мокап канала: та же форма окна, меняется только содержимое (SVG, без растра).
+type Mock = 'chat' | 'group' | 'api';
+const mockOf = (icon: string | null): Mock => (icon === 'api' ? 'api' : icon === 'max' ? 'group' : 'chat');
 ---
 
 {
   items.length > 0 && (
-    <Section id={id} tone="panel">
+    <Panel id={id} tone="paper" class="channels">
       {title && (
         <h2 class="channels__title" data-reveal>
           {title}
         </h2>
       )}
-      <ul class:list={['channels__grid', autoFit && 'channels__grid--auto']}>
-        {items.map((item) => (
-          <Card as="li" variant="light" class="relative flex flex-col gap-3 p-5" data-reveal>
+      <ul class="channels__grid">
+        {items.map((item, index) => (
+          <li class:list={['channels__tile', toneOf(index), spanOf(index)]} data-reveal>
             <div class="channels__head">
               <span class="channels__icon" aria-hidden="true">
-                {icons[item.icon ?? ''] ?? (item.icon ?? item.slug).slice(0, 3).toUpperCase()}
+                {initials[item.icon ?? ''] ?? (item.icon ?? item.slug).slice(0, 3).toUpperCase()}
               </span>
               <h3 class="channels__name">
                 <a class="channels__link" href={item.href} data-cta={`channel-card-${item.slug}`}>
@@ -60,29 +66,70 @@ const autoFit = items.length < 8;
                 </a>
               </h3>
               {item.status === 'soon' ? (
-                <span class="channels__badge channels__badge--soon">{text.channelSoon}</span>
+                <Badge variant="soon">{text.channelSoon}</Badge>
               ) : (
-                showLiveBadge && <span class="channels__badge channels__badge--live">{text.channelLive}</span>
+                showLiveBadge && <Badge variant="live">{text.channelLive}</Badge>
               )}
             </div>
             {item.lead && <p class="channels__lead">{item.lead}</p>}
-          </Card>
+            <svg
+              class="channels__mock"
+              viewBox="0 0 320 132"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect
+                x="0.75"
+                y="0.75"
+                width="318.5"
+                height="130.5"
+                rx="16"
+                stroke="currentColor"
+                stroke-opacity="0.28"
+                stroke-width="1.5"
+              />
+              <path d="M20 20h56" stroke="currentColor" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round" />
+              <circle cx="300" cy="20" r="7" fill="currentColor" fill-opacity="0.35" />
+              {mockOf(item.icon) === 'api' ? (
+                <>
+                  <rect x="20" y="42" width="120" height="12" rx="6" fill="currentColor" fill-opacity="0.32" />
+                  <rect x="20" y="62" width="248" height="12" rx="6" fill="currentColor" fill-opacity="0.18" />
+                  <rect x="20" y="82" width="176" height="12" rx="6" fill="currentColor" fill-opacity="0.18" />
+                  <rect x="20" y="102" width="96" height="12" rx="6" fill="currentColor" fill-opacity="0.18" />
+                </>
+              ) : mockOf(item.icon) === 'group' ? (
+                <>
+                  <rect x="20" y="42" width="196" height="30" rx="12" fill="currentColor" fill-opacity="0.18" />
+                  <rect x="36" y="54" width="120" height="8" rx="4" fill="currentColor" fill-opacity="0.42" />
+                  <rect x="84" y="84" width="216" height="30" rx="12" fill="currentColor" fill-opacity="0.32" />
+                  <rect x="100" y="96" width="140" height="8" rx="4" fill="currentColor" fill-opacity="0.55" />
+                </>
+              ) : (
+                <>
+                  <rect x="20" y="42" width="196" height="30" rx="12" fill="currentColor" fill-opacity="0.18" />
+                  <rect x="36" y="54" width="120" height="8" rx="4" fill="currentColor" fill-opacity="0.42" />
+                  <rect x="84" y="84" width="216" height="30" rx="18" fill="currentColor" fill-opacity="0.32" />
+                  <rect x="100" y="96" width="140" height="8" rx="4" fill="currentColor" fill-opacity="0.55" />
+                  <circle cx="284" cy="99" r="11" fill="currentColor" fill-opacity="0.5" />
+                </>
+              )}
+            </svg>
+          </li>
         ))}
       </ul>
-    </Section>
+    </Panel>
   )
 }
 
 <style>
   .channels__title {
     max-width: 24ch;
-    margin-inline: auto;
     color: var(--ink);
     font-size: var(--text-h2);
-    font-weight: 600;
+    font-weight: var(--text-h2--font-weight);
     line-height: var(--text-h2--line-height);
-    letter-spacing: -0.02em;
-    text-align: center;
+    letter-spacing: var(--text-h2--letter-spacing);
     text-wrap: balance;
   }
 
@@ -95,8 +142,15 @@ const autoFit = items.length < 8;
     list-style: none;
   }
 
-  /* Ссылка растянута на всю карточку (::after), а её собственный бокс — не ниже 44px:
-     короткое имя канала вроде MAX иначе даёт цель 35×21. */
+  .channels__tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 15rem;
+  }
+
+  /* Ссылка растянута на всю плитку (::after), а её собственный бокс — не ниже 44px. */
   .channels__link {
     display: inline-flex;
     align-items: center;
@@ -110,7 +164,7 @@ const autoFit = items.length < 8;
     position: absolute;
     inset: 0;
     content: '';
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
   }
 
   .channels__head {
@@ -119,78 +173,86 @@ const autoFit = items.length < 8;
     align-items: center;
   }
 
+  /* Метка канала: инициалы в квадрате 44×44 (design.md D7). */
   .channels__icon {
     display: grid;
     flex: none;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    color: var(--cocoa-900);
+    color: var(--ink);
     font-size: var(--text-small);
     font-weight: 600;
     letter-spacing: 0.02em;
-    background: var(--paper-warm);
+    background: var(--tint-2);
     border-radius: var(--radius-sm);
+  }
+
+  .channels__tile.card--accent .channels__icon,
+  .channels__tile.card--dark .channels__icon {
+    color: var(--paper);
+    background: var(--on-night-line);
   }
 
   .channels__name {
     margin-right: auto;
-    color: var(--ink);
-    font-size: var(--text-body);
-    font-weight: 600;
-    line-height: 1.3;
+    color: inherit;
+    font-size: var(--text-h3);
+    font-weight: var(--text-h3--font-weight);
+    line-height: var(--text-h3--line-height);
     letter-spacing: -0.01em;
   }
 
-  .channels__badge {
-    display: inline-flex;
-    flex: none;
-    gap: 0.375rem;
-    align-items: center;
-    padding: 0.25rem 0.625rem;
-    color: var(--ink-muted);
-    font-size: var(--text-small);
-    line-height: 1.2;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-pill);
-  }
-
-  .channels__badge--soon {
-    color: var(--warning);
-  }
-
-  .channels__badge--live::before {
-    width: 0.375rem;
-    height: 0.375rem;
-    content: '';
-    background: var(--success);
-    border-radius: var(--radius-pill);
-  }
-
   .channels__lead {
-    display: -webkit-box;
-    overflow: hidden;
-    color: var(--ink-muted);
+    max-width: 46ch;
+    color: inherit;
     font-size: var(--text-small);
-    line-height: 1.5;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    line-height: 1.55;
+    text-wrap: pretty;
+    opacity: 0.88;
   }
 
-  @media (min-width: 40rem) {
-    .channels__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .channels__mock {
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    margin-top: auto;
   }
 
+  /* Широкая плитка: текст слева, мокап справа — пропорции ориентира. */
   @media (min-width: 64rem) {
     .channels__grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 
-    .channels__grid--auto {
-      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    .channels__tile--half {
+      grid-column: span 3;
+    }
+
+    .channels__tile--wide {
+      display: grid;
+      grid-column: span 6;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-content: start;
+      align-items: center;
+      column-gap: 2.5rem;
+    }
+
+    .channels__tile--wide .channels__head,
+    .channels__tile--wide .channels__lead {
+      grid-column: 1;
+    }
+
+    .channels__tile--wide .channels__mock {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      align-self: center;
+      max-width: none;
+      margin-top: 0;
+    }
+
+    .channels__tile--third {
+      grid-column: span 2;
     }
   }
 </style>

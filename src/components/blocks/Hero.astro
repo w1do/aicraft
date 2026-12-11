@@ -220,6 +220,7 @@ const accentText = words.slice(words.length - accentCount).join(' ');
 
   .hero__actions {
     display: flex;
+    width: 100%;
     flex-wrap: wrap;
     gap: 0.75rem;
     align-items: center;
@@ -229,13 +230,19 @@ const accentText = words.slice(words.length - accentCount).join(' ');
 
   /*
    * CTA hero — остров (RegisterCta/LeadPopup): его кнопка ещё живёт на legacy-утилитах,
-   * поэтому здесь только размер lg 56 (48 на мобиле) и радиус 12 из D5, без перекраски.
+   * поэтому здесь только размер lg 56 и радиус 12 из D5, без перекраски. Высота задана
+   * обеим кнопкам явно, чтобы primary и outline стояли в одну линию.
    */
   .hero__actions :global(button[data-cta]) {
+    height: 3.5rem;
     min-height: 3.5rem;
     padding-inline: 2rem;
     font-size: var(--text-body);
     border-radius: var(--radius-btn);
+  }
+
+  .hero__actions :global(.hero__secondary) {
+    height: 3.5rem;
   }
 
   .hero :global(.hero__mock) {
@@ -264,14 +271,23 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     object-fit: cover;
   }
 
+  /* ≤30rem: обе кнопки одной ширины — на всю колонку, высота 48. */
   @media (max-width: 30rem) {
+    .hero__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
     .hero__actions :global(button[data-cta]) {
+      width: 100%;
+      height: 3rem;
       min-height: 3rem;
       padding-inline: 1.5rem;
     }
 
     .hero__actions :global(.hero__secondary) {
       width: 100%;
+      height: 3rem;
     }
   }
 

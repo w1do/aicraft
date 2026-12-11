@@ -9,21 +9,21 @@ import {
   addEdge,
   useEdgesState,
   useNodesState,
-  useReactFlow,
   type Connection,
   type Edge,
   type Node,
   type NodeProps,
 } from '@xyflow/react';
 import flowStyles from '@xyflow/react/dist/style.css?inline';
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useMemo, useState, type CSSProperties } from 'react';
 import { strings, type DemoStrings, type Locale, type ScenarioNodeKind } from '../../lib/client/i18n';
-import { NODE_ACCENT, PALETTE_KINDS, SCENARIO_EDGES, SCENARIO_NODES, type ScenarioEdgeKind } from './scenario';
+import { NODE_ACCENT, SCENARIO_EDGES, SCENARIO_NODES, type ScenarioEdgeKind } from './scenario';
 
 /**
- * Тяжёлая часть демо-холста: React Flow с перетаскиванием нод, мини-палитрой,
- * двумя типами связей и сбросом. Состояние целиком локальное, к API не обращаемся.
- * Загружается только на десктопе и только когда остров попал в кадр.
+ * Тяжёлая часть демо-холста: React Flow с перетаскиванием нод и двумя типами связей.
+ * Состояние целиком локальное, к API не обращаемся. Загружается только на десктопе
+ * и только когда остров попал в кадр. Хром — «плеер сценария» снизу: подписи связей
+ * и подсказка; отладочной палитры узлов нет (design.md D7, задача 5.4).
  */
 export interface DemoCanvasFlowProps {
   locale: Locale;
@@ -53,10 +53,10 @@ function injectFlowStyles(): void {
 }
 
 /**
- * Правки библиотечных контролов после её CSS (design.md D4, checklist 24–25):
- * кнопки зума — 44×44 с радиусом 12px, подпись React Flow — читаемая и кликабельная
- * на 44px по высоте без сдвига текста (padding + отрицательный margin), ссылка
- * остаётся: атрибуция — требование лицензии.
+ * Правки библиотечных контролов после её CSS (design.md D4, D7):
+ * кнопки зума — 44×44 с радиусом 12px; подпись React Flow — 12/400 --ink-muted в левом нижнем
+ * углу холста, у самой нижней панели рамки (кнопки зума — справа, они не
+ * пересекаются). Ссылка остаётся: атрибуция — требование лицензии.
  */
 const FLOW_OVERRIDES = `
 .react-flow__controls {
@@ -64,7 +64,7 @@ const FLOW_OVERRIDES = `
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-1);
+  box-shadow: none;
 }
 .react-flow__controls-button {
   width: 2.75rem;
@@ -77,17 +77,22 @@ const FLOW_OVERRIDES = `
   border-radius: var(--radius-sm);
 }
 .react-flow__controls-button:last-child { border-bottom: 0; }
-.react-flow__controls-button:hover { background: var(--paper-warm); }
+.react-flow__controls-button:hover { background: var(--tint); }
 .react-flow__controls-button svg { width: 1rem; height: 1rem; fill: var(--ink); }
-.react-flow__attribution { padding: 0; background: var(--paper-soft); }
+.react-flow__attribution {
+  right: auto;
+  left: 0;
+  padding: 0;
+  background: var(--paper);
+}
 .react-flow__attribution a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  margin: -0.75rem -0.5rem -0.75rem 0;
-  padding-inline: 0.5rem;
+  padding-inline: 0.75rem;
   color: var(--ink-muted);
-  font-size: var(--text-small);
+  font-size: 0.75rem;
+  line-height: 1;
 }
 `;
 
@@ -113,12 +118,12 @@ const FLOW_THEME = [
   '[--xy-node-color:var(--ink)]',
   '[--xy-node-border:1px_solid_var(--line)]',
   '[--xy-controls-button-background-color:var(--paper)]',
-  '[--xy-controls-button-background-color-hover:var(--paper-warm)]',
+  '[--xy-controls-button-background-color-hover:var(--tint)]',
   '[--xy-controls-button-color:var(--ink)]',
   '[--xy-controls-button-color-hover:var(--ink)]',
   '[--xy-controls-button-border-color:var(--line)]',
-  '[--xy-controls-box-shadow:var(--shadow-1)]',
-  '[--xy-attribution-background-color:var(--paper-soft)]',
+  '[--xy-controls-box-shadow:none]',
+  '[--xy-attribution-background-color:var(--paper)]',
 ].join(' ');
 
 function buildNodes(t: DemoStrings): ScenarioNode[] {
@@ -154,7 +159,7 @@ function buildEdges(): Edge[] {
 function ScenarioNodeView({ data, selected }: NodeProps<ScenarioNode>) {
   return (
     <div
-      className={`w-[212px] rounded-sm border bg-paper px-3 py-2.5 text-left text-ink shadow-1 transition ${
+      className={`w-[212px] rounded-sm border bg-paper px-3 py-2.5 text-left text-ink ${
         selected ? 'border-primary' : 'border-line'
       }`}
     >
@@ -173,34 +178,11 @@ const nodeTypes = { scenario: ScenarioNodeView };
 
 function FlowInner({ locale }: DemoCanvasFlowProps) {
   const t = strings(locale).demo;
-  const wrapper = useRef<HTMLDivElement>(null);
-  const added = useRef(0);
-  const { screenToFlowPosition } = useReactFlow();
 
   const initialNodes = useMemo(() => buildNodes(t), [t]);
-  const [nodes, setNodes, onNodesChange] = useNodesState<ScenarioNode>(initialNodes);
+  const [nodes, , onNodesChange] = useNodesState<ScenarioNode>(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(buildEdges());
   const [edgeKind, setEdgeKind] = useState<ScenarioEdgeKind>('wait');
-
-  const addNode = useCallback(
-    (kind: ScenarioNodeKind) => {
-      added.current += 1;
-      const rect = wrapper.current?.getBoundingClientRect();
-      const position = rect
-        ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + Math.min(rect.height / 2, 260) })
-        : { x: 120 + added.current * 24, y: 240 };
-      setNodes((current) => [
-        ...current,
-        {
-          id: `node-${Date.now().toString(36)}-${added.current}`,
-          type: 'scenario',
-          position,
-          data: { kind, label: t.nodes[kind], hint: t.nodeHints[kind] },
-        },
-      ]);
-    },
-    [screenToFlowPosition, setNodes, t],
-  );
 
   const onConnect = useCallback(
     (connection: Connection) => {
@@ -209,38 +191,12 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
     [edgeKind, setEdges],
   );
 
-  const reset = useCallback(() => {
-    setNodes(buildNodes(t));
-    setEdges(buildEdges());
-  }, [setEdges, setNodes, t]);
-
   return (
     <section
       aria-label={t.title}
-      className={`flex h-[440px] w-full flex-col overflow-hidden rounded-md border border-line bg-paper ${FLOW_THEME}`}
+      className={`flex h-[440px] w-full flex-col overflow-hidden rounded-sm border border-line bg-paper ${FLOW_THEME}`}
     >
-      <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <span className="text-sm uppercase tracking-[0.14em] text-ink-muted">{t.paletteTitle}</span>
-        {PALETTE_KINDS.map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            onClick={() => addNode(kind)}
-            className="inline-flex min-h-11 items-center rounded-pill border border-line-strong px-3 text-sm text-ink-muted transition hover:border-ink/25 hover:bg-paper-soft hover:text-ink"
-          >
-            + {t.nodes[kind]}
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={reset}
-          className="ml-auto inline-flex min-h-11 items-center rounded-pill border border-line-strong px-3 text-sm text-ink-muted transition hover:border-ink/25 hover:bg-paper-soft hover:text-ink"
-        >
-          ↺ {t.reset}
-        </button>
-      </div>
-
-      <div ref={wrapper} className="min-h-0 w-full flex-1">
+      <div className="min-h-0 w-full flex-1">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -260,6 +216,7 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
         </ReactFlow>
       </div>
 
+      {/* Плеер сценария: подписи связей и подсказка. Справа — место подписи React Flow. */}
       <div className="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 text-sm text-ink-muted">
         <div className="flex items-center gap-1" role="group" aria-label={t.hint}>
           {(['wait', 'continue'] as const).map((kind) => (
@@ -271,14 +228,14 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
               className={`inline-flex min-h-11 items-center rounded-pill px-3 transition ${
                 edgeKind === kind
                   ? 'bg-primary font-semibold text-primary-foreground'
-                  : 'border border-line-strong hover:border-ink/25 hover:bg-paper-soft hover:text-ink'
+                  : 'border border-line-strong hover:bg-tint hover:text-ink'
               }`}
             >
               {kind === 'wait' ? t.legendWait : t.legendContinue}
             </button>
           ))}
         </div>
-        <span className="ml-auto">{t.hint}</span>
+        <span className="max-w-[32rem]">{t.hint}</span>
       </div>
     </section>
   );
