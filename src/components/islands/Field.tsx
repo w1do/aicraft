@@ -16,8 +16,10 @@ export interface FieldProps {
   rows?: number;
 }
 
+// Поле светлой темы (design.md D2, D4): бумага, граница --line-strong, высота 44px,
+// ошибка — --destructive, фокус — кольцо --ring из глобального :focus-visible.
 const inputClass =
-  'mt-1.5 w-full rounded-[calc(var(--radius,1rem)-0.5rem)] border border-[var(--border,#26263a)] bg-[var(--background,#07070b)] px-3 py-2.5 text-sm text-[var(--foreground,#f4f4f7)] outline-none transition placeholder:opacity-40 focus:border-[var(--primary,#7c5cff)] focus:ring-2 focus:ring-[var(--primary,#7c5cff)]';
+  'mt-1.5 min-h-11 w-full rounded-sm border border-line-strong bg-paper px-3 py-2.5 text-sm text-ink transition placeholder:text-ink-muted aria-invalid:border-destructive focus-visible:border-ring';
 
 export function Field({
   id,
@@ -40,7 +42,7 @@ export function Field({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-medium uppercase tracking-wide opacity-70">
+      <label htmlFor={id} className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
         {label}
       </label>
       {multiline ? (
@@ -70,11 +72,11 @@ export function Field({
         />
       )}
       {error ? (
-        <p id={`${id}-error`} className="mt-1 text-xs text-rose-400">
+        <p id={`${id}-error`} className="mt-1 text-xs text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs opacity-50">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-ink-muted">
           {hint}
         </p>
       ) : null}

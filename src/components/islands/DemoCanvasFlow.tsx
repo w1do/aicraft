@@ -37,8 +37,33 @@ interface ScenarioData extends Record<string, unknown> {
 
 type ScenarioNode = Node<ScenarioData>;
 
-const BORDER = 'var(--border, #26263a)';
-const PRIMARY = 'var(--primary, #7c5cff)';
+const LINE = 'var(--line-strong)';
+const PRIMARY = 'var(--primary)';
+
+/**
+ * Тема React Flow под светлую рамку (design.md D2): библиотека читает цвета из
+ * `--xy-*`, поэтому подменяем их токенами проекта вместо дефолтной серо-стальной
+ * палитры. Хексов в исходнике нет — только переменные темы.
+ */
+const FLOW_THEME = [
+  '[--xy-background-color:var(--paper)]',
+  '[--xy-background-pattern-color:var(--line-strong)]',
+  '[--xy-edge-stroke:var(--line-strong)]',
+  '[--xy-edge-stroke-selected:var(--primary)]',
+  '[--xy-connectionline-stroke:var(--primary)]',
+  '[--xy-handle-background-color:var(--line-strong)]',
+  '[--xy-handle-border-color:var(--paper)]',
+  '[--xy-node-background-color:var(--paper)]',
+  '[--xy-node-color:var(--ink)]',
+  '[--xy-node-border:1px_solid_var(--line)]',
+  '[--xy-controls-button-background-color:var(--paper)]',
+  '[--xy-controls-button-background-color-hover:var(--paper-warm)]',
+  '[--xy-controls-button-color:var(--ink)]',
+  '[--xy-controls-button-color-hover:var(--ink)]',
+  '[--xy-controls-button-border-color:var(--line)]',
+  '[--xy-controls-box-shadow:var(--shadow-1)]',
+  '[--xy-attribution-background-color:var(--paper-soft)]',
+].join(' ');
 
 function buildNodes(t: DemoStrings): ScenarioNode[] {
   return SCENARIO_NODES.map((spec) => ({
@@ -50,7 +75,7 @@ function buildNodes(t: DemoStrings): ScenarioNode[] {
 }
 
 function edgeLook(kind: ScenarioEdgeKind): Pick<Edge, 'type' | 'animated' | 'style' | 'markerEnd'> {
-  const color = kind === 'continue' ? PRIMARY : BORDER;
+  const color = kind === 'continue' ? PRIMARY : LINE;
   const style: CSSProperties = { stroke: color, strokeWidth: 1.5 };
   if (kind === 'continue') style.strokeDasharray = '6 6';
   return {
@@ -73,17 +98,17 @@ function buildEdges(): Edge[] {
 function ScenarioNodeView({ data, selected }: NodeProps<ScenarioNode>) {
   return (
     <div
-      className={`w-[212px] rounded-[calc(var(--radius,1rem)-0.4rem)] border bg-[var(--card,#0f0f18)] px-3 py-2.5 text-left text-[var(--foreground,#f4f4f7)] shadow-lg transition ${
-        selected ? 'border-[var(--primary,#7c5cff)]' : 'border-[var(--border,#26263a)]'
+      className={`w-[212px] rounded-sm border bg-paper px-3 py-2.5 text-left text-ink shadow-1 transition ${
+        selected ? 'border-primary' : 'border-line'
       }`}
     >
-      <Handle type="target" position={Position.Left} className="!h-2 !w-2 !border-0 !bg-[var(--border,#26263a)]" />
-      <span className="flex items-center gap-2 text-[11px] uppercase tracking-wide opacity-70">
+      <Handle type="target" position={Position.Left} className="!h-2 !w-2 !border-0 !bg-line-strong" />
+      <span className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-ink-muted">
         <span className={`h-1.5 w-1.5 rounded-full ${NODE_ACCENT[data.kind]}`} />
         {data.label}
       </span>
-      <p className="mt-1 text-xs leading-snug opacity-55">{data.hint}</p>
-      <Handle type="source" position={Position.Right} className="!h-2 !w-2 !border-0 !bg-[var(--primary,#7c5cff)]" />
+      <p className="mt-1 text-xs leading-snug text-ink-muted">{data.hint}</p>
+      <Handle type="source" position={Position.Right} className="!h-2 !w-2 !border-0 !bg-primary" />
     </div>
   );
 }
@@ -136,16 +161,16 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
   return (
     <section
       aria-label={t.title}
-      className="min-h-[440px] w-full overflow-hidden rounded-[var(--radius,1rem)] border border-[var(--border,#26263a)] bg-[var(--card,#0f0f18)]"
+      className={`flex h-[440px] w-full flex-col overflow-hidden rounded-md border border-line bg-paper ${FLOW_THEME}`}
     >
-      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border,#26263a)] p-3">
-        <span className="text-[10px] uppercase tracking-[0.14em] opacity-45">{t.paletteTitle}</span>
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+        <span className="text-[10px] uppercase tracking-[0.14em] text-ink-muted">{t.paletteTitle}</span>
         {PALETTE_KINDS.map((kind) => (
           <button
             key={kind}
             type="button"
             onClick={() => addNode(kind)}
-            className="rounded-full border border-[var(--border,#26263a)] px-2.5 py-1 text-xs opacity-80 transition hover:border-[var(--primary,#7c5cff)] hover:opacity-100"
+            className="inline-flex min-h-9 items-center rounded-pill border border-line-strong px-3 text-xs text-ink-muted transition hover:border-ink/25 hover:bg-paper-soft hover:text-ink"
           >
             + {t.nodes[kind]}
           </button>
@@ -153,13 +178,13 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
         <button
           type="button"
           onClick={reset}
-          className="ml-auto rounded-full border border-[var(--border,#26263a)] px-2.5 py-1 text-xs opacity-80 transition hover:border-[var(--primary,#7c5cff)] hover:opacity-100"
+          className="ml-auto inline-flex min-h-9 items-center rounded-pill border border-line-strong px-3 text-xs text-ink-muted transition hover:border-ink/25 hover:bg-paper-soft hover:text-ink"
         >
           ↺ {t.reset}
         </button>
       </div>
 
-      <div ref={wrapper} className="h-[360px] w-full">
+      <div ref={wrapper} className="min-h-0 w-full flex-1">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -174,12 +199,12 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
           maxZoom={1.4}
           className="h-full w-full"
         >
-          <Background gap={22} size={1} color={BORDER} />
+          <Background gap={22} size={1} color={LINE} />
           <Controls showInteractive={false} position="bottom-right" />
         </ReactFlow>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border,#26263a)] p-3 text-[11px] opacity-70">
+      <div className="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 text-[11px] text-ink-muted">
         <div className="flex items-center gap-1" role="group" aria-label={t.hint}>
           {(['wait', 'continue'] as const).map((kind) => (
             <button
@@ -187,17 +212,17 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
               type="button"
               aria-pressed={edgeKind === kind}
               onClick={() => setEdgeKind(kind)}
-              className={`rounded-full px-2.5 py-1 transition ${
+              className={`inline-flex min-h-9 items-center rounded-pill px-3 transition ${
                 edgeKind === kind
-                  ? 'bg-[var(--primary,#7c5cff)] font-semibold text-[var(--primary-foreground,#07070b)]'
-                  : 'border border-[var(--border,#26263a)] opacity-80 hover:opacity-100'
+                  ? 'bg-primary font-semibold text-primary-foreground'
+                  : 'border border-line-strong hover:border-ink/25 hover:bg-paper-soft hover:text-ink'
               }`}
             >
               {kind === 'wait' ? t.legendWait : t.legendContinue}
             </button>
           ))}
         </div>
-        <span className="ml-auto opacity-80">{t.hint}</span>
+        <span className="ml-auto">{t.hint}</span>
       </div>
     </section>
   );

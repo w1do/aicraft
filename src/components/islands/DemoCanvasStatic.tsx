@@ -13,20 +13,20 @@ const ORDER: readonly ScenarioNodeKind[] = ['start', 'reply', 'capture', 'operat
 
 function NodeCard({ kind, label, hint }: { kind: ScenarioNodeKind; label: string; hint: string }) {
   return (
-    <div className="rounded-[calc(var(--radius,1rem)-0.5rem)] border border-[var(--border,#26263a)] bg-[var(--card,#0f0f18)] px-3 py-2.5">
-      <span className="flex items-center gap-2 text-[11px] uppercase tracking-wide opacity-70">
+    <div className="rounded-sm border border-line bg-paper px-3 py-1.5 shadow-1">
+      <span className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-ink-muted">
         <span className={`h-1.5 w-1.5 rounded-full ${NODE_ACCENT[kind]}`} />
         {label}
       </span>
-      <p className="mt-1 text-xs leading-snug opacity-55">{hint}</p>
+      <p className="mt-1 text-xs leading-snug text-ink-muted">{hint}</p>
     </div>
   );
 }
 
 function Connector({ label }: { label: string }) {
   return (
-    <div className="ml-3 flex items-center gap-2 py-1.5 text-[10px] uppercase tracking-[0.14em] opacity-45">
-      <span className="h-5 w-px bg-[var(--border,#26263a)]" />
+    <div className="ml-3 flex items-center gap-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+      <span className="h-5 w-px bg-line-strong" />
       {label}
     </div>
   );
@@ -38,16 +38,16 @@ export default function DemoCanvasStatic({ locale }: DemoCanvasStaticProps) {
   return (
     <section
       aria-label={t.title}
-      className="min-h-[440px] w-full rounded-[var(--radius,1rem)] border border-[var(--border,#26263a)] bg-[var(--card,#0f0f18)] p-4"
+      className="h-[440px] w-full overflow-y-auto overscroll-contain rounded-md border border-line bg-paper-soft p-3"
     >
       <ol className="flex flex-col">
         {ORDER.map((kind, index) => (
           <li key={kind}>
             <NodeCard kind={kind} label={t.nodes[kind]} hint={t.nodeHints[kind]} />
             {kind === 'reply' ? (
-              <div className="mt-2 ml-3 border-l border-dashed border-[var(--border,#26263a)] pl-3">
-                <span className="text-[10px] uppercase tracking-[0.14em] opacity-45">{t.legendContinue}</span>
-                <div className="mt-1.5">
+              <div className="mt-1.5 ml-3 border-l border-dashed border-line-strong pl-3">
+                <span className="text-[10px] uppercase tracking-[0.14em] text-ink-muted">{t.legendContinue}</span>
+                <div className="mt-1">
                   <NodeCard kind="fallback" label={t.nodes.fallback} hint={t.nodeHints.fallback} />
                 </div>
               </div>
@@ -56,7 +56,7 @@ export default function DemoCanvasStatic({ locale }: DemoCanvasStaticProps) {
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-xs opacity-50">{t.mobileHint}</p>
+      <p className="mt-2 text-xs text-ink-muted">{t.mobileHint}</p>
     </section>
   );
 }

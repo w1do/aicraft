@@ -1,5 +1,14 @@
 ---
+/**
+ * FAQ страницы (design.md D5, D8.13): светлый аккордеон на нативном <details> —
+ * работает с клавиатуры и без JS. Вопрос — H3 внутри <summary>, ответ — markdown.
+ * Строка не ниже 44px, разделители — граница --line, плюс-индикатор собран на
+ * псевдоэлементах и поворачивается в «минус» без сдвига макета.
+ * JSON-LD FAQPage собирает SEO-слой шаблона: здесь разметка только визуальная.
+ */
 import { renderMarkdown } from '../../lib/content/markdown';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
 import type { FaqItem } from '../../lib/slots';
 
 interface Props {
@@ -13,28 +22,123 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
 
 {
   items.length > 0 && (
-    <section id={id} class="mx-auto w-full max-w-4xl px-4 py-16 sm:px-6">
-      {title && (
-        <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl" data-reveal>
-          {title}
-        </h2>
-      )}
-      <div class="mt-8 divide-y divide-white/10 border-y border-white/10">
-        {items.map((item) => (
-          <details class="group py-4" data-reveal>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium">
-              <h3 class="text-pretty">{item.q}</h3>
-              <span
-                class="grid size-7 shrink-0 place-items-center rounded-full border border-white/15 text-muted-foreground transition group-open:rotate-45"
-                aria-hidden="true"
-              >
-                +
-              </span>
-            </summary>
-            <div class="prose-landing mt-3 max-w-3xl text-sm" set:html={renderMarkdown(item.a)} />
-          </details>
-        ))}
-      </div>
-    </section>
+    <Section id={id} tone="light">
+      <Container>
+        <div class="faq">
+          {title && (
+            <h2 class="faq__title" data-reveal>
+              {title}
+            </h2>
+          )}
+          <div class="faq__list">
+            {items.map((item) => (
+              <details class="faq__item" data-reveal>
+                <summary class="faq__summary">
+                  <h3 class="faq__question">{item.q}</h3>
+                  <span class="faq__plus" aria-hidden="true" />
+                </summary>
+                <div class="prose-landing faq__answer" set:html={renderMarkdown(item.a)} />
+              </details>
+            ))}
+          </div>
+        </div>
+      </Container>
+    </Section>
   )
 }
+
+<style>
+  /* Одна колонка читаемой ширины: аккордеон не растягивается на весь контейнер. */
+  .faq {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+
+  .faq__title {
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: var(--text-h2--font-weight);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .faq__list {
+    margin-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Родной треугольник заменён плюсом; строка держит цель нажатия 44px. */
+  .faq__summary {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+    padding-block: 0.875rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__question {
+    color: var(--ink);
+    font-size: var(--text-h3);
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .faq__summary:hover .faq__question {
+    color: var(--terracotta-ink);
+  }
+
+  .faq__summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Плюс: две полоски; у открытого пункта вертикальная поворачивается в горизонталь. */
+  .faq__plus {
+    position: relative;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--ink);
+  }
+
+  .faq__plus::before,
+  .faq__plus::after {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 2px;
+    margin-top: -1px;
+    content: '';
+    background-color: currentColor;
+    border-radius: 1px;
+    transition: transform var(--transition-base);
+  }
+
+  .faq__plus::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__item[open] .faq__plus::after {
+    transform: rotate(0deg);
+  }
+
+  .faq__answer {
+    max-width: 40rem;
+    padding-bottom: 1.25rem;
+  }
+</style>

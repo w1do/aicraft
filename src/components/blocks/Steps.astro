@@ -1,11 +1,12 @@
 ---
 /**
- * Шаги запуска (#steps). Фото-карточка слева — обложка записи CMS (design.md D5, D6):
- * без обложки остаётся детерминированный тёплый градиент с пиктограммой, пропорции
- * держит aspect-ratio — пустой рамки и скачка макета нет. Таймлайн шагов — этап 5.x,
- * здесь меняется только источник иллюстрации.
+ * Шаги запуска (#steps) — по референсу (design.md D5): фото-карточка CMS с оверлеем слева
+ * и таймлайн справа. Пропорции держит aspect-ratio (max-height этапа 4 убран), поэтому
+ * обложка не двигает макет; без обложки остаётся детерминированный тёплый градиент с
+ * пиктограммой. Таймлайн — <ol> с вертикальной линией, точками-номерами и текстом из данных.
  */
 import Figure from '../ui/doodle/Figure.astro';
+import Section from '../ui/Section.astro';
 import type { MediaAsset } from '../../lib/api/types';
 import type { StepItem } from '../../lib/slots';
 
@@ -18,54 +19,73 @@ interface Props {
 }
 
 const { title = null, items, id = 'steps', cover = null } = Astro.props;
+// Подпись на фото: alt обложки из CMS, иначе заголовок секции.
+const caption = cover?.alt?.trim() || title;
 ---
 
 {
   items.length > 0 && (
-    <section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+    <Section id={id} tone="light">
       {title && (
-        <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl" data-reveal>
+        <h2 class="steps__title" data-reveal>
           {title}
         </h2>
       )}
-      <div class="steps__photo" data-reveal>
-        {cover ? (
-          <img
-            src={cover.url}
-            alt={cover.alt ?? ''}
-            width="1200"
-            height="630"
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <span class="steps__fallback">
-            <Figure name="rocket" size="96px" />
-          </span>
-        )}
-      </div>
-      <ol class="mt-8 grid gap-4 sm:grid-cols-2">
-        {items.map((item) => (
-          <li class="surface flex gap-4 rounded-2xl p-5" data-reveal>
-            <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
-              {item.index}
+      <div class="steps__body">
+        <figure class:list={['steps__photo', cover ? null : 'steps__photo--plain']} data-reveal>
+          {cover ? (
+            <img
+              src={cover.url}
+              alt={cover.alt ?? ''}
+              width="1200"
+              height="630"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <span class="steps__fallback" aria-hidden="true">
+              <Figure name="rocket" size="96px" />
             </span>
-            <p class="text-sm leading-relaxed text-muted-foreground">{item.text}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
+          )}
+          {caption && <figcaption class="steps__caption">{caption}</figcaption>}
+        </figure>
+        <ol class="steps__timeline">
+          {items.map((item) => (
+            <li class="steps__step" data-reveal>
+              <span class="steps__node" aria-hidden="true">
+                {item.index}
+              </span>
+              <p class="steps__text">{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Section>
   )
 }
 
 <style>
-  .steps__photo {
+  .steps__title {
+    max-width: 24ch;
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--text-h2--line-height);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .steps__body {
     display: grid;
-    aspect-ratio: 1200 / 630;
-    max-height: 22rem;
-    margin-top: 2rem;
+    gap: clamp(2rem, 4vw, 3rem);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .steps__photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    margin: 0;
     overflow: hidden;
-    place-items: center;
     background: linear-gradient(135deg, var(--paper-warm), var(--paper-soft));
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
@@ -80,7 +100,85 @@ const { title = null, items, id = 'steps', cover = null } = Astro.props;
   }
 
   .steps__fallback {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
+  }
+
+  .steps__caption {
+    position: absolute;
+    inset-inline: 1rem;
+    bottom: 1rem;
+    padding: 0.625rem 0.875rem;
+    color: var(--ink);
+    font-size: var(--text-small);
+    line-height: 1.4;
+    background: var(--paper);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-2);
+  }
+
+  .steps__timeline {
+    position: relative;
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 1.75rem);
+    margin: 0;
+    padding: 0 0 0 3.25rem;
+    list-style: none;
+  }
+
+  /* Линия идёт от центра первой точки до центра последней: кружки её закрывают. */
+  .steps__timeline::before {
+    position: absolute;
+    top: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    width: 1px;
+    content: '';
+    background: var(--line-strong);
+  }
+
+  .steps__step {
+    position: relative;
+  }
+
+  .steps__node {
+    position: absolute;
+    top: 0;
+    left: -3.25rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--paper);
+    font-size: var(--text-small);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--cocoa-900);
+    border-radius: var(--radius-pill);
+  }
+
+  .steps__text {
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 64rem) {
+    .steps__body {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+    }
+
+    .steps__photo {
+      aspect-ratio: 4 / 5;
+    }
+
+    /* Без обложки пропорция спокойнее: пустой градиент не тянется на пол-экрана. */
+    .steps__photo--plain {
+      aspect-ratio: 4 / 3;
+    }
   }
 </style>

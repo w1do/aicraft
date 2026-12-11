@@ -32,27 +32,27 @@
 - [x] 4.6 Перенести обложку CMS в фото-карточку шагов; при отсутствии шагов оставить её в hero. Результат: для записи без `cover` и без шагов нет пустой рамки (fallback-градиент), для записи с шагами обложка видна в `#steps`.
 
 ## 5. Секции главной по порядку референса
-- [ ] 5.1 `src/components/blocks/ChannelCards.astro` → сетка 4×2 / 2×4 / 1, белые карточки с `--line`, наши иконки каналов; без чужих логотипов и цифры «10 000+»; `< 8` элементов — `auto-fit`. Результат: `#channels` на месте, `data-cta="channel-card-*"` сохранены.
-- [ ] 5.2 `src/components/blocks/NicheCards.astro` → какао-секция `#381410` radius 20: H2 слева, текст и белая пилюля справа, 4 белые карточки с пиктограммами; 4/2×2/1. Результат: `#niches` на какао, контраст текста на какао ≥ 4.5:1.
-- [ ] 5.3 `src/components/blocks/DemoSection.astro` → какао-фон, белая рамка вокруг холста, без стрелок и фейковых скриншотов. Результат: `#demo` на какао, `DemoSkeleton` держит 440px, CLS не растёт.
-- [ ] 5.4 `src/components/blocks/Steps.astro` → фото-карточка (CMS/fallback) с оверлеем и таймлайн: вертикальная линия, точки, номера, текст шагов. Результат: `#steps` содержит `<ol>` с линией и 3+ шагами из данных; на 390 фото сверху.
-- [ ] 5.5 `src/components/blocks/FeaturesGrid.astro` → scroll-snap карусель с prev/next, типы карточек photo/cocoa/light по индексу, фото из CMS с fallback; на хабе не рендерится без данных. Результат: на странице канала карусель листается клавиатурой, кнопки `disabled` на краях.
-- [ ] 5.6 `src/components/blocks/Faq.astro` → светлый аккордеон `<details>` с линией `--line` и плюс-индикатором; заголовок H3 внутри `summary`. Результат: `#section-faq` на месте, JSON-LD FAQPage из шаблона не меняется.
-- [ ] 5.7 `src/components/blocks/CtaStrip.astro` → какао-баннер radius 20 с белой пилюлей и без aurora. Результат: `#cta` на какао, `data-cta` кнопки сохранён.
-- [ ] 5.8 `src/components/blocks/LeadSection.astro` → светлая карточка `#lead` с формой, поля на `--paper-soft`, кнопка primary-пилюля. Результат: `#lead` на месте, форма отправляется в мок e2e.
-- [ ] 5.9 Переставить секции в `src/components/templates/LandingHub.astro` в порядок референса (Hero → `#channels` → `#niches` → `#demo` → Prose → `#steps` → `#section-faq` → `#cta` → `#lead`). Результат: все шесть id присутствуют на `/assistant` в новом порядке.
+- [x] 5.1 `src/components/blocks/ChannelCards.astro` → сетка 4×2 / 2×4 / 1, белые карточки с `--line`, наши иконки каналов; без чужих логотипов и цифры «10 000+»; `< 8` элементов — `auto-fit`. Результат: `#channels` на месте, `data-cta="channel-card-*"` сохранены.
+- [x] 5.2 `src/components/blocks/NicheCards.astro` → какао-секция `#381410` radius 20: H2 слева, текст и белая пилюля справа, 4 белые карточки с пиктограммами; 4/2×2/1. Результат: `#niches` на какао, контраст текста на какао ≥ 4.5:1.
+- [x] 5.3 `src/components/blocks/DemoSection.astro` → какао-фон, белая рамка вокруг холста, без стрелок и фейковых скриншотов. Результат: `#demo` на какао, `DemoSkeleton` держит 440px, CLS не растёт.
+- [x] 5.4 `src/components/blocks/Steps.astro` → фото-карточка (CMS/fallback) с оверлеем и таймлайн: вертикальная линия, точки, номера, текст шагов. Результат: `#steps` содержит `<ol>` с линией и 3+ шагами из данных; на 390 фото сверху.
+- [x] 5.5 `src/components/blocks/FeaturesGrid.astro` → scroll-snap карусель с prev/next, типы карточек photo/cocoa/light по индексу, фото из CMS с fallback; на хабе не рендерится без данных. Результат: на странице канала карусель листается клавиатурой, кнопки `disabled` на краях.
+- [x] 5.6 `src/components/blocks/Faq.astro` → светлый аккордеон `<details>` с линией `--line` и плюс-индикатором; заголовок H3 внутри `summary`. Результат: `#section-faq` на месте, JSON-LD FAQPage из шаблона не меняется.
+- [x] 5.7 `src/components/blocks/CtaStrip.astro` → какао-баннер radius 20 с белой пилюлей и без aurora. Результат: `#cta` на какао, `data-cta` кнопки сохранён.
+- [x] 5.8 `src/components/blocks/LeadSection.astro` → светлая карточка `#lead` с формой, поля на `--paper-soft`, кнопка primary-пилюля. Результат: `#lead` на месте, форма отправляется в мок e2e.
+- [x] 5.9 Переставить секции в `src/components/templates/LandingHub.astro` в порядок референса (Hero → `#channels` → `#niches` → `#demo` → Prose → `#steps` → `#section-faq` → `#cta` → `#lead`). Результат: все шесть id присутствуют на `/assistant` в новом порядке.
 
 ## 6. Шаблоны страниц и блога
-- [ ] 6.1 `src/components/templates/LandingEntry.astro` и блоки `Prose/Breadcrumbs/FeaturesGrid/Steps/RelatedLinks/Faq/CtaStrip/LeadSection` привести к светлой сетке; хлебные крошки — мелкий `--ink-muted`. Результат: страница канала на 1440 и 390 без горизонтального скролла.
-- [ ] 6.2 `src/components/templates/BlogFeed.astro` + `PostList.astro`: карточки постов с `--line`, обложки `aspect-ratio` 16:9, даты `--ink-muted`. Результат: `/blog` без CLS от обложек.
-- [ ] 6.3 `src/components/templates/BlogPost.astro` + `PostToc.astro`: светлая типографика статьи, оглавление-панель, обложка с `aspect-ratio` и `loading="lazy"`. Результат: один h1, порядок заголовков h1→h2→h3 сохранён.
-- [ ] 6.4 `src/components/blocks/RelatedLinks.astro` → карточки-ссылки с hover и focus-visible. Результат: `data-cta="related-*"` сохранены.
+- [x] 6.1 `src/components/templates/LandingEntry.astro` и блоки `Prose/Breadcrumbs/FeaturesGrid/Steps/RelatedLinks/Faq/CtaStrip/LeadSection` привести к светлой сетке; хлебные крошки — мелкий `--ink-muted`. Результат: страница канала на 1440 и 390 без горизонтального скролла.
+- [x] 6.2 `src/components/templates/BlogFeed.astro` + `PostList.astro`: карточки постов с `--line`, обложки `aspect-ratio` 16:9, даты `--ink-muted`. Результат: `/blog` без CLS от обложек.
+- [x] 6.3 `src/components/templates/BlogPost.astro` + `PostToc.astro`: светлая типографика статьи, оглавление-панель, обложка с `aspect-ratio` и `loading="lazy"`. Результат: один h1, порядок заголовков h1→h2→h3 сохранён.
+- [x] 6.4 `src/components/blocks/RelatedLinks.astro` → карточки-ссылки с hover и focus-visible. Результат: `data-cta="related-*"` сохранены.
 
 ## 7. Острова, модалки, ошибки
-- [ ] 7.1 `Modal.tsx`, `Field.tsx`, `LeadForm.tsx`, `LeadPopup.tsx`, `RegisterCta.tsx`: светлые поверхности, поля 44px, ошибки `--destructive`, focus-ring `--ring`, кнопки-пилюли; логику, API и тексты не менять. Результат: `pnpm test` зелёный, острова в бюджете.
-- [ ] 7.2 `DemoCanvasFlow.tsx`, `DemoCanvasStatic.tsx`, `DemoSkeleton.tsx`: убрать тёмные fallback-значения (`#0f0f18`, `#26263a`, `#07070b`), темизировать React Flow под светлую рамку (`--paper`, `--line`, `--primary`). Результат: в исходниках островов нет hex тёмных цветов; высота 440px сохранена.
-- [ ] 7.3 `src/components/ErrorPage.astro`: светлый центр, какао-пилюля, `theme-color` обновлён, `noindex` и `data-cta="error-*"` сохранены. Результат: `/404` и `/503` рендерятся в новой теме.
-- [ ] 7.4 Проверить `src/components/islands/Analytics.tsx` и `scenario.ts` — правок не требуется, тема не затрагивает. Результат: события аналитики не изменились (`grep` по событиям до/после совпадает).
+- [x] 7.1 `Modal.tsx`, `Field.tsx`, `LeadForm.tsx`, `LeadPopup.tsx`, `RegisterCta.tsx`: светлые поверхности, поля 44px, ошибки `--destructive`, focus-ring `--ring`, кнопки-пилюли; логику, API и тексты не менять. Результат: `pnpm test` зелёный, острова в бюджете.
+- [x] 7.2 `DemoCanvasFlow.tsx`, `DemoCanvasStatic.tsx`, `DemoSkeleton.tsx`: убрать тёмные fallback-значения (`#0f0f18`, `#26263a`, `#07070b`), темизировать React Flow под светлую рамку (`--paper`, `--line`, `--primary`). Результат: в исходниках островов нет hex тёмных цветов; высота 440px сохранена.
+- [x] 7.3 `src/components/ErrorPage.astro`: светлый центр, какао-пилюля, `theme-color` обновлён, `noindex` и `data-cta="error-*"` сохранены. Результат: `/404` и `/503` рендерятся в новой теме.
+- [x] 7.4 Проверить `src/components/islands/Analytics.tsx` и `scenario.ts` — правок не требуется, тема не затрагивает. Результат: события аналитики не изменились (`grep` по событиям до/после совпадает).
 
 ## 8. Motion: reveal, параллакс, «парение»
 - [ ] 8.1 Сохранить API `[data-reveal]`/`[data-count]` в `src/lib/client/motion.ts`; добавить параллакс пейзажа ≤ 12px через ScrollTrigger, только ≥1024px и без reduce. Результат: `tests/islands-motion.test.ts` зелёный, новых зависимостей в `package.json` нет.

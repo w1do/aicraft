@@ -130,18 +130,18 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
 
   if (sent) {
     return (
-      <div className="rounded-[var(--radius,1rem)] border border-[var(--border,#26263a)] bg-[var(--card,#0f0f18)] p-6 text-[var(--foreground,#f4f4f7)]">
+      <div className="rounded-md border border-line bg-paper-soft p-6 text-ink">
         <h3 id={titleId} className="text-lg font-semibold">
           {t.successTitle}
         </h3>
-        <p className="mt-2 text-sm opacity-70">{t.successText}</p>
+        <p className="mt-2 text-sm text-ink-muted">{t.successText}</p>
         <button
           type="button"
           onClick={() => {
             setValues(EMPTY);
             setSent(false);
           }}
-          className="mt-4 rounded-[calc(var(--radius,1rem)-0.4rem)] border border-[var(--border,#26263a)] px-4 py-2 text-sm opacity-80 transition hover:opacity-100"
+          className="mt-4 inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-sm text-ink transition hover:border-ink/25 hover:bg-paper"
         >
           {t.again}
         </button>
@@ -153,10 +153,10 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
 
   return (
     <div className="w-full">
-      <h3 id={titleId} className="text-lg font-semibold">
+      <h3 id={titleId} className="text-lg font-semibold text-ink">
         {title}
       </h3>
-      <p className="mt-1 text-sm opacity-60">{description}</p>
+      <p className="mt-1 text-sm text-ink-muted">{description}</p>
 
       <form
         className="mt-4 space-y-3"
@@ -219,7 +219,7 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
           error={errors['message']}
         />
 
-        <p className="text-xs opacity-50">{t.contactsHint}</p>
+        <p className="text-xs text-ink-muted">{t.contactsHint}</p>
 
         {/* Ловушка для ботов: скрыта визуально и от клавиатуры, автозаполнение выключено. */}
         <div style={HONEYPOT_STYLE} aria-hidden="true">
@@ -236,12 +236,12 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-[calc(var(--radius,1rem)-0.5rem)] border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <p role="alert" className="rounded-sm border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
             {error}
           </p>
         ) : null}
         {blockedSeconds > 0 ? (
-          <p role="status" className="text-xs text-amber-300">
+          <p role="status" className="text-xs text-warning">
             {t.rateLimited(blockedSeconds)}
           </p>
         ) : null}
@@ -250,7 +250,7 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
           id={submitId}
           type="submit"
           disabled={pending || blockedSeconds > 0}
-          className="inline-flex w-full items-center justify-center rounded-[calc(var(--radius,1rem)-0.4rem)] bg-[var(--primary,#7c5cff)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-foreground,#07070b)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover active:bg-cocoa-950 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitLabel}
         </button>

@@ -135,7 +135,7 @@ export default function RegisterCta({
         type="button"
         data-cta={dataCta ?? `register:${source}`}
         onClick={() => setOpen(true)}
-        className="inline-flex items-center justify-center gap-2 rounded-[calc(var(--radius,1rem)-0.4rem)] bg-[var(--primary,#7c5cff)] px-5 py-3 text-sm font-semibold text-[var(--primary-foreground,#07070b)] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary,#7c5cff)]"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-1 transition hover:bg-primary-hover active:bg-cocoa-950"
       >
         {label ?? t.cta}
       </button>
@@ -143,10 +143,10 @@ export default function RegisterCta({
       <Modal open={open} onClose={close} labelledBy={titleId} describedBy={descriptionId}>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="text-lg font-semibold">
+            <h2 id={titleId} className="text-lg font-semibold text-ink">
               {t.title}
             </h2>
-            <p id={descriptionId} className="mt-1 text-sm opacity-60">
+            <p id={descriptionId} className="mt-1 text-sm text-ink-muted">
               {t.description}
             </p>
           </div>
@@ -154,7 +154,7 @@ export default function RegisterCta({
             type="button"
             onClick={close}
             aria-label={t.close}
-            className="rounded-full border border-[var(--border,#26263a)] px-2 py-1 text-sm opacity-70 transition hover:opacity-100"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-pill border border-line-strong text-sm text-ink-muted transition hover:border-ink/25 hover:bg-paper-warm hover:text-ink"
           >
             ✕
           </button>
@@ -199,12 +199,12 @@ export default function RegisterCta({
           />
 
           {error ? (
-            <p id={`${formId}-error`} role="alert" className="rounded-[calc(var(--radius,1rem)-0.5rem)] border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <p id={`${formId}-error`} role="alert" className="rounded-sm border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
             </p>
           ) : null}
           {blockedSeconds > 0 ? (
-            <p role="status" className="text-xs text-amber-300">
+            <p role="status" className="text-xs text-warning">
               {t.rateLimited(blockedSeconds)}
             </p>
           ) : null}
@@ -213,14 +213,14 @@ export default function RegisterCta({
             <button
               type="submit"
               disabled={pending || blockedSeconds > 0}
-              className="inline-flex flex-1 items-center justify-center rounded-[calc(var(--radius,1rem)-0.4rem)] bg-[var(--primary,#7c5cff)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-foreground,#07070b)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover active:bg-cocoa-950 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitLabel}
             </button>
             <button
               type="button"
               onClick={close}
-              className="rounded-[calc(var(--radius,1rem)-0.4rem)] border border-[var(--border,#26263a)] px-4 py-2.5 text-sm opacity-80 transition hover:opacity-100"
+              className="inline-flex min-h-11 items-center justify-center rounded-pill border border-line-strong px-5 text-sm text-ink transition hover:border-ink/25 hover:bg-paper-soft"
             >
               {t.cancel}
             </button>

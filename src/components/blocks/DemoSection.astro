@@ -1,5 +1,11 @@
 ---
+/**
+ * Демо конструктора (#demo) — какао-полоса по референсу (design.md D5): заголовок по
+ * центру и холст в белой рамке. Стрелки и чужие скриншоты не нужны: внутри живёт наш
+ * остров DemoCanvasLazy, его API не меняется, а DemoSkeleton держит 440px (CLS не растёт).
+ */
 import DemoCanvasLazy from '../islands/DemoCanvasLazy';
+import Section from '../ui/Section.astro';
 import { uiText, type Locale } from '../../lib/slots';
 
 interface Props {
@@ -13,12 +19,50 @@ const { locale, title = null, text = null, id = 'demo' } = Astro.props;
 const copy = uiText(locale);
 ---
 
-<section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-  <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-    <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{title || copy.sections.demo}</h2>
-    {text && <p class="max-w-xl text-sm leading-relaxed text-muted-foreground">{text}</p>}
+<Section id={id} tone="cocoa">
+  <div class="demo__head" data-reveal>
+    <h2 class="demo__title">{title || copy.sections.demo}</h2>
+    {text && <p class="demo__text">{text}</p>}
   </div>
-  <div class="card-light mt-8 overflow-hidden rounded-3xl p-2 sm:p-3" data-reveal>
+  <div class="demo__frame" data-reveal>
     <DemoCanvasLazy client:visible locale={locale} />
   </div>
-</section>
+</Section>
+
+<style>
+  .demo__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: center;
+    max-width: 48rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .demo__title {
+    color: var(--paper);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--text-h2--line-height);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .demo__text {
+    max-width: 52ch;
+    color: var(--sand);
+    font-size: var(--text-small);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* Белая рамка вокруг холста: холст не светится и не «плывёт» — держит paper и радиус. */
+  .demo__frame {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: clamp(0.5rem, 1.2vw, 0.75rem);
+    background: var(--paper);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-cocoa);
+  }
+</style>

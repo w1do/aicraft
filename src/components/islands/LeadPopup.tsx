@@ -47,7 +47,7 @@ export default function LeadPopup({ locale, label, source, intent, openOnEvent, 
         className={
           hiddenTrigger
             ? 'sr-only'
-            : 'inline-flex items-center justify-center gap-2 rounded-[calc(var(--radius,1rem)-0.4rem)] border border-[var(--border,#26263a)] bg-[var(--card,#0f0f18)] px-5 py-3 text-sm font-semibold text-[var(--foreground,#f4f4f7)] transition hover:border-[var(--primary,#7c5cff)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary,#7c5cff)]'
+            : 'inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-line-strong bg-paper px-5 text-sm font-semibold text-ink shadow-1 transition hover:border-ink/25 hover:bg-paper-soft'
         }
         tabIndex={hiddenTrigger ? -1 : undefined}
         aria-hidden={hiddenTrigger ? true : undefined}
@@ -61,7 +61,7 @@ export default function LeadPopup({ locale, label, source, intent, openOnEvent, 
             type="button"
             onClick={close}
             aria-label={t.close}
-            className="rounded-full border border-[var(--border,#26263a)] px-2 py-1 text-sm opacity-70 transition hover:opacity-100"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-pill border border-line-strong text-sm text-ink-muted transition hover:border-ink/25 hover:bg-paper-warm hover:text-ink"
           >
             ✕
           </button>

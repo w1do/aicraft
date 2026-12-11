@@ -1,6 +1,11 @@
 ---
 import '../styles/global.css';
 
+/**
+ * Страница ошибки (design.md D5, D9): светлый центр на лавандовой подложке --frame,
+ * белый «лист» с границей --line и какао-пилюля действия. Страница автономна —
+ * шапки и подвала нет, поэтому токены берутся прямо из global.css.
+ */
 interface Props {
   code: string;
   title: string;
@@ -23,16 +28,16 @@ const { code, title, message, actionHref = '/assistant', actionLabel = 'На г�
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
   </head>
-  <body class="flex min-h-dvh flex-col items-center justify-center p-6">
-    <main class="card-light relative w-full max-w-xl overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-10">
+  <body class="flex min-h-dvh flex-col items-center justify-center bg-frame p-6">
+    <main class="card-light relative w-full max-w-xl overflow-hidden rounded-lg px-6 py-12 text-center sm:px-10">
       <div class="relative">
         <p class="font-mono text-sm uppercase tracking-[0.3em] text-terracotta-ink">{code}</p>
-        <h1 class="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 class="mt-4 text-balance text-h2 text-ink">
           {title}
         </h1>
-        <p class="mx-auto mt-4 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">{message}</p>
+        <p class="mx-auto mt-4 max-w-md text-pretty text-base leading-relaxed text-ink-muted">{message}</p>
         <a
-          class="mt-8 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:brightness-110"
+          class="mt-8 inline-flex min-h-11 items-center justify-center rounded-pill bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-1 transition hover:bg-primary-hover active:bg-cocoa-950"
           href={actionHref}
           data-cta={`error-${code}`}
         >

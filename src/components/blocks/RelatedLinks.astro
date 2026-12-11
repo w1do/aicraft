@@ -1,4 +1,12 @@
 ---
+/**
+ * Перелинковка (design.md D5, задача 6.4): карточки-ссылки на светлой секции.
+ * Hover поднимает тень и подчёркивает заголовок, focus-visible даёт кольцо --ring;
+ * data-cta="related-*" сохранён для аналитики.
+ */
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+
 interface LinkItem {
   title: string;
   href: string;
@@ -16,25 +24,147 @@ const { title = null, items, id = 'related' } = Astro.props;
 
 {
   items.length > 0 && (
-    <section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-      {title && (
-        <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl" data-reveal>
-          {title}
-        </h2>
-      )}
-      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <a
-            href={item.href}
-            class="card-light rounded-2xl p-4"
-            data-cta={`related-${item.href}`}
-            data-reveal
-          >
-            <span class="text-sm font-medium text-foreground">{item.title}</span>
-            {item.lead && <span class="mt-1 block line-clamp-2 text-xs text-muted-foreground">{item.lead}</span>}
-          </a>
-        ))}
-      </div>
-    </section>
+    <Section id={id} tone="light">
+      <Container>
+        {title && (
+          <h2 class="related__title" data-reveal>
+            {title}
+          </h2>
+        )}
+        <ul class="related__grid">
+          {items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="related__card"
+                data-cta={`related-${item.href}`}
+                data-reveal
+              >
+                <span class="related__head">
+                  <span class="related__name">{item.title}</span>
+                  <span class="related__arrow" aria-hidden="true">
+                    <svg
+                      class="related__arrow-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      focusable="false"
+                    >
+                      <path d="M5 12h14"></path>
+                      <path d="m13 6 6 6-6 6"></path>
+                    </svg>
+                  </span>
+                </span>
+                {item.lead && <span class="related__lead">{item.lead}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </Section>
   )
 }
+
+<style>
+  .related__title {
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: var(--text-h2--font-weight);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .related__grid {
+    display: grid;
+    gap: var(--grid-gap);
+    margin-top: 1.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .related__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .related__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Карточка-ссылка: белая поверхность, граница --line, hover — тень --shadow-2. */
+  .related__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 2.75rem;
+    padding: 1.25rem;
+    color: var(--ink);
+    background-color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+    transition:
+      transform var(--transition-base),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-base);
+  }
+
+  .related__card:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-2);
+  }
+
+  .related__card:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .related__head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .related__name {
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  /* Стрелка-шеврон: акцентная, сдвигается на hover и focus-visible. */
+  .related__arrow {
+    display: inline-flex;
+    flex: none;
+    color: var(--terracotta-ink);
+    transition: transform var(--transition-fast);
+  }
+
+  .related__arrow-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .related__card:hover .related__arrow,
+  .related__card:focus-visible .related__arrow {
+    transform: translateX(3px);
+  }
+
+  .related__lead {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+</style>

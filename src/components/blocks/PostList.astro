@@ -36,30 +36,35 @@ const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
       <p class="text-sm text-muted-foreground">{emptyLabel}</p>
     ) : (
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <article class="card-light flex h-full flex-col overflow-hidden rounded-2xl" data-reveal>
+        {items.map((item, index) => (
+          <article class="card-light flex h-full flex-col overflow-hidden" data-reveal>
             {coverOf(item.cover) && (
-              <img
-                src={coverOf(item.cover)}
-                alt=""
-                width={1200}
-                height={630}
-                loading="lazy"
-                decoding="async"
-                class="h-40 w-full object-cover"
-              />
+              // Обложка 16:9 задаёт высоту заранее — картинка не двигает карточку (CLS).
+              // Первая в списке выше сгиба: её грузим сразу, остальные — лениво.
+              <div class="aspect-video w-full shrink-0 overflow-hidden bg-paper-warm">
+                <img
+                  src={coverOf(item.cover)}
+                  alt=""
+                  width={1200}
+                  height={630}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : undefined}
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              </div>
             )}
             <div class="flex h-full flex-col p-5">
               {item.categoryLabel && (
-                <p class="text-xs uppercase tracking-[0.14em] text-primary/80">{item.categoryLabel}</p>
+                <p class="text-xs uppercase tracking-[0.14em] text-terracotta-ink">{item.categoryLabel}</p>
               )}
-              <h2 class="mt-2 text-base font-medium leading-snug">
-                <a href={item.href} class="transition hover:text-primary" data-cta={`post-${item.slug}`}>
+              <h2 class="mt-2 text-base font-semibold leading-snug">
+                <a href={item.href} class="transition hover:text-terracotta-ink" data-cta={`post-${item.slug}`}>
                   {item.title}
                 </a>
               </h2>
               {item.lead && <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{item.lead}</p>}
-              <p class="mt-auto pt-4 text-xs text-muted-foreground/70">{formatDate(item.publishedAt)}</p>
+              <p class="mt-auto pt-4 text-xs text-ink-muted">{formatDate(item.publishedAt)}</p>
             </div>
           </article>
         ))}
@@ -71,14 +76,20 @@ const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
     (nextHref || prevHref) && (
       <nav class="mt-10 flex items-center justify-between text-sm" aria-label="pagination">
         {prevHref ? (
-          <a href={prevHref} class="rounded-full border border-white/15 px-4 py-2 text-muted-foreground transition hover:text-foreground">
+          <a
+            href={prevHref}
+            class="inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-ink-muted transition hover:border-ink/25 hover:text-ink"
+          >
             ← {prevLabel}
           </a>
         ) : (
           <span />
         )}
         {nextHref && (
-          <a href={nextHref} class="rounded-full border border-white/15 px-4 py-2 text-muted-foreground transition hover:text-foreground">
+          <a
+            href={nextHref}
+            class="inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-ink-muted transition hover:border-ink/25 hover:text-ink"
+          >
             {nextLabel} →
           </a>
         )}

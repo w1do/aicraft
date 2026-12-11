@@ -1,4 +1,18 @@
 ---
+/**
+ * Возможности и сценарии (design.md D5, D8.5, D10): на месте сетки — scroll-snap
+ * карусель ui/Carousel. Тип карточки чередуется по индексу: photo → cocoa → light.
+ * Фото берётся только из медиа записи CMS; без него остаётся детерминированная
+ * тёплая заливка с пиктограммой, пропорции держит aspect-ratio (D11) — пустой
+ * рамки нет. Без данных блок не рендерится, поэтому его id на хабе не появляется.
+ */
+import Carousel from '../ui/Carousel.astro';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import Figure from '../ui/doodle/Figure.astro';
+import type { MediaAsset } from '../../lib/api/types';
+import { DEFAULT_LOCALE, uiText, type Locale } from '../../lib/slots';
+
 interface FeatureItem {
   title: string;
   text?: string | null;
@@ -10,45 +24,246 @@ interface Props {
   title?: string | null;
   items: FeatureItem[];
   id?: string;
-  columns?: 2 | 3;
+  locale?: Locale;
+  /** Медиа записи CMS: фон photo-карточки, иначе fallback. */
+  media?: MediaAsset | null;
 }
 
-const { title = null, items, id, columns = 3 } = Astro.props;
-const gridClass = columns === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3';
+const { title = null, items, id, locale = DEFAULT_LOCALE, media = null } = Astro.props;
+const text = uiText(locale);
+
+// Индекс % 3 задаёт вид карточки: фото-фон, какао-панель, светлая — как в референсе.
+type Variant = 'photo' | 'cocoa' | 'light';
+const variantOf = (index: number): Variant => {
+  const rest = index % 3;
+  return rest === 0 ? 'photo' : rest === 1 ? 'cocoa' : 'light';
+};
+const carouselId = id ? `${id}-carousel` : undefined;
+const carouselLabel = title?.trim() || text.sections.features;
 ---
 
 {
   items.length > 0 && (
-    <section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-      {title && (
-        <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl" data-reveal>
-          {title}
-        </h2>
-      )}
-      <div class={`mt-8 grid gap-4 ${gridClass}`}>
-        {items.map((item, index) => {
-          const body = (
-            <>
-              <span class="text-xs font-mono text-primary/70" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3 class="mt-2 text-base font-medium">{item.title}</h3>
-              {item.text && <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>}
-            </>
-          );
-          return (
-            <article class="surface rounded-2xl p-5" data-reveal>
-              {item.href ? (
-                <a href={item.href} class="block transition hover:text-primary">
-                  {body}
-                </a>
-              ) : (
-                body
-              )}
-            </article>
-          );
-        })}
-      </div>
-    </section>
+    <Section id={id} tone="light">
+      <Container>
+        {title && (
+          <h2 class="features__title" data-reveal>
+            {title}
+          </h2>
+        )}
+        <Carousel
+          id={carouselId}
+          label={carouselLabel}
+          prevLabel={text.carousel.prev}
+          nextLabel={text.carousel.next}
+          class="features__carousel"
+        >
+          {items.map((item, index) => {
+            const variant = variantOf(index);
+            // Подпись слайда «N из M» не зависит от языка и не требует новых строк словаря.
+            const slideLabel = `${index + 1} / ${items.length}`;
+            const Tag = item.href ? 'a' : 'article';
+            return (
+              <Tag
+                href={item.href ?? undefined}
+                class:list={['feature', `feature--${variant}`, item.href && 'feature--link']}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={slideLabel}
+                data-reveal
+              >
+                {variant === 'photo' && (
+                  <div class="feature__media">
+                    {media ? (
+                      <img
+                        src={media.url}
+                        alt={media.alt ?? ''}
+                        width="1200"
+                        height="630"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span class="feature__fallback">
+                        <Figure name="rocket" size="72px" />
+                      </span>
+                    )}
+                  </div>
+                )}
+                <div class="feature__body">
+                  <span class="feature__index" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <h3 class="feature__title">{item.title}</h3>
+                  {item.text && <p class="feature__text">{item.text}</p>}
+                </div>
+              </Tag>
+            );
+          })}
+        </Carousel>
+      </Container>
+    </Section>
   )
 }
+
+<style>
+  .features__title {
+    max-width: 22ch;
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: var(--text-h2--font-weight);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .features__carousel {
+    margin-top: 2rem;
+  }
+
+  /*
+   * На широком экране карточки чуть шире трети контейнера: третья срезается краем,
+   * как в референсе, и лента остаётся листаемой даже при трёх слайдах.
+   * На меньших ширинах ширину держит сам ui/Carousel (1.15 карточки, design.md D10).
+   * Правило глобальное по имени блока: корень трека рендерит ui/Carousel, и scope-атрибут
+   * родителя на него не попадает.
+   */
+  @media (min-width: 64rem) {
+    :global(.features__carousel .carousel-track) {
+      --carousel-item: calc((100% - 2 * var(--grid-gap)) / 2.8);
+    }
+  }
+
+  /* Карточка слайда: общий каркас, вид задаёт модификатор по индексу. */
+  .feature {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 17rem;
+    padding: clamp(1.25rem, 2vw, 1.75rem);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    transition:
+      transform var(--transition-base),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-base);
+  }
+
+  /* Фото-карточка держит собственные пропорции: подложка не прыгает без картинки. */
+  .feature--photo {
+    aspect-ratio: 4 / 3;
+    color: var(--paper);
+    background: linear-gradient(155deg, var(--sand), var(--cocoa-800) 70%);
+  }
+
+  .feature--photo::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: linear-gradient(to top, color-mix(in srgb, var(--cocoa-950) 82%, transparent), transparent 72%);
+    pointer-events: none;
+  }
+
+  .feature--cocoa {
+    color: var(--paper);
+    background-color: var(--cocoa-900);
+    border: 1px solid var(--cocoa-800);
+    box-shadow: var(--shadow-cocoa);
+  }
+
+  .feature--light {
+    color: var(--ink);
+    background-color: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-1);
+  }
+
+  .feature__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .feature__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Fallback без фото: пиктограмма по центру тёплой заливки (design.md D11). */
+  .feature__fallback {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: var(--cocoa-900);
+  }
+
+  .feature__body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .feature__index {
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .feature--photo .feature__index,
+  .feature--cocoa .feature__index {
+    color: var(--sand);
+  }
+
+  .feature--light .feature__index {
+    color: var(--terracotta-ink);
+  }
+
+  .feature__title {
+    font-size: var(--text-h3);
+    font-weight: var(--text-h3--font-weight);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .feature__text {
+    font-size: var(--text-small);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .feature--photo .feature__text,
+  .feature--cocoa .feature__text {
+    color: var(--sand);
+  }
+
+  .feature--light .feature__text {
+    color: var(--ink-muted);
+  }
+
+  /* Ссылка-карточка поднимается тенью, текст ведёт себя как ссылка. */
+  .feature--link:hover {
+    transform: translateY(-2px);
+  }
+
+  .feature--link:hover .feature__title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .feature--link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* На какао-карточке кольцо берёт светлый токен: тёмная обводка там не видна. */
+  .feature--cocoa:focus-visible,
+  .feature--photo:focus-visible {
+    outline-color: var(--ring-on-cocoa);
+  }
+</style>

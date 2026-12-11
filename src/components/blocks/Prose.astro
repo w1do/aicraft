@@ -1,5 +1,12 @@
 ---
+/**
+ * Проза страницы (design.md D5): markdown-тело записи в светлой секции и
+ * контейнере --container-max; читаемую ширину держит внутренний столбец,
+ * а не собственный max-w-6xl блока. HTML санитизируется в renderMarkdown.
+ */
 import { renderMarkdown } from '../../lib/content/markdown';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
 
 interface Props {
   /** Markdown-раздел тела страницы: HTML санитизируется в renderMarkdown. */
@@ -8,14 +15,25 @@ interface Props {
   class?: string;
 }
 
-const { markdown, id, class: className = '' } = Astro.props;
+const { markdown, id, class: className } = Astro.props;
 const html = renderMarkdown(markdown);
 ---
 
 {
   html && (
-    <section id={id} class={`mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 ${className}`} data-reveal>
-      <div class="prose-landing" set:html={html} />
-    </section>
+    <Section id={id} tone="light" class={className} data-reveal>
+      <Container>
+        <div class="prose-column">
+          <div class="prose-landing" set:html={html} />
+        </div>
+      </Container>
+    </Section>
   )
 }
+
+<style>
+  .prose-column {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+</style>

@@ -1,8 +1,15 @@
 ---
-import { PANEL_URL } from 'astro:env/server';
-import RegisterCta from '../islands/RegisterCta';
-import LeadPopup from '../islands/LeadPopup';
+/**
+ * Каналы платформы (#channels) — блок «нам доверяют» по референсу (design.md D5):
+ * заголовок по центру и сетка белых карточек с границей --line. Чужих логотипов и цифр,
+ * которых нет в данных, здесь нет: метка канала — наши буквенные инициалы, остальной
+ * текст приходит из CMS. Сетка 4×2 на ≥1024, 2×4 ниже, одна колонка на <640; при < 8
+ * карточках колонки раскладываются по auto-fit, чтобы ряд не расползался.
+ * Ширину и вертикальный ритм держит Section (design.md D4): своих max-w и py нет.
+ */
 import { uiText, type ChannelCard, type Locale } from '../../lib/slots';
+import Card from '../ui/Card.astro';
+import Section from '../ui/Section.astro';
 
 interface Item extends ChannelCard {
   href: string;
@@ -20,77 +27,165 @@ interface Props {
 const { locale, title = null, items, id = 'channels', showLiveBadge = false } = Astro.props;
 const text = uiText(locale);
 
+// Инициалы вместо брендовых логотипов: чужие ассеты не копируются (design.md D11).
 const icons: Record<string, string> = {
   telegram: 'TG',
   max: 'MAX',
   avito: 'AV',
   api: 'API',
 };
+
+// Меньше двух рядов — карточки одной ширины по auto-fit, а не рваный 4-колоночный ряд.
+const autoFit = items.length < 8;
 ---
 
 {
   items.length > 0 && (
-    <section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+    <Section id={id} tone="light">
       {title && (
-        <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl" data-reveal>
+        <h2 class="channels__title" data-reveal>
           {title}
         </h2>
       )}
-      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class:list={['channels__grid', autoFit && 'channels__grid--auto']}>
         {items.map((item) => (
-          <article class="card-light flex h-full flex-col rounded-2xl p-5" data-reveal>
-            <div class="flex items-center gap-3">
-              <span class="grid size-10 place-items-center rounded-xl bg-white/5 text-xs font-semibold tracking-tight text-primary">
-                {icons[item.icon ?? ''] ?? (item.icon ?? '').slice(0, 3).toUpperCase()}
+          <Card as="li" variant="light" class="relative flex flex-col gap-3 p-5" data-reveal>
+            <div class="channels__head">
+              <span class="channels__icon" aria-hidden="true">
+                {icons[item.icon ?? ''] ?? (item.icon ?? item.slug).slice(0, 3).toUpperCase()}
               </span>
-              <div class="min-w-0">
-                <h3 class="truncate text-base font-medium">
-                  <a href={item.href} class="transition hover:text-primary">
-                    {item.title}
-                  </a>
-                </h3>
-                <p class="text-xs text-muted-foreground">
-                  {item.status === 'soon' ? text.channelSoon : showLiveBadge ? text.channelLive : item.slug}
-                </p>
-              </div>
-              {item.status === 'soon' && (
-                <span class="ml-auto rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning">
-                  {text.channelSoon}
-                </span>
-              )}
-            </div>
-            {item.lead && (
-              <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{item.lead}</p>
-            )}
-            <div class="mt-auto flex items-center gap-2 pt-4">
-              <a
-                href={item.href}
-                class="rounded-full border border-white/15 px-3 py-1.5 text-xs text-muted-foreground transition hover:border-white/35 hover:text-foreground"
-                data-cta={`channel-card-${item.slug}`}
-              >
-                {text.blog.readMore}
-              </a>
-              {item.cta === 'waitlist' ? (
-                <LeadPopup
-                  client:visible
-                  locale={locale}
-                  intent="waitlist"
-                  label={text.waitlist}
-                  source={`channel:${item.slug}`}
-                />
+              <h3 class="channels__name">
+                <a class="channels__link" href={item.href} data-cta={`channel-card-${item.slug}`}>
+                  {item.title}
+                </a>
+              </h3>
+              {item.status === 'soon' ? (
+                <span class="channels__badge channels__badge--soon">{text.channelSoon}</span>
               ) : (
-                <RegisterCta
-                  client:visible
-                  locale={locale}
-                  label={text.cta}
-                  source={`channel:${item.slug}`}
-                  panelUrl={PANEL_URL}
-                />
+                showLiveBadge && <span class="channels__badge channels__badge--live">{text.channelLive}</span>
               )}
             </div>
-          </article>
+            {item.lead && <p class="channels__lead">{item.lead}</p>}
+          </Card>
         ))}
-      </div>
-    </section>
+      </ul>
+    </Section>
   )
 }
+
+<style>
+  .channels__title {
+    max-width: 24ch;
+    margin-inline: auto;
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--text-h2--line-height);
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .channels__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Ссылка растянута на всю карточку: кликается и заголовок, и пустое место вокруг. */
+  .channels__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .channels__link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border-radius: var(--radius-md);
+  }
+
+  .channels__head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .channels__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--cocoa-900);
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: var(--paper-warm);
+    border-radius: var(--radius-sm);
+  }
+
+  .channels__name {
+    margin-right: auto;
+    color: var(--ink);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .channels__badge {
+    display: inline-flex;
+    flex: none;
+    gap: 0.375rem;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.2;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .channels__badge--soon {
+    color: var(--warning);
+  }
+
+  .channels__badge--live::before {
+    width: 0.375rem;
+    height: 0.375rem;
+    content: '';
+    background: var(--success);
+    border-radius: var(--radius-pill);
+  }
+
+  .channels__lead {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  @media (min-width: 40rem) {
+    .channels__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .channels__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .channels__grid--auto {
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    }
+  }
+</style>

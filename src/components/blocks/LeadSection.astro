@@ -1,5 +1,13 @@
 ---
+/**
+ * Форма заявки (#lead, design.md D5): светлая карточка с тёплой тенью, слева —
+ * заголовок и подсказка, справа — остров LeadForm. Поля формы лежат на
+ * --paper-soft, действие — primary-пилюля; стили заданы здесь, чтобы карточка
+ * выглядела одинаково до и после гидрации острова.
+ */
 import LeadForm from '../islands/LeadForm';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
 import { uiText, type Locale } from '../../lib/slots';
 
 interface Props {
@@ -14,20 +22,94 @@ const { locale, title = null, text = null, source, id = 'lead' } = Astro.props;
 const copy = uiText(locale);
 ---
 
-<section id={id} class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-  <div class="card-light grid gap-8 rounded-3xl p-6 sm:p-10 lg:grid-cols-[1fr_0.9fr]" data-reveal>
-    <div>
-      <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{title || copy.lead.title}</h2>
-      <p class="mt-3 max-w-lg text-pretty text-sm leading-relaxed text-muted-foreground">
-        {text || copy.lead.text}
-      </p>
-      <ul class="mt-6 space-y-2 text-sm text-muted-foreground">
-        <li>— {copy.footer.about}</li>
-        <li>— {copy.nav.channels}: Telegram и REST API</li>
-      </ul>
+<Section id={id} tone="soft">
+  <Container>
+    <div class="lead-card" data-reveal>
+      <div class="lead-card__copy">
+        <h2 class="lead-card__title">{title || copy.lead.title}</h2>
+        <p class="lead-card__text">{text || copy.lead.text}</p>
+        <ul class="lead-card__list">
+          <li>— {copy.footer.about}</li>
+          <li>— {copy.nav.channels}: Telegram и REST API</li>
+        </ul>
+      </div>
+      <div class="lead-card__form">
+        <LeadForm client:visible variant="footer" locale={locale} source={source} />
+      </div>
     </div>
-    <div class="flex items-center">
-      <LeadForm client:visible variant="footer" locale={locale} source={source} />
-    </div>
-  </div>
-</section>
+  </Container>
+</Section>
+
+<style>
+  /* Белая карточка на тёплой подложке секции: граница --line + мягкая тень. */
+  .lead-card {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    background-color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-2);
+  }
+
+  @media (min-width: 64rem) {
+    .lead-card {
+      grid-template-columns: 1fr 0.9fr;
+      align-items: start;
+    }
+  }
+
+  .lead-card__title {
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: var(--text-h2--font-weight);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .lead-card__text {
+    max-width: 34ch;
+    margin-top: 0.75rem;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-wrap: pretty;
+  }
+
+  .lead-card__list {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  /* Поля острова: тёплая подложка --paper-soft и граница --line-strong. */
+  .lead-card__form :global(input),
+  .lead-card__form :global(textarea) {
+    min-height: 2.75rem;
+    background-color: var(--paper-soft);
+    border-color: var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .lead-card__form :global(input:focus),
+  .lead-card__form :global(textarea:focus) {
+    border-color: var(--ring);
+  }
+
+  /* Действие формы — primary-пилюля, как у остальных кнопок светлой темы. */
+  .lead-card__form :global(button[type='submit']) {
+    min-height: 2.75rem;
+    color: var(--primary-foreground);
+    font-weight: 500;
+    background-color: var(--primary);
+    border-radius: var(--radius-pill);
+  }
+
+  .lead-card__form :global(button[type='submit']:hover) {
+    background-color: var(--primary-hover);
+  }
+</style>

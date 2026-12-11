@@ -88,6 +88,8 @@ export interface UiText {
   channelLive: string;
   waitlist: string;
   cta: string;
+  /** Короткая подсказка какао-секции ниш (design.md D5): текст рядом с белой пилюлей. */
+  nichesNote: string;
   /** Prompt card hero (design.md D6): подписи поля, трёх чипсов и пилюли. */
   prompt: {
     channel: string;
@@ -101,6 +103,8 @@ export interface UiText {
   lead: { title: string; text: string };
   footer: { about: string; rights: string };
   breadcrumbs: { home: string };
+  /** Стрелки каруселей (design.md D8.5): подписи кнопок для скринридера. */
+  carousel: { prev: string; next: string };
   blog: { title: string; next: string; prev: string; empty: string; related: string; toc: string; readMore: string };
 }
 
@@ -124,6 +128,7 @@ export const UI: Record<Locale, UiText> = {
     channelLive: 'Работает',
     waitlist: 'В лист ожидания',
     cta: 'Создать своего бота',
+    nichesNote: 'Выберите нишу — сценарий соберём под ваш бизнес.',
     prompt: {
       channel: 'Канал',
       niche: 'Ниша',
@@ -138,6 +143,7 @@ export const UI: Record<Locale, UiText> = {
     },
     footer: { about: 'Ассистент отвечает клиентам по вашим документам и собирает заявки.', rights: 'Все права защищены.' },
     breadcrumbs: { home: 'Ассистент' },
+    carousel: { prev: 'Назад', next: 'Вперёд' },
     blog: {
       title: 'Блог',
       next: 'Дальше',
@@ -167,6 +173,7 @@ export const UI: Record<Locale, UiText> = {
     channelLive: 'Live',
     waitlist: 'Join waitlist',
     cta: 'Create your bot',
+    nichesNote: 'Pick your industry — we build the scenario around your business.',
     prompt: {
       channel: 'Channel',
       niche: 'Industry',
@@ -181,6 +188,7 @@ export const UI: Record<Locale, UiText> = {
     },
     footer: { about: 'The assistant answers customers from your documents and collects leads.', rights: 'All rights reserved.' },
     breadcrumbs: { home: 'Assistant' },
+    carousel: { prev: 'Back', next: 'Next' },
     blog: {
       title: 'Blog',
       next: 'Next',
@@ -561,8 +569,8 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
   hub: [
     { section: 'hero', component: 'blocks/Hero', fields: ['title', 'body#lead'] },
     { section: 'channels', component: 'blocks/ChannelCards', fields: ['collection:channels'] },
-    { section: 'demo', component: 'blocks/DemoSection', fields: [] },
     { section: 'niches', component: 'blocks/NicheCards', fields: ['collection:niches'] },
+    { section: 'demo', component: 'blocks/DemoSection', fields: [] },
     { section: 'body', component: 'blocks/Prose', fields: ['body'] },
     { section: 'steps', component: 'blocks/Steps', fields: ['body#steps'] },
     { section: 'faq', component: 'blocks/Faq', fields: ['body#faq'] },

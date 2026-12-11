@@ -24,6 +24,8 @@ const source = 'hub';
 const channelChoices = channels.map((card) => ({ value: card.slug, label: card.title }));
 const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title }));
 ---
+{/* Порядок секций — как в референсе (design.md D5, задача 5.9): Hero → #channels → #niches
+    → #demo → проза → #steps → #section-faq → #cta → #lead. Секция без данных не рендерится. */}
 
 <Hero
   locale={locale}
@@ -40,9 +42,15 @@ const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title
 
 <ChannelCards locale={locale} title={text.sections.channels} items={channels} id="channels" />
 
-<DemoSection locale={locale} />
+<NicheCards
+  locale={locale}
+  title={text.sections.niches}
+  items={niches}
+  id="niches"
+  ctaText={content.ctaText}
+/>
 
-<NicheCards locale={locale} title={text.sections.niches} items={niches} id="niches" />
+<DemoSection locale={locale} />
 
 <Prose markdown={content.body} />
 

@@ -184,7 +184,7 @@ describe('секции шаблонов', () => {
   it('держит фиксированный порядок секций из реестра', () => {
     const order = templateSections('hub').map((spec) => spec.section);
 
-    expect(order).toEqual(['hero', 'channels', 'demo', 'niches', 'body', 'steps', 'faq', 'cta', 'lead']);
+    expect(order).toEqual(['hero', 'channels', 'niches', 'demo', 'body', 'steps', 'faq', 'cta', 'lead']);
   });
 
   it('каждая секция реестра указывает компонент и поля API', () => {
