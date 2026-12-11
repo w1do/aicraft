@@ -69,6 +69,8 @@
   --primary-hover: #123f9c;
   --primary-active: #0e3380;
   --primary-fg: #ffffff; /* текст на primary */
+  /* Светлый стоп градиента акцента H1 (design.md D2): на --page 3.75:1 — только кегль ≥ 24px. */
+  --accent-from: #4a7bd8;
   /* Заливки outline-кнопки (D5): синий акцента с прозрачностью, hex в компонентах не нужен. */
   --primary-soft: rgb(26 83 198 / 0.06); /* hover outline */
   --primary-soft-strong: rgb(26 83 198 / 0.12); /* active outline */

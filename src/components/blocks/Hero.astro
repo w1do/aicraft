@@ -202,10 +202,10 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     text-wrap: balance;
   }
 
-  /* Акцентная часть заголовка: градиент из двух синих токенов. */
+  /* Акцентная часть заголовка: градиент из двух синих токенов (design.md D2). */
   .hero__accent {
     color: var(--primary);
-    background-image: linear-gradient(90deg, var(--primary), var(--primary-hover));
+    background-image: linear-gradient(90deg, var(--accent-from) 0%, var(--primary) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;

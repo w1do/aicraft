@@ -151,16 +151,12 @@ const tall = items.length > 2;
     text-wrap: balance;
   }
 
+  /* Цвет наследуется от плитки: белый на --primary (6.78:1), ink на --paper (17.83:1). */
   .feature__text {
     color: inherit;
     font-size: var(--text-small);
     line-height: 1.55;
     text-wrap: pretty;
-    opacity: 0.88;
-  }
-
-  .feature--light .feature__text {
-    opacity: 1;
   }
 
   /* Кластер иконок внизу акцентной плитки: декоративный приём ориентира. */
