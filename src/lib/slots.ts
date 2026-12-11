@@ -535,7 +535,6 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
     { section: 'body', component: 'blocks/Prose', fields: ['body'] },
     { section: 'benefits', component: 'blocks/FeaturesGrid', fields: ['benefits'] },
     { section: 'steps', component: 'blocks/Steps', fields: ['steps'] },
-    { section: 'features', component: 'blocks/FeaturesGrid', fields: ['features:channels'] },
     { section: 'crosses', component: 'blocks/RelatedLinks', fields: ['combos.channel'] },
     { section: 'faq', component: 'blocks/Faq', fields: ['faq'] },
     { section: 'cta', component: 'blocks/CtaStrip', fields: ['cta_text'] },
