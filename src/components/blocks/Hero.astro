@@ -80,9 +80,15 @@ const showCover = cover !== null && !hasSteps;
     </Sticker>
   </div>
 
+  <!-- Левая пара как в референсе: «светофор» и рукописная плашка в рамке с ручками. -->
   <div class="hero__decor hero__decor--traffic" aria-hidden="true">
-    <Sticker x="4.5%" y="27%" rotate={-7} delay={400}>
-      <TrafficPill dots={4} />
+    <Sticker x="7.5%" y="25%" rotate={-7} delay={400}>
+      <span class="hero__frame hero__frame--left">
+        <TrafficPill dots={4} />
+        <SelectionFrame>
+          <HandwrittenTag label={text.brand} rotate={-6} />
+        </SelectionFrame>
+      </span>
     </Sticker>
   </div>
 
@@ -101,7 +107,6 @@ const showCover = cover !== null && !hasSteps;
   <div class="hero__decor hero__decor--frame" aria-hidden="true">
     <Sticker x="93%" y="34%" rotate={-4} delay={900}>
       <span class="hero__frame">
-        <HandwrittenTag label={text.brand} rotate={-6} />
         <SelectionFrame>
           <Figure name="rocket" size="84px" />
         </SelectionFrame>
@@ -294,8 +299,12 @@ const showCover = cover !== null && !hasSteps;
     align-items: flex-end;
   }
 
+  .hero__frame--left {
+    align-items: flex-start;
+  }
+
   .hero__frame :global(.selection-frame) {
-    padding: 0.75rem;
+    padding: 0.5rem 0.75rem;
     background: var(--paper);
   }
 

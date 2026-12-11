@@ -42,7 +42,10 @@ const formatDate = (value: string | null): string => {
 <article class="mx-auto w-full max-w-3xl px-4 pt-8 sm:px-6">
   <header data-reveal>
     {category && (
-      <a href={category.href} class="text-xs uppercase tracking-[0.16em] text-terracotta-ink transition hover:text-cocoa-950">
+      <a
+        href={category.href}
+        class="inline-flex min-h-11 items-center text-sm uppercase tracking-[0.16em] text-terracotta-ink transition hover:text-cocoa-950"
+      >
         {category.name}
       </a>
     )}

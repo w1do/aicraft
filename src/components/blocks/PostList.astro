@@ -56,15 +56,19 @@ const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
             )}
             <div class="flex h-full flex-col p-5">
               {item.categoryLabel && (
-                <p class="text-xs uppercase tracking-[0.14em] text-terracotta-ink">{item.categoryLabel}</p>
+                <p class="text-sm uppercase tracking-[0.14em] text-terracotta-ink">{item.categoryLabel}</p>
               )}
               <h2 class="mt-2 text-base font-semibold leading-snug">
-                <a href={item.href} class="transition hover:text-terracotta-ink" data-cta={`post-${item.slug}`}>
+                <a
+                  href={item.href}
+                  class="post-card__link transition hover:text-terracotta-ink"
+                  data-cta={`post-${item.slug}`}
+                >
                   {item.title}
                 </a>
               </h2>
               {item.lead && <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{item.lead}</p>}
-              <p class="mt-auto pt-4 text-xs text-ink-muted">{formatDate(item.publishedAt)}</p>
+              <p class="mt-auto pt-4 text-sm text-ink-muted">{formatDate(item.publishedAt)}</p>
             </div>
           </article>
         ))}
@@ -97,3 +101,12 @@ const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
     )
   }
 </section>
+
+<style>
+  /* Заголовок-ссылка карточки — цель не ниже 44px даже в одну строку. */
+  .post-card__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>

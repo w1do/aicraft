@@ -48,9 +48,48 @@ function injectFlowStyles(): void {
   if (document.querySelector('style[data-flow-styles]')) return;
   const style = document.createElement('style');
   style.dataset['flowStyles'] = '';
-  style.textContent = flowStyles;
+  style.textContent = flowStyles + FLOW_OVERRIDES;
   document.head.append(style);
 }
+
+/**
+ * Правки библиотечных контролов после её CSS (design.md D4, checklist 24–25):
+ * кнопки зума — 44×44 с радиусом 12px, подпись React Flow — читаемая и кликабельная
+ * на 44px по высоте без сдвига текста (padding + отрицательный margin), ссылка
+ * остаётся: атрибуция — требование лицензии.
+ */
+const FLOW_OVERRIDES = `
+.react-flow__controls {
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-1);
+}
+.react-flow__controls-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  max-width: none;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.react-flow__controls-button:last-child { border-bottom: 0; }
+.react-flow__controls-button:hover { background: var(--paper-warm); }
+.react-flow__controls-button svg { width: 1rem; height: 1rem; fill: var(--ink); }
+.react-flow__attribution { padding: 0; background: var(--paper-soft); }
+.react-flow__attribution a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: -0.75rem -0.5rem -0.75rem 0;
+  padding-inline: 0.5rem;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+`;
 
 injectFlowStyles();
 
@@ -120,11 +159,11 @@ function ScenarioNodeView({ data, selected }: NodeProps<ScenarioNode>) {
       }`}
     >
       <Handle type="target" position={Position.Left} className="!h-2 !w-2 !border-0 !bg-line-strong" />
-      <span className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-ink-muted">
+      <span className="flex items-center gap-2 text-sm uppercase tracking-wide text-ink-muted">
         <span className={`h-1.5 w-1.5 rounded-full ${NODE_ACCENT[data.kind]}`} />
         {data.label}
       </span>
-      <p className="mt-1 text-xs leading-snug text-ink-muted">{data.hint}</p>
+      <p className="mt-1 text-sm leading-snug text-ink-muted">{data.hint}</p>
       <Handle type="source" position={Position.Right} className="!h-2 !w-2 !border-0 !bg-primary" />
     </div>
   );
@@ -181,13 +220,13 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
       className={`flex h-[440px] w-full flex-col overflow-hidden rounded-md border border-line bg-paper ${FLOW_THEME}`}
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-ink-muted">{t.paletteTitle}</span>
+        <span className="text-sm uppercase tracking-[0.14em] text-ink-muted">{t.paletteTitle}</span>
         {PALETTE_KINDS.map((kind) => (
           <button
             key={kind}
             type="button"
             onClick={() => addNode(kind)}
-            className="inline-flex min-h-9 items-center rounded-pill border border-line-strong px-3 text-xs text-ink-muted transition hover:border-ink/25 hover:bg-paper-soft hover:text-ink"
+            className="inline-flex min-h-11 items-center rounded-pill border border-line-strong px-3 text-sm text-ink-muted transition hover:border-ink/25 hover:bg-paper-soft hover:text-ink"
           >
             + {t.nodes[kind]}
           </button>
@@ -195,7 +234,7 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
         <button
           type="button"
           onClick={reset}
-          className="ml-auto inline-flex min-h-9 items-center rounded-pill border border-line-strong px-3 text-xs text-ink-muted transition hover:border-ink/25 hover:bg-paper-soft hover:text-ink"
+          className="ml-auto inline-flex min-h-11 items-center rounded-pill border border-line-strong px-3 text-sm text-ink-muted transition hover:border-ink/25 hover:bg-paper-soft hover:text-ink"
         >
           ↺ {t.reset}
         </button>
@@ -221,7 +260,7 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
         </ReactFlow>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 text-[11px] text-ink-muted">
+      <div className="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 text-sm text-ink-muted">
         <div className="flex items-center gap-1" role="group" aria-label={t.hint}>
           {(['wait', 'continue'] as const).map((kind) => (
             <button
@@ -229,7 +268,7 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
               type="button"
               aria-pressed={edgeKind === kind}
               onClick={() => setEdgeKind(kind)}
-              className={`inline-flex min-h-9 items-center rounded-pill px-3 transition ${
+              className={`inline-flex min-h-11 items-center rounded-pill px-3 transition ${
                 edgeKind === kind
                   ? 'bg-primary font-semibold text-primary-foreground'
                   : 'border border-line-strong hover:border-ink/25 hover:bg-paper-soft hover:text-ink'

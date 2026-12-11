@@ -14,7 +14,7 @@ export function DemoSkeleton({ label }: DemoSkeletonProps) {
       aria-busy="true"
       aria-live="polite"
     >
-      <span className="text-xs uppercase tracking-wide text-ink-muted">{label}</span>
+      <span className="text-sm uppercase tracking-wide text-ink-muted">{label}</span>
       <div className="grid flex-1 content-center gap-3 sm:grid-cols-2">
         {[0, 1, 2, 3].map((index) => (
           <div

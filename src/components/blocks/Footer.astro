@@ -52,12 +52,10 @@ const text = uiText(locale);
       }
     </nav>
 
+    {/* Заголовок и текст формы уже рисует LeadForm: своя копия «Обсудим вашего
+        ассистента» дублировала секцию #lead прямо над подвалом. */}
     <div class="card-light rounded-lg p-5 text-ink sm:p-6 md:col-span-2 lg:col-span-1">
-      <p class="text-sm font-medium text-ink">{text.lead.title}</p>
-      <p class="mt-1 text-sm leading-relaxed text-ink-muted">{text.lead.text}</p>
-      <div class="mt-4">
-        <LeadForm client:visible variant="footer" locale={locale} source="footer" />
-      </div>
+      <LeadForm client:visible variant="footer" locale={locale} source="footer" />
     </div>
   </Container>
 </footer>

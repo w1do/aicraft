@@ -41,7 +41,7 @@ const loginLink =
      containing block, и drawer с position: fixed выпал бы из координат вьюпорта. -->
 <header class="site-header sticky top-0 z-40 border-b border-line" data-site-header>
   <Container class="flex flex-wrap items-center gap-2 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
-    <a href={hubPath(locale)} class="flex shrink-0 items-center gap-2 text-ink" data-cta="header-home">
+    <a href={hubPath(locale)} class="flex min-h-11 shrink-0 items-center gap-2 text-ink" data-cta="header-home">
       <SparkLogo size="md" class="text-primary" />
       <span class="text-base font-semibold tracking-tight">{brand}</span>
     </a>

@@ -42,7 +42,7 @@ export function Field({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
+      <label htmlFor={id} className="block text-sm font-medium uppercase tracking-wide text-ink-muted">
         {label}
       </label>
       {multiline ? (
@@ -72,11 +72,11 @@ export function Field({
         />
       )}
       {error ? (
-        <p id={`${id}-error`} className="mt-1 text-xs text-destructive">
+        <p id={`${id}-error`} className="mt-1 text-sm text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-ink-muted">
+        <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
           {hint}
         </p>
       ) : null}

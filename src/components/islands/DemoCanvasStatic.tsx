@@ -14,18 +14,18 @@ const ORDER: readonly ScenarioNodeKind[] = ['start', 'reply', 'capture', 'operat
 function NodeCard({ kind, label, hint }: { kind: ScenarioNodeKind; label: string; hint: string }) {
   return (
     <div className="rounded-sm border border-line bg-paper px-3 py-1.5 shadow-1">
-      <span className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-ink-muted">
+      <span className="flex items-center gap-2 text-sm uppercase tracking-wide text-ink-muted">
         <span className={`h-1.5 w-1.5 rounded-full ${NODE_ACCENT[kind]}`} />
         {label}
       </span>
-      <p className="mt-1 text-xs leading-snug text-ink-muted">{hint}</p>
+      <p className="mt-1 text-sm leading-snug text-ink-muted">{hint}</p>
     </div>
   );
 }
 
 function Connector({ label }: { label: string }) {
   return (
-    <div className="ml-3 flex items-center gap-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+    <div className="ml-3 flex items-center gap-2 py-0.5 text-sm uppercase tracking-[0.14em] text-ink-muted">
       <span className="h-5 w-px bg-line-strong" />
       {label}
     </div>
@@ -38,6 +38,7 @@ export default function DemoCanvasStatic({ locale }: DemoCanvasStaticProps) {
   return (
     <section
       aria-label={t.title}
+      tabIndex={0}
       className="h-[440px] w-full overflow-y-auto overscroll-contain rounded-md border border-line bg-paper-soft p-3"
     >
       <ol className="flex flex-col">
@@ -46,7 +47,7 @@ export default function DemoCanvasStatic({ locale }: DemoCanvasStaticProps) {
             <NodeCard kind={kind} label={t.nodes[kind]} hint={t.nodeHints[kind]} />
             {kind === 'reply' ? (
               <div className="mt-1.5 ml-3 border-l border-dashed border-line-strong pl-3">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-ink-muted">{t.legendContinue}</span>
+                <span className="text-sm uppercase tracking-[0.14em] text-ink-muted">{t.legendContinue}</span>
                 <div className="mt-1">
                   <NodeCard kind="fallback" label={t.nodes.fallback} hint={t.nodeHints.fallback} />
                 </div>
@@ -56,7 +57,7 @@ export default function DemoCanvasStatic({ locale }: DemoCanvasStaticProps) {
           </li>
         ))}
       </ol>
-      <p className="mt-2 text-xs text-ink-muted">{t.mobileHint}</p>
+      <p className="mt-2 text-sm text-ink-muted">{t.mobileHint}</p>
     </section>
   );
 }
