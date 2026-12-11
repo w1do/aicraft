@@ -61,7 +61,7 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
   <body class="flex min-h-dvh flex-col">
     <a class="skip-link" href="#content">{text.skip}</a>
     <Header locale={locale} nav={nav} localeSwitch={localeSwitch} />
-    <main id="content" class="flex-1">
+    <main id="content" class="site-main flex-1">
       <slot />
     </main>
     <Footer locale={locale} nav={nav} />

@@ -1,16 +1,19 @@
 ---
 /**
- * Шапка по референсу WeblyAI (design.md D5): светлая sticky-полоса с blur, слева
- * знак-«искра» и бренд, по центру навигация, справа «Войти» текстом на тот же
- * PANEL_URL, что и раньше (нового маршрута нет), primary-пилюля CTA и RU/EN.
- * Ниже lg навигация живёт в drawer'е: бургер — единственная точка входа, а без JS
- * остаётся обычный список ссылок, поэтому меню доступно всегда.
+ * Шапка (design.md D5, D13): 80px (60px ≤ 48rem), контейнер 1296, меню по центру
+ * 16/500, справа «Войти» на PANEL_URL, CTA md 48 и пилюля RU/EN. С JS шапка fixed
+ * и на первом экране прозрачная; при scrollY > 8 класс is-scrolled даёт белую заливку,
+ * тень --shadow-header и границу --line. Без JS она остаётся sticky в потоке и сразу
+ * белой — меню доступно всегда, контент не уезжает под неё.
+ * Ниже 64rem навигация живёт в полноэкранном drawer'е: бургер — единственная точка
+ * входа, focus-trap/Esc/inert/scroll-lock/aria-expanded прежние.
  */
 import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../islands/RegisterCta';
 import { uiText, type Locale } from '../../lib/slots';
 import { hubPath } from '../templates/links';
 import Container from '../ui/Container.astro';
+import Icon from '../ui/Icon.astro';
 import SparkLogo from '../ui/doodle/SparkLogo.astro';
 
 interface NavItem {
@@ -29,121 +32,128 @@ interface Props {
 
 const { locale, nav, localeSwitch, brand = uiText(locale).brand, ctaLabel = uiText(locale).cta } = Astro.props;
 const text = uiText(locale);
-
-// Пилюля RU/EN: в строке шапки от md, в drawer'е — строкой списка.
-const langPill =
-  'inline-flex h-11 items-center rounded-pill border border-line-strong px-3.5 text-sm font-medium text-ink-muted transition-colors duration-[var(--transition-fast)] hover:border-ink/25 hover:text-ink';
-const loginLink =
-  'hidden h-11 items-center rounded-pill px-3 text-sm font-medium text-ink-muted transition-colors duration-[var(--transition-fast)] hover:bg-paper-warm hover:text-ink md:inline-flex';
 ---
 
-<!-- Размытие нарисовано псевдоэлементом: backdrop-filter на самой шапке сделал бы её
-     containing block, и drawer с position: fixed выпал бы из координат вьюпорта. -->
-<header class="site-header sticky top-0 z-40 border-b border-line" data-site-header>
-  <Container class="flex flex-wrap items-center gap-2 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
-    <a href={hubPath(locale)} class="flex min-h-11 shrink-0 items-center gap-2 text-ink" data-cta="header-home">
-      <SparkLogo size="md" class="text-primary" />
-      <span class="text-base font-semibold tracking-tight">{brand}</span>
-    </a>
+<header class="site-header" data-site-header>
+  <Container>
+    <div class="site-header__bar">
+      <a href={hubPath(locale)} class="site-header__brand" data-cta="header-home">
+        <SparkLogo size="md" class="text-primary" />
+        <span class="site-header__wordmark">{brand}</span>
+      </a>
 
-    <div class="site-nav-shell">
-      <nav id="site-menu" class="site-nav" aria-label="main" data-site-menu>
-        <div class="site-nav__head">
-          <span class="text-sm font-semibold text-ink">{text.menu.label}</span>
-          <button type="button" class="site-nav__close" data-menu-close aria-label={text.menu.close}>
-            <svg
-              class="size-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="m6 6 12 12M18 6 6 18"></path>
-            </svg>
-          </button>
-        </div>
+      <div class="site-nav-shell">
+        <nav id="site-menu" class="site-nav" aria-label="main" data-site-menu>
+          <div class="site-nav__head">
+            <span class="site-nav__brand" aria-hidden="true">
+              <SparkLogo size="md" class="text-primary" />
+              <span class="site-header__wordmark">{brand}</span>
+            </span>
+            <button type="button" class="site-nav__close" data-menu-close aria-label={text.menu.close}>
+              <Icon name="close" />
+            </button>
+          </div>
 
-        <ul class="site-nav__list">
-          {
-            nav.map((item) => (
-              <li>
-                <a href={item.href} class="site-nav__link">
-                  {item.label}
+          <ul class="site-nav__list">
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={item.href} class="site-nav__link">
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="site-nav__meta">
+            <a href={PANEL_URL} class="site-nav__action site-nav__action--primary" data-cta="header-login">
+              {text.login}
+            </a>
+            {
+              localeSwitch && (
+                <a
+                  href={localeSwitch.href}
+                  hreflang={localeSwitch.label.toLowerCase()}
+                  title={localeSwitch.title}
+                  class="site-nav__action site-nav__action--outline"
+                >
+                  {localeSwitch.label}
                 </a>
-              </li>
-            ))
-          }
-        </ul>
+              )
+            }
+          </div>
+        </nav>
+      </div>
 
-        <div class="site-nav__meta">
-          <a href={PANEL_URL} class="site-nav__link" data-cta="header-login">{text.login}</a>
-          {
-            localeSwitch && (
-              <a
-                href={localeSwitch.href}
-                hreflang={localeSwitch.label.toLowerCase()}
-                title={localeSwitch.title}
-                class="site-nav__link"
-              >
-                {localeSwitch.label}
-              </a>
-            )
-          }
-        </div>
-      </nav>
-    </div>
-
-    <div class="ml-auto flex shrink-0 items-center gap-2 lg:ml-0 lg:justify-self-end">
-      {
-        localeSwitch && (
-          <a
-            href={localeSwitch.href}
-            hreflang={localeSwitch.label.toLowerCase()}
-            title={localeSwitch.title}
-            class:list={[langPill, 'hidden md:inline-flex']}
-          >
-            {localeSwitch.label}
-          </a>
-        )
-      }
-      <a href={PANEL_URL} class={loginLink} data-cta="header-login">{text.login}</a>
-      <RegisterCta client:visible locale={locale} label={ctaLabel} source="header" panelUrl={PANEL_URL} />
-      <button
-        type="button"
-        class="site-menu-toggle"
-        data-menu-toggle
-        aria-controls="site-menu"
-        aria-expanded="false"
-        aria-label={text.menu.label}
-      >
-        <svg
-          class="size-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          aria-hidden="true"
-          focusable="false"
+      <div class="site-header__actions">
+        {
+          localeSwitch && (
+            <a
+              href={localeSwitch.href}
+              hreflang={localeSwitch.label.toLowerCase()}
+              title={localeSwitch.title}
+              class="site-header__lang"
+            >
+              {localeSwitch.label}
+            </a>
+          )
+        }
+        <a href={PANEL_URL} class="site-header__login" data-cta="header-login">{text.login}</a>
+        <RegisterCta client:visible locale={locale} label={ctaLabel} source="header" panelUrl={PANEL_URL} />
+        <button
+          type="button"
+          class="site-menu-toggle"
+          data-menu-toggle
+          aria-controls="site-menu"
+          aria-expanded="false"
+          aria-label={text.menu.label}
         >
-          <path d="M4 7h16M4 12h16M4 17h16"></path>
-        </svg>
-      </button>
+          <svg
+            class="size-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </Container>
 </header>
 
 <script is:inline>
-  // Мобильное меню без острова и без зависимостей: инлайновый ванильный скрипт,
-  // поэтому бюджет островов не растёт. Без JS остаётся обычный список ссылок.
+  // Шапка и меню без острова и без зависимостей: один инлайновый ванильный скрипт,
+  // поэтому бюджет островов не растёт. Без JS остаётся sticky-шапка со списком ссылок.
   (() => {
     const header = document.querySelector('[data-site-header]');
-    const toggle = header?.querySelector('[data-menu-toggle]');
+    if (!header) return;
+
+    // Фон и тень появляются после восьми пикселей скролла; rAF склеивает серию событий.
+    let ticking = false;
+    const syncHeader = () => {
+      ticking = false;
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+    syncHeader();
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(syncHeader);
+      },
+      { passive: true },
+    );
+
+    const toggle = header.querySelector('[data-menu-toggle]');
     const panel = document.getElementById('site-menu');
-    if (!header || !toggle || !panel) return;
+    if (!toggle || !panel) return;
 
     const FOCUSABLE =
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -250,26 +260,113 @@ const loginLink =
 </script>
 
 <style>
-  /* Высота шапки держит --header-h: по ней считаются и scroll-margin-top якорей,
-     и отступ выезжающей панели. */
+  /* Высоту шапки держит --header-h: по ней считаются и отступ main, и scroll-margin-top. */
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
     min-height: var(--header-h);
+    border-bottom: 1px solid var(--line);
+    background-color: var(--paper);
+    transition:
+      background-color var(--transition-base),
+      border-color var(--transition-base),
+      box-shadow var(--transition-base);
   }
 
-  /* Стеклянная шапка по референсу: размытие живёт на псевдоэлементе, а не на самой
-     шапке, иначе backdrop-filter сделал бы её containing block для fixed-drawer'а. */
-  .site-header::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-color: color-mix(in srgb, var(--paper) 85%, transparent);
-    backdrop-filter: blur(24px);
+  /* С JS шапка висит над контентом: на первом экране прозрачная, после скролла белая.
+     Отступ контенту даёт html.js .site-main в global.css. */
+  :global(html.js) .site-header {
+    position: fixed;
+    inset-inline: 0;
+    border-bottom-color: transparent;
+    background-color: transparent;
   }
 
-  /* Обёртка drawer'а: на десктопе растворяется, и nav становится ячейкой сетки шапки. */
-  .site-nav-shell {
-    display: contents;
+  :global(html.js) .site-header.is-scrolled {
+    border-bottom-color: var(--line);
+    background-color: var(--paper);
+    box-shadow: var(--shadow-header);
+  }
+
+  /* Высота строки на 1px меньше header-h: нижняя граница рисуется на самой шапке,
+     и в border-box она входит в её min-height — так шапка ровно 80/60, без 81. */
+  .site-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    min-height: calc(var(--header-h) - 1px);
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+  }
+
+  .site-header__wordmark {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .site-header :where(a, button):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Действия справа: RU/EN-пилюля, «Войти», CTA-остров и бургер. */
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .site-header__lang,
+  .site-header__login {
+    display: none;
+    align-items: center;
+    min-height: 2.75rem;
+    border-radius: var(--radius-btn);
+    font-weight: 500;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .site-header__lang {
+    padding-inline: 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .site-header__lang:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .site-header__login {
+    padding-inline: 0.75rem;
+    color: var(--ink);
+    font-size: var(--text-body);
+  }
+
+  .site-header__login:hover {
+    color: var(--primary);
+  }
+
+  @media (min-width: 48rem) {
+    .site-header__lang,
+    .site-header__login {
+      display: inline-flex;
+    }
   }
 
   /* Без JS бургера нет: навигация ниже остаётся обычным списком ссылок. */
@@ -278,18 +375,18 @@ const loginLink =
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-btn);
     color: var(--ink);
     transition: background-color var(--transition-fast);
   }
 
   .site-menu-toggle:hover {
-    background-color: var(--paper-warm);
+    background-color: var(--tint);
   }
 
-  .site-header :where(a, button):focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+  /* Обёртка drawer'а: на десктопе растворяется, и nav становится ячейкой сетки шапки. */
+  .site-nav-shell {
+    display: contents;
   }
 
   .site-nav__list {
@@ -297,33 +394,37 @@ const loginLink =
     flex-direction: column;
     gap: 0.125rem;
     margin: 0;
-    padding: 0.25rem 0;
+    padding: 0;
     list-style: none;
   }
 
   .site-nav__link {
     display: flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding-inline: 0.875rem;
-    border-radius: var(--radius-pill);
-    color: var(--ink-muted);
-    font-size: var(--text-small);
-    transition:
-      color var(--transition-fast),
-      background-color var(--transition-fast);
+    min-height: 3.5rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+    font-size: 1.375rem;
+    font-weight: 500;
+    transition: color var(--transition-fast);
   }
 
   .site-nav__link:hover {
-    color: var(--ink);
-    background-color: var(--paper-soft);
+    color: var(--primary);
   }
 
-  .site-nav__head {
+  /* Голова и низ панели нужны только мобильному меню. */
+  .site-nav__head,
+  .site-nav__meta {
     display: none;
+  }
+
+  .site-nav__brand {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.5rem;
+    color: var(--ink);
   }
 
   .site-nav__close {
@@ -331,27 +432,53 @@ const loginLink =
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: var(--radius-pill);
-    color: var(--ink-muted);
-    transition:
-      color var(--transition-fast),
-      background-color var(--transition-fast);
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+    transition: background-color var(--transition-fast);
   }
 
   .site-nav__close:hover {
-    color: var(--ink);
-    background-color: var(--paper-soft);
+    background-color: var(--tint);
   }
 
-  .site-nav__meta {
+  /* Две кнопки мобильного меню: 56px на всю ширину, как в ориентире. */
+  .site-nav__action {
     display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--line);
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    border-radius: var(--radius-btn);
+    font-size: var(--text-body);
+    font-weight: 500;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
-  /* Узкие экраны: панель под строкой шапки — в потоке без JS, drawer'ом с JS. */
+  .site-nav__action--primary {
+    background-color: var(--primary);
+    color: var(--primary-fg);
+  }
+
+  .site-nav__action--primary:hover {
+    background-color: var(--primary-hover);
+  }
+
+  .site-nav__action--primary:active {
+    background-color: var(--primary-active);
+  }
+
+  .site-nav__action--outline {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+  }
+
+  .site-nav__action--outline:hover {
+    background-color: var(--primary-soft);
+  }
+
+  /* Узкие экраны: полноэкранная белая панель — в потоке без JS, drawer'ом с JS. */
   @media (max-width: 63.9375rem) {
     .site-nav {
       order: 3;
@@ -366,11 +493,8 @@ const loginLink =
        не увеличивает scrollWidth страницы. */
     :global(html.js) .site-nav-shell {
       position: fixed;
-      top: var(--header-h);
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 45;
+      inset: 0;
+      z-index: 110;
       display: block;
       overflow: hidden;
       pointer-events: none;
@@ -381,19 +505,15 @@ const loginLink =
          сразу) и с задержкой при закрытии — чтобы панель успела уехать. */
       --drawer-hide-delay: 240ms;
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
-      width: min(20rem, calc(100% - 3rem));
-      padding: 0.75rem 1rem 1.5rem;
+      gap: 1rem;
+      padding: 0 var(--gutter) 2rem;
       overflow-y: auto;
       overscroll-behavior: contain;
       background-color: var(--paper);
-      border-left: 1px solid var(--line);
-      box-shadow: var(--shadow-3);
+      box-shadow: var(--shadow-dropdown);
       visibility: hidden;
       opacity: 0;
       transform: translateX(100%);
@@ -421,41 +541,93 @@ const loginLink =
 
     :global(html.js) .site-nav__head {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: var(--header-h);
+    }
+
+    .site-nav__meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
     }
   }
 
   /* Десктоп: та же навигация встаёт в строку шапки, по центру сетки. */
   @media (min-width: 64rem) {
+    .site-header__bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    /* Ячейки 1fr не должны растягивать логотип и действия: кликабельной остаётся
+       только сама ссылка, а не вся колонка. */
+    .site-header__brand {
+      justify-self: start;
+    }
+
+    .site-header__actions {
+      margin-left: 0;
+      justify-self: end;
+    }
+
     .site-nav {
       width: 100%;
-      text-align: center;
     }
 
     .site-nav__list {
       flex-direction: row;
       justify-content: center;
-      padding: 0;
+      gap: 0.5rem;
     }
 
-    .site-nav__meta {
-      display: none;
+    /* Пункт 16/500 с полями по 16px: ширина меню как у ориентира, поэтому
+       центрированный блок не оставляет по краям пустых полос шире референса. */
+    .site-nav__link {
+      min-height: 2.75rem;
+      padding-inline: 1rem;
+      font-size: var(--text-body);
     }
   }
 </style>
 
 <style is:global>
-  /* Остров CTA рисует собственный <button> со старым радиусом: в шапке он —
-     primary-пилюля по референсу. Правка живёт только внутри .site-header. */
+  /* Остров CTA рисует собственный <button> со старым радиусом и тенью: в шапке он —
+     primary md 48 по референсу. Правка живёт только внутри .site-header. */
   .site-header [data-cta^='register:'] {
-    min-height: 2.75rem;
-    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    border-radius: var(--radius-btn);
     background-color: var(--primary);
-    color: var(--primary-foreground);
-    box-shadow: var(--shadow-1);
+    color: var(--primary-fg);
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1;
+    box-shadow: none;
     transition: background-color var(--transition-fast);
   }
 
   .site-header [data-cta^='register:']:hover {
     background-color: var(--primary-hover);
+  }
+
+  .site-header [data-cta^='register:']:active {
+    background-color: var(--primary-active);
+  }
+
+  /* На узком экране кнопка сжимается до 44 и sm-кегля: строка шапки 60px. */
+  @media (max-width: 63.9375rem) {
+    .site-header [data-cta^='register:'] {
+      min-height: 2.75rem;
+      padding-inline: 0.875rem;
+      font-size: var(--text-small);
+    }
   }
 </style>
