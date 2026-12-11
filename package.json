@@ -13,6 +13,9 @@
     "start": "node ./server.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check:islands": "node scripts/check-islands.mjs",
+    "lhci": "node scripts/lighthouse.mjs",
     "typecheck": "astro check"
   },
   "dependencies": {

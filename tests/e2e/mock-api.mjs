@@ -1,0 +1,539 @@
+#!/usr/bin/env node
+import http from 'node:http';
+
+/**
+ * Мок публичного API платформы для e2e и Lighthouse.
+ *
+ *   node tests/e2e/mock-api.mjs            # слушает 127.0.0.1:4631
+ *   PORT=4700 node tests/e2e/mock-api.mjs
+ *
+ * Отдаёт ровно те эндпоинты и в том конверте, которые читает лендинг:
+ * {data, meta} на успех и {error:{code,message,details,trace_id}} на отказ.
+ * Ключ проекта обязателен: без X-Api-Key ответ 401, как у платформы.
+ *
+ * Служебные ручки (их нет у платформы):
+ *   GET  /healthz  — готовность, Playwright ждёт её перед тестами;
+ *   GET  /__state  — режим, счётчики и принятые заявки/регистрации;
+ *   POST /__mode   — {mode:'ok'|'unavailable'|'rate_limited'};
+ *   POST /__reset  — режим ok и обнулённые счётчики.
+ *
+ * Режимы: unavailable — 503 c Retry-After на контентные GET; rate_limited — 429
+ * c Retry-After на заявки и регистрацию, остальное работает как обычно.
+ */
+
+const PORT = Number(process.env.PORT || process.env.E2E_MOCK_PORT || 4631);
+const HOST = process.env.HOST || '127.0.0.1';
+const API_KEY = process.env.E2E_API_KEY || 'pk_e2e_mock';
+const RETRY_AFTER_UNAVAILABLE = 17;
+const RETRY_AFTER_RATE_LIMIT = 5;
+
+const SITE = 'https://aicraft.agency';
+const COVER = `${SITE}/e2e/cover.svg`;
+const DESCRIPTION =
+  'Конструктор ботов с готовыми сценариями: подключите канал, опишите задачу и запустите автоматизацию.';
+
+const state = {
+  mode: 'ok',
+  requests: 0,
+  contentRequests: 0,
+  unauthorized: 0,
+  leads: [],
+  registers: [],
+  collects: 0,
+};
+
+// ── Фикстуры ─────────────────────────────────────────────────────────────────
+
+function seoFor(title, description, ogImage) {
+  return {
+    title,
+    description,
+    keywords: null,
+    canonical: null,
+    robots: 'index, follow',
+    og_title: null,
+    og_description: null,
+    og_image: ogImage,
+    twitter_card: null,
+    json_ld: null,
+  };
+}
+
+function entry(collection, slug, values, extra = {}) {
+  return {
+    id: extra.id ?? slug.length + 100,
+    collection,
+    title: extra.title ?? slug,
+    slug,
+    status: 'published',
+    published_at: '2026-02-01T10:00:00+00:00',
+    position: 0,
+    values: {
+      locale: 'ru',
+      route_slug: slug,
+      translation_group: slug,
+      ...values,
+    },
+    values_raw: {},
+    path: null,
+    url: null,
+    seo_title: extra.seoTitle ?? null,
+    seo_description: extra.seoDescription ?? null,
+  };
+}
+
+const CHANNELS = [
+  entry(
+    'channels',
+    'telegram',
+    {
+      h1: 'ИИ-ассистент в Telegram',
+      lead: 'Отвечает клиентам в вашем боте и передаёт заявки администратору в тот же чат.',
+      body: '## Что делает ассистент\n\nОтвечает на вопросы по документам проекта и собирает карточку клиента, когда тот готов к разговору.\n\n## Чем помогает\n\nРазгружает поддержку и сохраняет историю обращений.',
+      benefits:
+        '- **Запуск за вечер** — бот подключается по токену @BotFather.\n- **Заявки в чат** — карточка клиента приходит администратору.\n- **Ответы по документам** — база знаний из PDF и DOCX.',
+      steps: '1. Подключите бота к каналу\n2. Загрузите документы\n3. Соберите сценарий\n4. Отправьте бота клиентам',
+      faq: '### Сколько стоит?\n\nПервый бот бесплатно, дальше — по тарифу.\n\n### Нужен ли программист?\n\nНет: сценарий собирается в конструкторе.',
+      cover: { id: 11, url: '/e2e/cover.svg', alt: 'ИИ-ассистент в Telegram' },
+      cta_text: 'Создать своего бота',
+      channel_status: 'live',
+      icon: 'telegram',
+    },
+    { id: 1, title: 'Telegram', seoTitle: 'ИИ-ассистент в Telegram — AiCRAFT', seoDescription: DESCRIPTION },
+  ),
+  entry(
+    'channels',
+    'max',
+    {
+      h1: 'ИИ-ассистент в MAX',
+      lead: 'Канал MAX в разработке: оставьте контакт, и мы сообщим о запуске.',
+      body: '## Что готовим\n\nСценарии для MAX повторяют возможности Telegram: ответы по документам и сбор заявок.',
+      benefits:
+        '- **Тот же конструктор** — сценарий переносится без переделок.\n- **Ранний доступ** — участники листа ожидания подключатся первыми.',
+      steps: '1. Оставьте контакт\n2. Дождитесь письма о запуске\n3. Подключите канал',
+      faq: '### Когда запустится?\n\nВ закрытом бета-тесте канал уже работает.\n\n### Чем MAX отличается от Telegram?\n\nТолько способом доставки сообщений.',
+      cover: { id: 12, url: '/e2e/cover.svg', alt: 'ИИ-ассистент в MAX' },
+      cta_text: 'В лист ожидания',
+      channel_status: 'soon',
+      icon: 'max',
+    },
+    { id: 2, title: 'MAX', seoTitle: 'ИИ-ассистент в MAX — AiCRAFT', seoDescription: DESCRIPTION },
+  ),
+  // Канал без SEO-полей и обложки: страница живёт, но в noindex и не в sitemap.
+  entry(
+    'channels',
+    'api',
+    {
+      h1: 'ИИ-ассистент через REST API',
+      lead: 'Подключение по HTTP: тот же сценарий, но из вашей CRM.',
+      body: '## Что даёт API\n\nОтправка сообщений и приём заявок из внешних систем.',
+      benefits: '- **Любой язык** — обычный JSON по HTTP.\n- **Тот же сценарий** — один бот на все каналы.',
+      steps: '1. Получите токен\n2. Отправьте первое сообщение',
+      faq: '### Нужен ли SDK?\n\nНет, достаточно HTTP-клиента.\n\n### Есть ли лимиты?\n\nЛимиты задаются тарифом.',
+      cta_text: 'Создать своего бота',
+      channel_status: 'live',
+      icon: 'api',
+    },
+    { id: 3, title: 'REST API' },
+  ),
+];
+
+const NICHES = [
+  entry(
+    'niches',
+    'avtoservis',
+    {
+      h1: 'Ассистент для автосервиса',
+      lead: 'Записывает на диагностику, отвечает по прайсу и напоминает о техобслуживании.',
+      body: '## Задачи автосервиса\n\nКлиенты спрашивают про цены и свободные окна — ассистент отвечает сам и записывает на визит.',
+      benefits: '- **Меньше звонков** — типовые вопросы закрывает бот.\n- **Записи без ошибок** — заявка сразу попадает администратору.',
+      steps: '1. Загрузите прайс\n2. Опишите свободные окна\n3. Подключите канал',
+      faq: '### Работает с моим прайсом?\n\nДа, прайс загружается из таблицы.\n\n### Можно перевести на человека?\n\nДа, в любой момент диалога.',
+      scenarios: '- Запись на диагностику\n- Ответ по прайсу\n- Напоминание о ТО',
+      cover: { id: 21, url: '/e2e/cover.svg', alt: 'Ассистент для автосервиса' },
+      cta_text: 'Создать своего бота',
+    },
+    {
+      id: 21,
+      title: 'Автосервис',
+      seoTitle: 'ИИ-ассистент для автосервиса — AiCRAFT',
+      seoDescription: DESCRIPTION,
+    },
+  ),
+];
+
+const COMBOS = [
+  entry(
+    'combos',
+    'telegram-avtoservis',
+    {
+      channel: 'telegram',
+      niche: 'avtoservis',
+      h1: 'Ассистент для автосервиса в Telegram',
+      lead: 'Запись на диагностику и ответы по прайсу — прямо в боте Telegram.',
+      body: '## Как это работает\n\nКлиент пишет в бота, ассистент подбирает услугу по прайсу и предлагает свободное окно.',
+      benefits: '- **Без сайта** — запись идёт в чате.\n- **Прайс под рукой** — ответ со стоимостью услуги.',
+      steps: '1. Подключите Telegram\n2. Загрузите прайс\n3. Включите запись',
+      faq: '### Нужен ли отдельный номер?\n\nНет, хватает бота в Telegram.\n\n### Куда приходят записи?\n\nАдминистратору в чат.',
+      cover: { id: 31, url: '/e2e/cover.svg', alt: 'Ассистент для автосервиса в Telegram' },
+      cta_text: 'Создать своего бота',
+    },
+    { id: 31, title: 'Автосервис в Telegram', seoTitle: 'Ассистент автосервиса в Telegram — AiCRAFT', seoDescription: DESCRIPTION },
+  ),
+];
+
+const FEATURES = [
+  entry(
+    'features',
+    'baza-znaniy',
+    {
+      h1: 'База знаний из документов',
+      lead: 'Загрузите PDF, DOCX или таблицу — ассистент ответит по вашим правилам.',
+      body: '## Документы вместо промптов\n\nОтветы строятся по загруженным файлам, поэтому бот не выдумывает факты.',
+      benefits: '- **PDF и DOCX** — загрузка в один шаг.\n- **Обновление без кода** — документ меняется, ответы тоже.',
+      steps: '1. Загрузите документы\n2. Проверьте ответы на тестовых вопросах\n3. Опубликуйте сценарий',
+      faq: '### Сколько документов можно загрузить?\n\nДо 200 файлов на проект.\n\n### Что с персональными данными?\n\nДокументы хранятся только в вашем проекте.',
+      cover: { id: 41, url: '/e2e/cover.svg', alt: 'База знаний из документов' },
+      cta_text: 'Создать своего бота',
+    },
+    { id: 41, title: 'База знаний', seoTitle: 'База знаний из документов — AiCRAFT', seoDescription: DESCRIPTION },
+  ),
+];
+
+const COLLECTIONS = { channels: CHANNELS, niches: NICHES, combos: COMBOS, features: FEATURES };
+
+const HUB_PAGE = {
+  id: 100,
+  title: 'ИИ-ассистент для бизнеса',
+  slug: 'assistant',
+  body: [
+    'Лендинг конструктора ботов: подключите канал, опишите задачу и получайте заявки без программиста.',
+    '## Что входит',
+    'Ассистент отвечает по вашим документам, собирает заявки и передаёт сложные диалоги оператору.',
+    '## Как запустить',
+    '1. Подключите канал',
+    '2. Загрузите документы',
+    '3. Соберите сценарий',
+    '## Частые вопросы',
+    '### Сколько стоит?',
+    'Первый бот бесплатно, дальше — по тарифу.',
+    '### Нужен ли программист?',
+    'Нет: сценарий собирается в конструкторе.',
+  ].join('\n\n'),
+  locale: 'ru',
+  status: 'published',
+  published_at: '2026-01-20T10:00:00+00:00',
+  is_index: true,
+  path: '/pages/assistant',
+  url: null,
+  seo: seoFor('ИИ-ассистент для бизнеса — AiCRAFT', DESCRIPTION, COVER),
+};
+
+const CATEGORIES = [
+  {
+    id: 26,
+    name: 'Гайды',
+    name_translations: { ru: 'Гайды', en: 'Guides' },
+    slug: 'guides',
+    full_path: 'guides',
+    description: null,
+    parent_id: null,
+    position: 0,
+    is_index: true,
+    path: null,
+    url: null,
+    seo: null,
+    children: [],
+  },
+];
+
+function makePost({ id, slug, title, blocks, publishedAt }) {
+  return {
+    id,
+    title,
+    slug,
+    body: null,
+    locale: 'ru',
+    translation_group: null,
+    status: 'published',
+    scheduled_at: null,
+    published_at: publishedAt,
+    is_index: true,
+    is_featured: false,
+    primary_category_id: 26,
+    path: `/posts/guides/${slug}`,
+    url: null,
+    blocks,
+    categories: [26],
+    tags: ['telegram'],
+    seo: seoFor(`${title} — AiCRAFT`, DESCRIPTION, COVER),
+    cover: { id: id + 500, url: '/e2e/cover.svg', alt: title },
+    banner: null,
+  };
+}
+
+const POSTS = [
+  makePost({
+    id: 501,
+    slug: 'kak-zapustit-bota-v-telegram',
+    title: 'Как запустить бота в Telegram',
+    publishedAt: '2026-02-05T10:00:00+00:00',
+    blocks: [
+      {
+        id: 'section-podgotovka',
+        title: 'Подготовка',
+        markdown: 'Понадобится бот от @BotFather и список типовых вопросов клиентов.',
+      },
+      {
+        id: 'section-zapusk',
+        title: 'Запуск',
+        markdown: 'Загрузите документы, соберите сценарий и отправьте бота первым клиентам.',
+      },
+      {
+        id: 'section-faq',
+        title: 'Частые вопросы',
+        markdown:
+          '### Сколько времени занимает запуск?\n\nОдин вечер.\n\n### Можно ли вернуться к оператору?\n\nДа, в любой момент диалога.',
+      },
+    ],
+  }),
+  makePost({
+    id: 502,
+    slug: 'avtomatizaciya-zayavok',
+    title: 'Автоматизация заявок без программиста',
+    publishedAt: '2026-02-06T10:00:00+00:00',
+    blocks: [
+      {
+        id: 'section-zayavki',
+        title: 'Как собираются заявки',
+        markdown: 'Ассистент задаёт три вопроса и отправляет карточку администратору в чат.',
+      },
+      {
+        id: 'section-voprosy',
+        title: 'Частые вопросы',
+        markdown: '### Нужна ли CRM?\n\nНет, заявки приходят в чат.\n\n### Что с потерянными заявками?\n\nКарточка сохраняется в проекте.',
+      },
+    ],
+  }),
+];
+
+const COMPANY = {
+  legal_form: 'ooo',
+  full_name: 'ООО «Айкрафт»',
+  short_name: 'AiCRAFT',
+  inn: '7700000000',
+  kpp: '770001001',
+  ogrn: '1234567890123',
+  legal_address: 'Москва, ул. Примерная, 1',
+  postal_address: null,
+  email: 'hello@aicraft.agency',
+  phone: '+7 495 000-00-00',
+  bank: null,
+  tax_system: 'usn_income',
+  vat: 'none',
+  documents_date: null,
+  updated_at: '2026-01-10T10:00:00+00:00',
+};
+
+// ── Отдача ───────────────────────────────────────────────────────────────────
+
+function send(res, status, body, headers = {}) {
+  const isText = typeof body === 'string';
+  const payload = isText ? body : JSON.stringify(body);
+  res.writeHead(status, {
+    'Content-Type': isText ? 'text/plain; charset=utf-8' : 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(payload),
+    'Cache-Control': 'no-store',
+    ...headers,
+  });
+  res.end(payload);
+}
+
+function envelope(data, meta) {
+  return meta ? { data, meta } : { data };
+}
+
+function failure(res, status, code, message, details, headers = {}) {
+  send(res, status, { error: { code, message, details, trace_id: `mock-${Date.now().toString(36)}` } }, headers);
+}
+
+function entriesMeta(total) {
+  return { per_page: 48, current_page: 1, last_page: 1, total };
+}
+
+function readBody(req) {
+  return new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 256 * 1024) req.destroy();
+    });
+    req.on('end', () => {
+      try {
+        resolve(raw.trim() ? JSON.parse(raw) : {});
+      } catch {
+        resolve(null);
+      }
+    });
+  });
+}
+
+/** Контентные GET: страницы, посты, категории, коллекции. */
+function contentRoute(res, url, rest) {
+  const kind = rest[0];
+  if (kind === 'pages') {
+    const slug = rest[1];
+    if (slug !== HUB_PAGE.slug) return failure(res, 404, 'not_found', `Страницы ${slug} нет`);
+    return send(res, 200, envelope(HUB_PAGE));
+  }
+  if (kind === 'posts') {
+    const slug = rest[1];
+    if (slug) {
+      const post = POSTS.find((item) => item.slug === slug);
+      if (!post) return failure(res, 404, 'not_found', `Поста ${slug} нет`);
+      return send(res, 200, envelope(post));
+    }
+    const locale = url.searchParams.get('locale') ?? 'ru';
+    const posts = POSTS.filter((post) => post.locale === locale);
+    return send(res, 200, envelope(posts, { next_cursor: null, prev_cursor: null }));
+  }
+  if (kind === 'categories') return send(res, 200, envelope(CATEGORIES));
+  if (kind === 'collections') {
+    const collection = rest[1];
+    const entries = COLLECTIONS[collection];
+    if (!entries) return failure(res, 404, 'not_found', `Коллекции ${collection} нет`);
+    const slug = rest[3];
+    if (slug) {
+      const found = entries.find((item) => item.slug === slug);
+      if (!found) return failure(res, 404, 'not_found', `Записи ${slug} нет`);
+      return send(res, 200, envelope(found));
+    }
+    return send(res, 200, envelope(entries, entriesMeta(entries.length)));
+  }
+  return failure(res, 404, 'not_found', `Неизвестный контентный путь ${url.pathname}`);
+}
+
+async function route(req, res, url) {
+  const path = url.pathname;
+
+  if (path === '/healthz') return send(res, 200, 'ok');
+  if (path === '/__state') {
+    return send(res, 200, {
+      mode: state.mode,
+      requests: state.requests,
+      contentRequests: state.contentRequests,
+      unauthorized: state.unauthorized,
+      leads: state.leads,
+      registers: state.registers,
+      collects: state.collects,
+    });
+  }
+  if (path === '/__mode') {
+    const body = await readBody(req);
+    if (!body || !['ok', 'unavailable', 'rate_limited'].includes(body.mode)) {
+      return failure(res, 422, 'validation_failed', 'Неизвестный режим мока', {
+        mode: ['ok|unavailable|rate_limited'],
+      });
+    }
+    state.mode = body.mode;
+    return send(res, 200, { mode: state.mode });
+  }
+  if (path === '/__reset') {
+    state.mode = 'ok';
+    state.requests = 0;
+    state.contentRequests = 0;
+    state.unauthorized = 0;
+    state.leads = [];
+    state.registers = [];
+    state.collects = 0;
+    return send(res, 200, { mode: state.mode });
+  }
+
+  if (!path.startsWith('/api/v1/')) return failure(res, 404, 'not_found', `Мок не знает ${path}`);
+
+  state.requests += 1;
+  if (req.headers['x-api-key'] !== API_KEY) {
+    state.unauthorized += 1;
+    return failure(res, 401, 'unauthorized', 'Ключ проекта не передан');
+  }
+
+  const rateLimited = req.method === 'POST' && (path === '/api/v1/leads' || path === '/api/v1/auth/register');
+  if (rateLimited && state.mode === 'rate_limited') {
+    return failure(res, 429, 'too_many_requests', 'Слишком много попыток', undefined, {
+      'Retry-After': String(RETRY_AFTER_RATE_LIMIT),
+    });
+  }
+
+  if (req.method === 'GET') {
+    state.contentRequests += 1;
+    if (state.mode === 'unavailable') {
+      return failure(res, 503, 'service_unavailable', 'Платформа недоступна', undefined, {
+        'Retry-After': String(RETRY_AFTER_UNAVAILABLE),
+      });
+    }
+  }
+
+  const segments = path.split('/').filter(Boolean);
+  const group = segments[2];
+  const rest = segments.slice(3);
+
+  if (group === 'content' && req.method === 'GET') return contentRoute(res, url, rest);
+
+  if (group === 'site' && rest[0] === 'company' && req.method === 'GET') return send(res, 200, envelope(COMPANY));
+  if (group === 'pay' && rest[0] === 'plans' && req.method === 'GET') {
+    return send(res, 200, envelope([], entriesMeta(0)));
+  }
+  if (group === 'analytics' && rest[0] === 'config' && req.method === 'GET') {
+    return send(res, 200, envelope({ yandex: { enabled: false, id: null }, google: { enabled: false, id: null } }));
+  }
+
+  if (group === 'leads' && req.method === 'POST') {
+    const body = (await readBody(req)) ?? {};
+    state.leads.push(body);
+    return send(res, 201, envelope({ id: `lead-${state.leads.length}`, status: 'new' }));
+  }
+
+  if (group === 'auth' && rest[0] === 'register' && req.method === 'POST') {
+    const body = (await readBody(req)) ?? {};
+    state.registers.push(body);
+    return send(
+      res,
+      201,
+      envelope({
+        token: 'tok_e2e',
+        user: {
+          id: 7,
+          name: String(body.name ?? ''),
+          email: String(body.email ?? ''),
+          project_id: 'mock',
+          blocked: false,
+        },
+      }),
+    );
+  }
+
+  if (group === 'collect' && req.method === 'POST') {
+    const body = await readBody(req);
+    state.collects += Array.isArray(body?.events) ? body.events.length : 0;
+    return send(res, 202, envelope({ accepted: true }));
+  }
+
+  return failure(res, 405, 'method_not_allowed', `${req.method} ${path} мок не поддерживает`);
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url ?? '/', `http://${req.headers.host ?? `${HOST}:${PORT}`}`);
+  route(req, res, url).catch(() => {
+    if (!res.headersSent) failure(res, 500, 'internal', 'Мок упал на обработке запроса');
+  });
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`[mock-api] http://${HOST}:${PORT} готов`);
+});
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    server.close(() => process.exit(0));
+  });
+}

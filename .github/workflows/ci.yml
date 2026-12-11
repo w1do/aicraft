@@ -1,0 +1,81 @@
+name: CI
+
+# Гейт на каждый push и PR: типы, юнит-тесты, сборка, бюджеты островов, e2e и Lighthouse.
+# Требование проекта: суммарно не больше 10 минут — таймаут жёсткий.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://aicraft.agency
+
+jobs:
+  ci:
+    name: typecheck · test · build · islands · e2e · lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Установка зависимостей
+        run: pnpm install --frozen-lockfile
+
+      # Браузер один: chromium. Кеш — по lockfile, ставится поверх него же.
+      - name: Кеш браузеров Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      - name: Браузер chromium
+        run: pnpm exec playwright install chromium
+
+      - name: Типы
+        run: pnpm typecheck
+
+      - name: Юнит-тесты
+        run: pnpm test
+
+      - name: Сборка
+        run: pnpm build
+
+      - name: Бюджеты островов
+        run: pnpm check:islands
+
+      # e2e сам собирает лендинг с BACKEND_API на мок (адрес вшивается в бандл).
+      - name: e2e
+        run: pnpm test:e2e
+        env:
+          CI: '1'
+
+      - name: Lighthouse
+        run: pnpm lhci
+
+      - name: Отчёты при падении
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            test-results/
+            .lighthouse/
+          retention-days: 3
