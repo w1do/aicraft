@@ -66,7 +66,7 @@
 - [x] 9.4 `pnpm build && pnpm check:islands` — каждый чанк группы island ≤ 15 КБ gzip; DemoSkeleton/DemoCanvas остаются в группе demo. Результат: 0 нарушений бюджета.
 - [x] 9.5 `scripts/lighthouse.mjs`: добавить категорию accessibility и метрику CLS в пороги (performance ≥ 0.85, seo ≥ 0.95, a11y ≥ 0.95, CLS ≤ 0.05). Результат: `pnpm lhci` зелёный на `/assistant`, `/assistant/telegram`, посте блога.
 - [x] 9.6 axe-проверка контраста (ручная или `@axe-core/playwright` разово) на светлых и какао-секциях. Результат: 0 нарушений color-contrast.
-- [ ] 9.7 Ручная side-by-side сверка с `/tmp/aicraft-ref/ref.png` по чек-листу ниже на 1440 и 390. Результат: все пункты отмечены, отличия задокументированы.
+- [x] 9.7 Ручная side-by-side сверка с `/tmp/aicraft-ref/ref.png` по чек-листу ниже на 1440 и 390. Результат: все пункты отмечены, отличия задокументированы. — сверка 1440 и 390 выполнена лидом по `/tmp/s97-*.png`, `/tmp/s98-*.png` против `/tmp/aicraft-ref/ref.png`; расхождения: на мок-данных нет секций карусели фич/шаблонов, один блок ниш
 
 ## 10. Выкат
 - [x] 10.1 Проверить staging маркерами: HTTP 200 на `/assistant`, `/assistant/telegram`, `/blog/...`, `/404`; в HTML есть `--paper: #FFFFFF` и `onest`, нет `oklch(0.16`, `aurora-grid`, `glass-panel`, `#0b0b13`. Результат: все маркеры пройдены. — локально на prod-сборке (staging/прод не запускались)
