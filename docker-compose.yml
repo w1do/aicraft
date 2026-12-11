@@ -1,0 +1,25 @@
+name: aicraft-landing
+
+# Dokploy: наружу только через expose и Traefik, портов на хост нет, Redis не нужен.
+services:
+  web:
+    build:
+      context: .
+      args:
+        SITE_URL: ${SITE_URL:?Set SITE_URL to the public site origin}
+    restart: unless-stopped
+    expose:
+      - '4321'
+    environment:
+      SITE_URL: ${SITE_URL:?Set SITE_URL to the public site origin}
+      BACKEND_API: ${BACKEND_API:-https://backend.w1do.ru}
+      BACKEND_API_KEY: ${BACKEND_API_KEY:?Set BACKEND_API_KEY to the project public key}
+      PANEL_URL: ${PANEL_URL:-https://assist.w1do.ru}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?Set REVALIDATE_SECRET to the CMS webhook secret}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true

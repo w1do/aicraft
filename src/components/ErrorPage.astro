@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  code: string;
+  title: string;
+  message: string;
+  actionHref?: string;
+  actionLabel?: string;
+}
+
+const { code, title, message, actionHref = '/assistant', actionLabel = 'На главную' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+  </head>
+  <body class="flex min-h-dvh flex-col items-center justify-center gap-4 p-8 text-center">
+    <p class="text-6xl font-semibold tracking-tight text-white/20">{code}</p>
+    <h1 class="text-2xl font-semibold">{title}</h1>
+    <p class="max-w-md text-sm leading-relaxed text-white/60">{message}</p>
+    <a
+      class="mt-2 rounded-full border border-white/15 px-5 py-2 text-sm text-white/80 transition hover:border-white/40 hover:text-white"
+      href={actionHref}>{actionLabel}</a
+    >
+  </body>
+</html>

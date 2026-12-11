@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+/* Базовый слой каркаса. Токены темы, градиенты и типографика — следующий этап. */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: #07070b;
+    color: #f4f4f7;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    text-rendering: optimizeLegibility;
+  }
+}

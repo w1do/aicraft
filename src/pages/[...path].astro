@@ -1,0 +1,15 @@
+---
+// Под adapter node в режиме middleware Astro не рендерит 404 сам: запрос без маршрута
+// уходит в next() сервера. Этот маршрут забирает такие адреса и отдаёт стилизованную 404.
+import ErrorPage from '../components/ErrorPage.astro';
+
+Astro.response.status = 404;
+Astro.response.statusText = 'Not Found';
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<ErrorPage
+  code="404"
+  title="Страница не найдена"
+  message="Такого адреса нет: возможно, страница снята с публикации или ссылка устарела."
+/>
