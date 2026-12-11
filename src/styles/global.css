@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
 /*
- * Светлая тема лендинга по референсу WeblyAI (openspec/redesign-light-cocoa-weblyai/design.md).
+ * Светлая продуктовая тема лендинга по ориентиру salebot.pro/chat_bot
+ * (openspec/redesign-salebot-chatbot/design.md, D1–D4).
  * Единственный источник токенов: :root — значения, @theme inline — маппинг в утилиты Tailwind v4.
  * tailwind.config.* не заводится. Имена семантических токенов (--background, --foreground,
  * --card, --muted-foreground, --primary, --border, --input, --ring, --radius) сохранены,
@@ -53,36 +54,35 @@
 }
 
 :root {
-  /* Палитра (design.md D2): значения сняты с референса, в комментариях — прообраз. */
-  --frame: #e5e7f4; /* лавандовая подложка вокруг «листа» */
-  --paper: #ffffff; /* body, карточки, инпуты */
-  --paper-soft: #faf7f3; /* тёплый off-white: чередующиеся секции */
-  --paper-warm: #f2e7dc; /* плейсхолдеры медиа, hover карточек, код */
-  --line: #eee9e4; /* граница 1px карточек и разделителей */
-  --line-strong: #ded5cc; /* границы инпутов, активные разделители */
-  --ink: #171210; /* основной текст */
-  --ink-muted: #6e625b; /* лиды, описания, вторичный текст */
-  --cocoa-950: #2a0a0c; /* hover primary */
-  --cocoa-900: #381410; /* какао-секции, подвал */
-  --cocoa-800: #4a1d16; /* вложенные панели на какао */
-  --primary: #3d0005; /* primary-пилюли и CTA */
-  --primary-hover: #44020f;
-  --primary-foreground: #ffffff;
-  --terracotta: #d5863e; /* только декор: пейзаж, иконки */
-  --terracotta-ink: #8c4a1b; /* акцентный текст и ссылки */
-  --sand: #e3b38d; /* пейзаж, вторичный текст на какао */
-  --sticker-red: #d9534a;
-  --sticker-yellow: #f2c14e;
-  --sticker-green: #4fa36a;
-  --sticker-orange: #e98a3c;
-  --success: #2f7d4f;
+  /* ── Палитра (design.md D2): фон страницы, панели, текст, единственный акцент. ── */
+  --page: #f1f5f9; /* фон страницы и поле между панелями */
+  --paper: #ffffff; /* панели, карточки, поля ввода, меню */
+  --tint: #f1f5f9; /* плитки внутри белой панели, hover ghost-кнопки */
+  --tint-2: #e2e8f1; /* второстепенные заливки, чипсы, бейджи-номера */
+  --ink: #0e172c; /* основной текст и заголовки */
+  --ink-soft: #324258; /* вторичный текст, ответы FAQ */
+  /* Темнее ориентира: его #61748E на --page даёт 4.36:1 — ниже AA. */
+  --ink-muted: #4f6076; /* метаданные, плейсхолдеры (5.87:1 на --page) */
+  --line: #e2e8f1; /* граница 1px карточек и разделители */
+  --line-strong: #7e8ea5; /* границы полей и hover-граница (3.33:1 — порог UI) */
+  --primary: #1a53c6; /* единственный сильный акцент: CTA, ссылки, активное */
+  --primary-hover: #123f9c;
+  --primary-active: #0e3380;
+  --primary-fg: #ffffff; /* текст на primary */
+  --night-900: #0e172c; /* тёмные панели */
+  --night-950: #010412; /* финальный CTA-блок */
+  --night-800: #1d283d; /* карточки на тёмном */
+  --warm: #fdb954; /* микро-акцент только на тёмном: на светлом 1.8:1 */
+  --focus: #1a53c6; /* focus-visible на светлом */
+  --focus-dark: #fdb954; /* focus-visible на тёмном */
+  --success: #1f7a4d;
+  --danger: #b42318;
   --warning: #8a5a16;
-  --destructive: #b3362c;
-  --ring: #8c4a1b; /* focus-visible на светлом */
-  --ring-on-cocoa: #e3b38d; /* focus-visible на какао */
+  --on-night-line: rgb(255 255 255 / 0.14); /* границы на тёмном */
+  --hero-glow: rgb(26 83 198 / 0.1); /* радиальный блик hero 900×900 */
 
-  /* Семантика: имена прежние, значения светлые. */
-  --background: var(--paper);
+  /* Семантика: имена прежние, значения новой палитры. */
+  --background: var(--page);
   --foreground: var(--ink);
 
   --card: var(--paper);
@@ -91,31 +91,63 @@
   --popover: var(--paper);
   --popover-foreground: var(--ink);
 
-  --secondary: var(--paper-soft);
+  --secondary: var(--tint);
   --secondary-foreground: var(--ink);
 
-  --muted: var(--paper-warm);
+  --muted: var(--tint);
   --muted-foreground: var(--ink-muted);
 
-  --accent: var(--terracotta-ink);
+  --accent: var(--primary);
   --accent-foreground: var(--paper);
 
+  --destructive: var(--danger);
   --destructive-foreground: var(--paper);
 
   --border: var(--line);
   --input: var(--line-strong);
 
+  --ring: var(--focus);
   --radius: 1rem;
 
-  /* Ритм и сетка (design.md D4). */
-  --container-max: 75rem;
-  --gutter: clamp(1rem, 4vw, 2rem);
-  --grid-gap: 1.5rem;
-  --section-py: clamp(3.5rem, 7vw, 7rem);
+  /* ── Радиусы (design.md D4). ── */
+  --radius-panel: 60px;
+  --radius-card: 20px;
+  --radius-btn: 12px;
+  --radius-input: 12px;
+  --radius-modal: 16px;
+  --radius-chip: 12px;
+  --radius-pill: 999px;
+
+  /* ── Тени (design.md D4): ровно четыре места, у карточек тени нет. ── */
+  --shadow-header: 0 12px 32px -14px rgb(16 24 40 / 0.18);
+  --shadow-dropdown: 0 14px 36px -14px rgb(16 24 40 / 0.24);
+  --shadow-modal: 0 35px 60px -15px rgb(6 25 56 / 0.25);
+  --shadow-input: 0 24px 60px -24px rgb(14 23 44 / 0.35);
+
+  /* ── Ритм и сетка (design.md D4). ── */
+  --container: 81rem;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --grid-gap: 12px;
+  --section-py: clamp(3.5rem, 7vw, 6.25rem);
+  --panel-py: clamp(3.5rem, 8vw, 6.5rem);
   /* Высота sticky-шапки: от неё считаются scroll-margin-top якорей и drawer меню. */
-  --header-h: 4.5rem;
+  --header-h: 80px;
   --transition-fast: 160ms ease-out;
   --transition-base: 240ms ease-out;
+}
+
+/* D4: панели и шапка сжимаются на узких экранах. */
+@media (max-width: 48rem) {
+  :root {
+    --radius-panel: 2rem;
+    --header-h: 60px;
+  }
+}
+
+@media (max-width: 30rem) {
+  :root {
+    --radius-panel: 1.5rem;
+  }
 }
 
 @theme inline {
@@ -133,7 +165,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-fg);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -144,67 +177,88 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-danger: var(--danger);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-ring-on-cocoa: var(--ring-on-cocoa);
 
-  /* Брендовые шкалы: доступны как bg-paper, text-ink-muted, bg-cocoa-900 и т.д. */
-  --color-frame: var(--frame);
+  /* Брендовые шкалы D2: bg-paper, text-ink-soft, border-line-strong, bg-night-900… */
+  --color-page: var(--page);
   --color-paper: var(--paper);
-  --color-paper-soft: var(--paper-soft);
-  --color-paper-warm: var(--paper-warm);
+  --color-tint: var(--tint);
+  --color-tint-2: var(--tint-2);
   --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-cocoa-950: var(--cocoa-950);
-  --color-cocoa-900: var(--cocoa-900);
-  --color-cocoa-800: var(--cocoa-800);
-  --color-terracotta: var(--terracotta);
-  --color-terracotta-ink: var(--terracotta-ink);
-  --color-sand: var(--sand);
-  --color-sticker-red: var(--sticker-red);
-  --color-sticker-yellow: var(--sticker-yellow);
-  --color-sticker-green: var(--sticker-green);
-  --color-sticker-orange: var(--sticker-orange);
+  --color-night-900: var(--night-900);
+  --color-night-950: var(--night-950);
+  --color-night-800: var(--night-800);
+  --color-warm: var(--warm);
+  --color-focus: var(--focus);
+  --color-focus-dark: var(--focus-dark);
+  --color-on-night-line: var(--on-night-line);
+
+  /*
+   * legacy: удалить на этапе 11 — прежние имена палитры и шкал, на которые ещё ссылаются
+   * Hero, Header, Form-острова, doodle и другие блоки, переделываемые на этапах 2–7.
+   * Значения уже из новой палитры, чтобы какао на странице не оставалось.
+   */
+  --color-frame: var(--page);
+  --color-paper-soft: var(--tint);
+  --color-paper-warm: var(--tint-2);
+  --color-cocoa-950: var(--night-950);
+  --color-cocoa-900: var(--night-900);
+  --color-cocoa-800: var(--night-800);
+  --color-terracotta: var(--warm);
+  --color-terracotta-ink: var(--primary);
+  --color-sand: var(--tint-2);
+  --color-sticker-red: var(--danger);
+  --color-sticker-yellow: var(--warm);
+  --color-sticker-green: var(--success);
+  --color-sticker-orange: var(--warm);
+  --color-ring-on-cocoa: var(--focus-dark);
 
   /* Типографика (design.md D3): fluid-шкала, минимальный кегль 14px. */
-  --text-h1: clamp(2.25rem, 21.6px + 3.8vw, 4.5rem); /* 36 → 72px */
-  --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: -0.03em;
+  --text-h1: clamp(2.5rem, 1.94rem + 2.29vw, 4rem); /* 40 → 64px */
+  --text-h1--line-height: 1.06;
+  --text-h1--letter-spacing: -0.02em;
   --text-h1--font-weight: 600;
-  --text-h2: clamp(1.75rem, 1.25rem + 2.2vw, 3rem); /* 28 → 48px */
-  --text-h2--line-height: 1.08;
-  --text-h2--letter-spacing: -0.02em;
+  --text-h2: clamp(2rem, 1.72rem + 1.15vw, 2.75rem); /* 32 → 44px */
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.015em;
   --text-h2--font-weight: 600;
-  --text-h3: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); /* 18 → 22px */
-  --text-h3--line-height: 1.25;
+  --text-h3: clamp(1.25rem, 1.19rem + 0.25vw, 1.375rem); /* 20 → 22px */
+  --text-h3--line-height: 1.3;
   --text-h3--font-weight: 600;
-  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); /* 17 → 20px */
+  --text-lead: 1.125rem; /* 18px */
   --text-lead--line-height: 1.55;
   --text-body: 1rem;
   --text-body--line-height: 1.6;
   --text-small: 0.875rem;
   --text-small--line-height: 1.5;
+  --text-eyebrow: 0.875rem; /* 14px, 600, uppercase */
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.12em;
+  --text-eyebrow--font-weight: 600;
 
-  /* Радиусы (design.md D4): 12 / 16 / 20 / 28 / 999px. */
-  --radius-sm: 0.75rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.75rem;
+  /* Радиусы D4: 12 / 16 / 20 / 24 / 32 / 60 / 999px. */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
+  --radius-xl: 1.75rem; /* legacy: удалить на этапе 11 (rounded-xl в Section/Modal) */
 
-  /* Тени: тёплый оттенок обязателен, чистый чёрный не используется.
-     База держится границей 1px --line, тень только подчёркивает её — поэтому
-     база 1px/2px, приподнятые элементы 12px/32px, какао-тень тёплая, не чёрная. */
-  --shadow-1: 0 1px 2px rgb(56 20 16 / 0.06);
-  --shadow-2: 0 8px 20px -14px rgb(56 20 16 / 0.12);
-  --shadow-3: 0 12px 32px -16px rgb(56 20 16 / 0.16);
-  --shadow-cocoa: 0 20px 60px -40px rgb(42 10 12 / 0.35);
+  /* legacy: удалить на этапе 11 — классы shadow-1/2/3 у ещё не переделанных блоков. */
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-2: 0 8px 20px -14px rgb(16 24 40 / 0.12);
+  --shadow-3: var(--shadow-dropdown);
+  --shadow-cocoa: var(--shadow-modal);
 
-  /* Контейнер: max-w-page = 1200px, боковые отступы — var(--gutter). */
-  --container-page: var(--container-max);
+  /* Контейнер: max-w-page = 1296px, боковые отступы — var(--gutter). */
+  --container-page: var(--container);
+  --container-max: var(--container); /* legacy: удалить на этапе 11 */
 }
 
 @layer base {
@@ -219,7 +273,7 @@
 
   body {
     min-height: 100dvh;
-    background-color: var(--background);
+    background-color: var(--page);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: var(--text-body);
@@ -229,32 +283,154 @@
   }
 
   ::selection {
-    background-color: var(--ring);
-    color: var(--primary-foreground);
+    background-color: var(--primary);
+    color: var(--primary-fg);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--ring) transparent;
+    scrollbar-color: var(--line-strong) transparent;
   }
 
   :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 
-  /* Якорь останавливается под sticky-шапкой, а не под её краем (этап 3, 3.4). */
+  /* Якорь останавливается под sticky-шапкой, а не под её краем (этап 3). */
   [id] {
     scroll-margin-top: calc(var(--header-h) + 1.5rem);
   }
 }
 
 /*
- * Базовые поверхности светлой темы. Пришли на смену стеклянным панелям, сетке-«авроре»
- * и градиентному тексту тёмной темы: фон — только токены, тень тёплая и почти незаметная,
- * базу держит граница 1px --line.
+ * Поверхности новой темы (design.md D4/D5). Панель — full-bleed с радиусом 60 и
+ * паддингом 56–104; карточка — плоская: заливка, 1px --line, hover только
+ * translateY(-2px) и --line-strong, без тени.
  */
 @layer components {
+  .panel {
+    width: 100%;
+    border-radius: var(--radius-panel);
+    background-color: var(--paper);
+    color: var(--ink);
+    padding-block: var(--panel-py);
+  }
+
+  .panel--night {
+    background-color: var(--night-950);
+    color: var(--paper);
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--paper);
+    padding: 1.75rem;
+    transition:
+      border-color var(--transition-fast),
+      transform var(--transition-base);
+  }
+
+  .card--tint {
+    background-color: var(--tint);
+  }
+
+  .card--accent {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--primary-fg);
+  }
+
+  .card--dark {
+    border-color: var(--on-night-line);
+    background-color: var(--night-800);
+    color: var(--paper);
+  }
+
+  .card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+
+  .section--page {
+    background-color: var(--page);
+    color: var(--ink);
+    padding-block: var(--section-py);
+  }
+
+  .section--panel {
+    background-color: var(--paper);
+    color: var(--ink);
+    padding-block: var(--section-py);
+  }
+
+  .section--night {
+    background-color: var(--night-900);
+    color: var(--paper);
+    padding-block: var(--section-py);
+  }
+
+  /* Кикер секции: 14/600 uppercase; на тёмном — тёплый акцент. */
+  .eyebrow {
+    font-size: var(--text-eyebrow);
+    font-weight: var(--text-eyebrow--font-weight);
+    line-height: var(--text-eyebrow--line-height);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .panel--night .eyebrow,
+  .section--night .eyebrow {
+    color: var(--warm);
+  }
+
+  .panel--night :focus-visible,
+  .section--night :focus-visible,
+  .card--accent :focus-visible,
+  .card--dark :focus-visible {
+    outline-color: var(--focus-dark);
+  }
+
+  @media (min-width: 48rem) {
+    .card {
+      padding: 2rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .card {
+      padding: 1.25rem 1.5rem;
+    }
+  }
+
+  /* Ссылка «К содержимому»: скрыта, пока на неё не перешли с клавиатуры. */
+  .skip-link {
+    position: fixed;
+    top: 0;
+    left: 1rem;
+    z-index: 200;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-btn);
+    background-color: var(--paper);
+    color: var(--primary);
+    padding: 0.75rem 1.25rem;
+    font-size: var(--text-small);
+    font-weight: 500;
+    transform: translateY(-150%);
+    transition: transform var(--transition-fast);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(1rem);
+  }
+
+  /*
+   * legacy: удалить на этапе 11 — прежние утилиты какао-темы. Ещё используются
+   * Section.astro, Card.astro, Footer, Pricing, PostList, Testimonials, ErrorPage;
+   * переделываются на .panel/.card/.section--* на этапах 2–7.
+   */
   .surface {
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -265,29 +441,26 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background-color: var(--paper);
-    box-shadow: var(--shadow-1);
     transition:
       border-color var(--transition-fast),
-      box-shadow var(--transition-base),
       transform var(--transition-base);
   }
 
   .card-light:hover {
     border-color: var(--line-strong);
-    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
   }
 
   .card-cocoa {
-    border: 1px solid var(--cocoa-800);
+    border: 1px solid var(--night-800);
     border-radius: var(--radius-lg);
-    background-color: var(--cocoa-900);
+    background-color: var(--night-900);
     color: var(--paper);
-    box-shadow: var(--shadow-cocoa);
   }
 
   .card-cocoa :focus-visible,
   .section-cocoa :focus-visible {
-    outline-color: var(--ring-on-cocoa);
+    outline-color: var(--focus-dark);
   }
 
   .section-light {
@@ -297,7 +470,7 @@
   }
 
   .section-cocoa {
-    background-color: var(--cocoa-900);
+    background-color: var(--night-900);
     color: var(--paper);
     padding-block: var(--section-py);
   }
@@ -330,7 +503,7 @@
 .prose-landing {
   font-size: 1rem;
   line-height: 1.7;
-  color: var(--ink-muted);
+  color: var(--ink-soft);
 }
 
 .prose-landing > * + * {
@@ -353,13 +526,13 @@
 }
 
 .prose-landing a {
-  color: var(--terracotta-ink);
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .prose-landing a:hover {
-  color: var(--cocoa-950);
+  color: var(--primary-hover);
 }
 
 .prose-landing strong {
@@ -385,14 +558,14 @@
 }
 
 .prose-landing blockquote {
-  border-left: 2px solid var(--terracotta);
+  border-left: 2px solid var(--line-strong);
   padding-left: 1rem;
   color: var(--ink);
 }
 
 .prose-landing code {
   border-radius: var(--radius-sm);
-  background: var(--paper-warm);
+  background: var(--tint);
   padding: 0.1rem 0.35rem;
   font-size: 0.875em;
 }
@@ -401,7 +574,7 @@
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--paper-warm);
+  background: var(--tint);
   padding: 1rem;
 }
 

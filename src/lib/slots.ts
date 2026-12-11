@@ -75,6 +75,8 @@ export interface UiText {
   login: string;
   /** Мобильное меню: подписи бургера и кнопки закрытия для скринридера. */
   menu: { label: string; close: string };
+  /** Ссылка «К содержимому» (design.md D10): первый Tab на странице. */
+  skip: string;
   sections: {
     channels: string;
     niches: string;
@@ -115,6 +117,7 @@ export const UI: Record<Locale, UiText> = {
     localeSwitch: { label: 'EN', title: 'English version' },
     login: 'Войти',
     menu: { label: 'Меню', close: 'Закрыть' },
+    skip: 'К содержимому',
     sections: {
       channels: 'Каналы',
       niches: 'Ниши',
@@ -160,6 +163,7 @@ export const UI: Record<Locale, UiText> = {
     localeSwitch: { label: 'RU', title: 'Русская версия' },
     login: 'Log in',
     menu: { label: 'Menu', close: 'Close' },
+    skip: 'Skip to content',
     sections: {
       channels: 'Channels',
       niches: 'Industries',
