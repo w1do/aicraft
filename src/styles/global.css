@@ -899,3 +899,18 @@ html.js .site-main {
 .error-page__action {
   margin-top: 2rem;
 }
+
+/*
+ * этап 4: hero / prompt
+ * Модалки (регистрация, заявка) — React-порталы на body с z-index 50; AI-ввод hero
+ * по design.md D6 живёт с z-index 60 и остался бы над диалогом. Пока диалог открыт,
+ * пилюля скрыта: контент модалки не перекрывается, фокус-ловушка не ломается.
+ */
+/* Вне @layer: переход карточки задан в scoped-стиле компонента и иначе перебил бы
+   `transition: none` — модалка должна получить чистый фон сразу, без 240ms проявления. */
+body:has([role='dialog']) [data-prompt-card] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}

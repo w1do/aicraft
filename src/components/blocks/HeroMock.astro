@@ -1,0 +1,269 @@
+---
+/**
+ * Продуктовый мокап hero (design.md D6): «окно продукта» в CSS-рамке — превью чата
+ * AiCraft и мини-карточка сценария нодами «Ответ» → «Сбор заявки». Оба рисунка —
+ * inline SVG на токенах, растра и чужих скриншотов нет. На < 48rem карточка сценария
+ * убирается, остаётся только чат. Мокап декоративный: aria-hidden, LCP — текст H1,
+ * пропорцию держит aspect-ratio 16:10, поэтому CLS = 0.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['mock', className]} aria-hidden="true">
+  <svg
+    class="mock__chat"
+    viewBox="0 0 1000 625"
+    preserveAspectRatio="xMinYMid slice"
+    focusable="false"
+    aria-hidden="true"
+  >
+    <!-- Рабочая область конструктора под карточкой сценария. -->
+    <rect class="mock__area" x="620" y="24" width="356" height="577" rx="20" />
+
+    <!-- Шапка чата: знак, имя ассистента и статус. -->
+    <circle class="mock__avatar" cx="60" cy="56" r="22" />
+    <text class="mock__avatar-mark" x="60" y="63">A</text>
+    <text class="mock__name" x="96" y="50">AiCraft</text>
+    <text class="mock__meta" x="96" y="72">ассистент · онлайн</text>
+    <line class="mock__line" x1="28" x2="592" y1="96" y2="96" />
+
+    <!-- Реплики клиента и ассистента. -->
+    <rect class="mock__bubble" x="28" y="120" width="380" height="74" rx="16" />
+    <text class="mock__text" x="52" y="152">Здравствуйте! Сколько стоит</text>
+    <text class="mock__text" x="52" y="174">ассистент для кофейни?</text>
+
+    <rect class="mock__bubble-on" x="200" y="212" width="392" height="66" rx="16" />
+    <text class="mock__text-on" x="224" y="240">Соберу сценарий под ваше меню</text>
+    <text class="mock__text-on" x="224" y="262">и подключу сбор заявок</text>
+
+    <rect class="mock__bubble" x="28" y="296" width="300" height="52" rx="16" />
+    <text class="mock__text" x="52" y="328">Заявки придут в Telegram?</text>
+
+    <!-- Ассистент печатает. -->
+    <rect class="mock__bubble" x="28" y="366" width="104" height="44" rx="22" />
+    <circle class="mock__dot" cx="56" cy="388" r="5" />
+    <circle class="mock__dot" cx="76" cy="388" r="5" />
+    <circle class="mock__dot" cx="96" cy="388" r="5" />
+
+    <!-- Быстрые ответы сценария. -->
+    <rect class="mock__pill" x="28" y="430" width="176" height="40" rx="12" />
+    <text class="mock__text-strong" x="48" y="455">Показать меню</text>
+    <rect class="mock__pill" x="216" y="430" width="196" height="40" rx="12" />
+    <text class="mock__text-strong" x="236" y="455">Собрать заявку</text>
+    <rect class="mock__pill" x="424" y="430" width="160" height="40" rx="12" />
+    <text class="mock__text-strong" x="444" y="455">Позвать оператора</text>
+
+    <!-- Поле ввода чата. -->
+    <rect class="mock__input" x="28" y="516" width="564" height="60" rx="30" />
+    <text class="mock__meta" x="64" y="552">Напишите сообщение…</text>
+    <circle class="mock__send" cx="552" cy="546" r="22" />
+    <path class="mock__send-icon" d="M552 554v-18m-7 7 7-7 7 7" />
+  </svg>
+
+  <div class="mock__scenario">
+    <svg viewBox="0 0 300 190" focusable="false" aria-hidden="true">
+      <text class="mock__eyebrow" x="0" y="14">Сценарий</text>
+
+      <rect class="mock__node" x="0" y="30" width="300" height="52" rx="12" />
+      <circle class="mock__node-dot" cx="24" cy="56" r="7" />
+      <text class="mock__node-title" x="42" y="61">Ответ</text>
+      <text class="mock__node-note" x="232" y="61">3 варианта</text>
+
+      <path class="mock__connector" d="M150 82v26m0 0 6-6m-6 6-6-6" />
+
+      <rect class="mock__node-on" x="0" y="108" width="300" height="52" rx="12" />
+      <circle class="mock__node-on-dot" cx="24" cy="134" r="7" />
+      <text class="mock__node-on-title" x="42" y="139">Сбор заявки</text>
+
+      <text class="mock__eyebrow" x="0" y="182" style="letter-spacing: 0">2 шага</text>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .mock {
+    position: relative;
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background-color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+
+  .mock__chat {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mock__scenario {
+    position: absolute;
+    top: 18%;
+    right: 4%;
+    width: 33%;
+    padding: 1rem 1rem 0.75rem;
+    background-color: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-input);
+  }
+
+  .mock__scenario svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* ── Цвета и кегли мокапа: только токены, hex живёт в global.css. ── */
+  .mock__area {
+    fill: var(--tint);
+  }
+
+  .mock__avatar {
+    fill: var(--primary);
+  }
+
+  .mock__avatar-mark {
+    fill: var(--primary-fg);
+    font-size: 20px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  .mock__name {
+    fill: var(--ink);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .mock__meta {
+    fill: var(--ink-muted);
+    font-size: 13px;
+  }
+
+  .mock__line {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+
+  .mock__bubble {
+    fill: var(--tint);
+  }
+
+  .mock__bubble-on {
+    fill: var(--primary);
+  }
+
+  .mock__text {
+    fill: var(--ink-soft);
+    font-size: 15px;
+  }
+
+  .mock__text-on {
+    fill: var(--primary-fg);
+    font-size: 15px;
+  }
+
+  .mock__text-strong {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .mock__dot {
+    fill: var(--line-strong);
+  }
+
+  .mock__pill {
+    fill: var(--paper);
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+
+  .mock__input {
+    fill: var(--paper);
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+  }
+
+  .mock__send {
+    fill: var(--primary);
+  }
+
+  .mock__send-icon {
+    fill: none;
+    stroke: var(--primary-fg);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mock__eyebrow {
+    fill: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .mock__node {
+    fill: var(--paper);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+
+  .mock__node-on {
+    fill: var(--primary);
+  }
+
+  .mock__node-dot {
+    fill: var(--primary);
+  }
+
+  .mock__node-on-dot {
+    fill: var(--primary-fg);
+  }
+
+  .mock__node-title {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .mock__node-on-title {
+    fill: var(--primary-fg);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .mock__node-note {
+    fill: var(--ink-muted);
+    font-size: 12px;
+  }
+
+  .mock__connector {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  /* На узком экране остаётся только чат: сценарий не влезает, а кадр обрезается
+     по колонке чата (slice + xMin), поэтому панель рабочей области не видна. */
+  @media (max-width: 47.99rem) {
+    .mock {
+      aspect-ratio: 1 / 1;
+    }
+
+    .mock__scenario {
+      display: none;
+    }
+  }
+</style>

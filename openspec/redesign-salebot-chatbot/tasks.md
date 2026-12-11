@@ -52,13 +52,17 @@
 
 ## 4. Hero и AI-ввод
 
-- [ ] 4.1 `src/components/blocks/Hero.astro`: удалить `Landscape`, стикеры, `data-parallax` и `hero__cover`; поле hero (#FFFFFF → #F1F5F9) + радиальный блик 900×900 `--hero-glow`; кикер, H1 40→64/600 с `hero__accent` на последних 1–2 словах, лид 18/`--ink-soft`, primary lg + outline lg. Результат: один h1, `h1.textContent` совпадает с CMS (e2e `funnel.spec.ts:16`), на 1440 H1 ≤ 2 строк. Кадр: [`01-desktop-hero.png`](assets/reference/01-desktop-hero.png).
-- [ ] 4.2 Продуктовый мокап: новый `src/components/blocks/HeroMock.astro` — inline SVG (чат AiCraft + карточка сценария) в CSS-рамке, `aria-hidden`, ≤ 24 КБ исходно. Результат: `gzip -c` ≤ 8 КБ, растра нет, `aspect-ratio 16:10`, CLS = 0.
-- [ ] 4.3 `src/components/blocks/PromptCard.astro`: pill 660×56 (fixed ≥64rem, `bottom: 24px`, `z-index 60`, видим только при пересечении hero), раскрытие по фокусу с тремя чипсами, круглая отправка 44, скрепка/микрофон — декоративные `aria-hidden`. Результат: `[data-prompt-card]`, `textarea`, кнопка «Собрать ассистента» сохранены; на 390 ввод в потоке, не перекрывает CTA. Кадр: [`13-ai-chat-widget.png`](assets/reference/13-ai-chat-widget.png).
-- [ ] 4.4 Поведение отправки без изменений: `src/lib/client/prompt.ts` → `sessionStorage['aicraft:prompt']` + `CustomEvent('aicraft:prompt')`; без острова — переход к `#lead`; пустой ввод не отправляется. Результат: `pnpm test:e2e` — оба сценария `prompt.spec.ts` зелёные, чанк ≤ 15 КБ.
-- [ ] 4.5 Удалить `[data-parallax]` из разметки и «парение» стикеров; `motion.ts` не меняет API. Результат: `grep -rn "data-parallax" src` пуст, `tests/islands-motion.test.ts` зелёный.
-- [ ] 4.6 Мобильный hero: H1 40px, мокап — только чат, AI-ввод 48px в потоке, кнопки 48px. Результат: на 390 первый экран без горизонтального скролла, цели ≥ 44px. Кадр: [`03-mobile-hero.png`](assets/reference/03-mobile-hero.png) / [`assistant-mobile-hero.png`](assets/current/assistant-mobile-hero.png).
-- [ ] 4.7 Проверить, что обложка CMS не потерялась: при отсутствии шагов `content.cover` рендерится в мокапе/над шагами. Результат: для записи без `steps` и без `cover` пустой рамки нет.
+- [x] 4.1 `src/components/blocks/Hero.astro`: удалить `Landscape`, стикеры, `data-parallax` и `hero__cover`; поле hero (#FFFFFF → #F1F5F9) + радиальный блик 900×900 `--hero-glow`; кикер, H1 40→64/600 с `hero__accent` на последних 1–2 словах, лид 18/`--ink-soft`, primary lg + outline lg. Результат: один h1, `h1.textContent` совпадает с CMS (e2e `funnel.spec.ts:16`), на 1440 H1 ≤ 2 строк. Кадр: [`01-desktop-hero.png`](assets/reference/01-desktop-hero.png).
+- [x] 4.2 Продуктовый мокап: новый `src/components/blocks/HeroMock.astro` — inline SVG (чат AiCraft + карточка сценария) в CSS-рамке, `aria-hidden`, ≤ 24 КБ исходно. Результат: `gzip -c` ≤ 8 КБ, растра нет, `aspect-ratio 16:10`, CLS = 0.
+- [x] 4.3 `src/components/blocks/PromptCard.astro`: pill 660×56 (fixed ≥64rem, `bottom: 24px`, `z-index 60`, видим только при пересечении hero), раскрытие по фокусу с тремя чипсами, круглая отправка 44, скрепка/микрофон — декоративные `aria-hidden`. Результат: `[data-prompt-card]`, `textarea`, кнопка «Собрать ассистента» сохранены; на 390 ввод в потоке, не перекрывает CTA. Кадр: [`13-ai-chat-widget.png`](assets/reference/13-ai-chat-widget.png).
+- [x] 4.4 Поведение отправки без изменений: `src/lib/client/prompt.ts` → `sessionStorage['aicraft:prompt']` + `CustomEvent('aicraft:prompt')`; без острова — переход к `#lead`; пустой ввод не отправляется. Результат: `pnpm test:e2e` — оба сценария `prompt.spec.ts` зелёные, чанк ≤ 15 КБ.
+- [x] 4.5 Удалить `[data-parallax]` из разметки и «парение» стикеров; `motion.ts` не меняет API. Результат: `grep -rn "data-parallax" src` пуст, `tests/islands-motion.test.ts` зелёный.
+- [x] 4.6 Мобильный hero: H1 40px, мокап — только чат, AI-ввод 48px в потоке, кнопки 48px. Результат: на 390 первый экран без горизонтального скролла, цели ≥ 44px. Кадр: [`03-mobile-hero.png`](assets/reference/03-mobile-hero.png) / [`assistant-mobile-hero.png`](assets/current/assistant-mobile-hero.png).
+- [x] 4.7 Проверить, что обложка CMS не потерялась: при отсутствии шагов `content.cover` рендерится в мокапе/над шагами. Результат: для записи без `steps` и без `cover` пустой рамки нет.
+
+> Замечание этапа 4: `grep -rn "data-parallax" src` из 4.5 даёт одно совпадение —
+> селектор `[data-parallax]` в `src/lib/client/motion.ts` (API движения не меняется).
+> В разметке страниц атрибута нет: `grep -rn "data-parallax" src/components` пуст.
 
 ## 5. Секции главной
 

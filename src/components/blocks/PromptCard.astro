@@ -1,13 +1,20 @@
 ---
 /**
- * Prompt card hero (design.md D6): поле описания бизнеса, три чипса-выпадашки и
- * primary-пилюля «Собрать ассистента». Поле и чипсы — нативные контролы, поэтому
- * карточка работает с клавиатуры и без JS; отправка без острова уводит к якорю #lead
- * (form action), а микро-скрипт prompt.ts кладёт описание в sessionStorage и публикует
- * событие для формы заявки. Значения чипсов — только данные каналов/ниш из CMS.
+ * AI-ввод hero (design.md D6): пилюля 660×56 с полем описания, декоративными
+ * скрепкой и микрофоном и круглой кнопкой отправки. По фокусу раскрывается вторая
+ * строка с тремя чипсами (канал, ниша, «что нужно»), Escape сворачивает.
+ *
+ * На ≥ 64rem пилюля fixed внизу (`bottom 24px`, `z-index 60`) и видна, только пока
+ * hero в кадре — наблюдение в prompt.ts по атрибуту `data-prompt-out`. На < 64rem
+ * она в потоке в конце hero и не перекрывает CTA. Поле и чипсы — нативные контролы,
+ * поэтому карточка работает без JS: нативная отправка уводит к якорю #lead, а
+ * prompt.ts кладёт текст в sessionStorage и публикует событие для формы заявки.
+ * Контракт `data-prompt-card` / `textarea` / «Собрать ассистента» сохранён; скрепка
+ * и микрофон — иконки без кнопок (API загрузки и записи в продукте нет).
  */
-import Button from '../ui/Button.astro';
 import Chip from '../ui/Chip.astro';
+import Icon from '../ui/Icon.astro';
+import SparkLogo from '../ui/doodle/SparkLogo.astro';
 import { uiText, type Locale, type PromptChoice } from '../../lib/slots';
 
 interface Props {
@@ -28,66 +35,78 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
 <div class:list={['prompt-card', className]} data-prompt-card>
   <form class="prompt-card__form" action="#lead" method="get" data-prompt-form>
     <label class="prompt-card__field-label" for={fieldId}>{text.prompt.placeholder}</label>
-    <textarea
-      id={fieldId}
-      class="prompt-card__field"
-      rows="2"
-      placeholder={text.prompt.placeholder}
-    ></textarea>
-    <div class="prompt-card__row">
-      <div class="prompt-card__chips">
-        {channels.length > 0 && <Chip label={text.prompt.channel} options={channels} />}
-        {niches.length > 0 && <Chip label={text.prompt.niche} options={niches} />}
-        <Chip label={text.prompt.goal} options={goals} />
-      </div>
-      <Button type="submit" variant="primary" class="prompt-card__submit" data-cta="prompt-submit">
-        <Fragment slot="start">
-          <span class="prompt-card__spark" aria-hidden="true">✦</span>
-        </Fragment>
-        {text.prompt.submit}
-      </Button>
+    <div class="prompt-card__pill">
+      <span class="prompt-card__mark" aria-hidden="true">
+        <SparkLogo size="md" />
+      </span>
+      <textarea
+        id={fieldId}
+        class="prompt-card__field"
+        rows="1"
+        placeholder={text.prompt.placeholder}
+      ></textarea>
+      <span class="prompt-card__decor" aria-hidden="true">
+        <Icon name="attach" size={20} />
+        <Icon name="mic" size={20} />
+      </span>
+      <button
+        type="submit"
+        class="prompt-card__submit"
+        data-cta="prompt-submit"
+        aria-label={text.prompt.submit}
+      >
+        <Icon name="send" size={20} />
+      </button>
+    </div>
+    <div class="prompt-card__chips">
+      {channels.length > 0 && <Chip label={text.prompt.channel} options={channels} />}
+      {niches.length > 0 && <Chip label={text.prompt.niche} options={niches} />}
+      <Chip label={text.prompt.goal} options={goals} />
     </div>
   </form>
 </div>
 
 <script>
-  import { initPrompt } from '../../lib/client/prompt';
+  import { initPrompt, initPromptDock } from '../../lib/client/prompt';
 
   initPrompt();
+  initPromptDock();
 </script>
 
 <style>
   .prompt-card {
     position: relative;
-    z-index: 2;
+    z-index: 60;
     width: 100%;
-    max-width: 46rem;
+    max-width: 41.25rem; /* 660px — ширина пилюли из ориентира */
     margin-inline: auto;
-    padding: clamp(1rem, 1.6vw, 1.5rem);
-    overflow: hidden;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-3);
+    padding: 0.25rem;
+    background-color: var(--paper);
+    border: 1px solid var(--line-strong);
+    /* Пилюля: радиус 28 в покое и 24 в раскрытом виде, как у ориентира. */
+    border-radius: 1.75rem;
+    box-shadow: var(--shadow-input);
   }
 
-  /* Тёплое «отражение» холмов под карточкой: не картинка, а градиент токенами. */
-  .prompt-card::before {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 42%;
-    content: '';
-    background: linear-gradient(to top, color-mix(in srgb, var(--paper-warm) 55%, transparent), transparent);
-    pointer-events: none;
+  /* В раскрытом виде карточка становится выше: под чипсами верхний радиус меньше. */
+  .prompt-card[data-prompt-open] {
+    border-radius: 1.5rem;
+  }
+
+  /* Фокус в поле: кольцо рисуется на пилюле, чтобы поле читалось как один контрол. */
+  .prompt-card:has(.prompt-card__field:focus) {
+    border-color: var(--primary);
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .prompt-card[data-prompt-open] .prompt-card__chips {
+    display: flex;
   }
 
   .prompt-card__form {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
   }
 
   /* Подпись скрыта визуально, но остаётся доступным именем поля. */
@@ -100,54 +119,128 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
     white-space: nowrap;
   }
 
+  .prompt-card__pill {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 3rem;
+    padding-left: 0.75rem;
+  }
+
+  .prompt-card__mark {
+    display: inline-flex;
+    flex: none;
+    color: var(--primary);
+  }
+
   .prompt-card__field {
-    width: 100%;
-    min-height: 4.5rem;
-    padding: 0.25rem 0.25rem 0;
-    font-size: var(--text-lead);
-    line-height: var(--text-lead--line-height);
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    padding: 0;
+    overflow: hidden;
     color: var(--ink);
-    /* Поле растёт под текст там, где браузер умеет field-sizing; иначе остаются 2 строки. */
-    field-sizing: content;
-    max-height: 8rem;
+    font-size: var(--text-body);
+    line-height: 3rem;
     resize: none;
-    background: transparent;
+    background-color: transparent;
     border: 0;
-    border-radius: var(--radius-sm);
+    outline: none;
   }
 
   .prompt-card__field::placeholder {
     color: var(--ink-muted);
+    opacity: 1;
   }
 
-  .prompt-card__row {
-    display: flex;
-    flex-wrap: wrap;
+  /* Скрепка и микрофон — только вид: API загрузки и записи в продукте нет. */
+  .prompt-card__decor {
+    display: inline-flex;
+    flex: none;
     gap: 0.75rem;
     align-items: center;
-    justify-content: space-between;
+    color: var(--ink-muted);
   }
 
-  /* Пилюля держится правого края карточки и когда чипсы переносятся на свою строку. */
-  .prompt-card__row :global(.prompt-card__submit) {
-    margin-left: auto;
+  .prompt-card__submit {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--primary-fg);
+    background-color: var(--primary);
+    border: 0;
+    border-radius: var(--radius-pill);
+    transition:
+      background-color var(--transition-fast),
+      outline-color var(--transition-fast);
+  }
+
+  .prompt-card__submit:hover {
+    background-color: var(--primary-hover);
+  }
+
+  .prompt-card__submit:active {
+    background-color: var(--primary-active);
+  }
+
+  .prompt-card__submit:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 
   .prompt-card__chips {
-    display: flex;
+    display: none;
     flex-wrap: wrap;
     gap: 0.5rem;
+    padding: 0.75rem 0.5rem 0.5rem;
   }
 
-  .prompt-card__spark {
-    font-size: 1rem;
-    line-height: 1;
+  /* ── Позиция в hero: fixed внизу на ≥ 64rem, в потоке hero — на узком экране. ── */
+  @media (min-width: 64rem) {
+    .prompt-card {
+      position: fixed;
+      right: 0;
+      bottom: 1.5rem;
+      left: 0;
+      width: min(41.25rem, calc(100% - 2rem));
+      margin-inline: auto;
+      transition:
+        opacity var(--transition-base),
+        visibility var(--transition-base);
+    }
+
+    /* Hero ушёл из кадра: карточка не висит над остальными секциями. */
+    .prompt-card[data-prompt-out] {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
   }
 
   @media (max-width: 39.99rem) {
+    /* Мобильная пилюля — ровно 48px: поле 44 + 2px рамки + по 1px паддинга. */
+    .prompt-card {
+      padding: 1px;
+      border-radius: 1.5rem;
+    }
+
+    .prompt-card__pill {
+      min-height: 2.75rem;
+      padding-left: 0.5rem;
+    }
+
+    .prompt-card__field {
+      height: 2.75rem;
+      font-size: var(--text-small);
+      line-height: 2.75rem;
+    }
+
     .prompt-card__chips {
       flex-direction: column;
-      width: 100%;
+      align-items: stretch;
     }
 
     .prompt-card__chips :global(label) {
@@ -157,11 +250,6 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
     .prompt-card__chips :global(select) {
       flex: 1;
       max-width: none;
-    }
-
-    .prompt-card__row :global(.prompt-card__submit) {
-      width: 100%;
-      margin-left: 0;
     }
   }
 </style>

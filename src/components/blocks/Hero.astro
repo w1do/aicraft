@@ -1,13 +1,20 @@
 ---
 /**
- * Hero главной (design.md D5, D6): центрированная колонка H1 → лид → две кнопки →
- * prompt card. Сплита с обложкой больше нет: обложка CMS уходит в фото-карточку шагов (4.6)
- * и остаётся здесь только у страницы без шагов. Doodle-стикеры и пейзаж удалены (этап 2),
- * поле hero и продуктовый мокап собираются на этапе 4.
+ * Hero (design.md D6): поле с радиальным бликом, кикер, H1 с акцентными словами,
+ * лид, primary lg + outline lg, продуктовый мокап и AI-ввод внизу.
+ *
+ * Акцент H1 — последние 1–2 слова в `hero__accent` (градиент из токенов); текст
+ * не меняется, `textContent` остаётся равным `content.h1`. Мокап — свой inline SVG
+ * (HeroMock), без растра. AI-ввод (PromptCard) на ≥ 64rem fixed внизу, на узком
+ * экране — в потоке в конце hero.
+ *
+ * Обложка CMS: у страницы с шагами она живёт в #steps, поэтому здесь показывается
+ * только когда шагов нет — иначе кадр дублировался бы. Нет обложки — нет пустой рамки.
  */
 import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../islands/RegisterCta';
 import LeadPopup from '../islands/LeadPopup';
+import HeroMock from './HeroMock.astro';
 import PromptCard from './PromptCard.astro';
 import Container from '../ui/Container.astro';
 import Button from '../ui/Button.astro';
@@ -58,78 +65,96 @@ const buttonLabel = ctaText?.trim() || text.cta;
 const COVER_WIDTH = 1200;
 const COVER_HEIGHT = 630;
 const showCover = cover !== null && !hasSteps;
+
+// Акцент H1: последние два слова, у короткого заголовка — одно; из одного слова — нет.
+const words = h1.trim().split(/\s+/).filter(Boolean);
+const accentCount = words.length > 2 ? 2 : words.length === 2 ? 1 : 0;
+const headText = words.slice(0, words.length - accentCount).join(' ');
+const accentText = words.slice(words.length - accentCount).join(' ');
 ---
 
-<section class="hero">
-  <div class="hero__stage">
-    <Container>
-      <div class="hero__copy">
-        {
-          eyebrow && (
-            <p class="hero__eyebrow">
-              {eyebrow}
-            </p>
-          )
-        }
-        <h1 class="hero__title">{h1}</h1>
-        {lead && <p class="hero__lead">{lead}</p>}
-        <div class="hero__actions">
-          {
-            ctaKind === 'waitlist' ? (
-              <LeadPopup
-                client:visible
-                locale={locale}
-                intent="waitlist"
-                label={text.waitlist}
-                source={source}
-                data-cta={`${dataCta}-primary`}
-              />
-            ) : (
-              <RegisterCta
-                client:visible
-                locale={locale}
-                label={buttonLabel}
-                source={source}
-                panelUrl={PANEL_URL}
-                data-cta={`${dataCta}-primary`}
-              />
-            )
-          }
-          {
-            secondary && (
-              <Button
-                variant="secondary"
-                href={secondary.href}
-                data-cta={`${dataCta}-secondary`}
-                class="hero__secondary"
-              >
-                {secondary.label}
-              </Button>
-            )
-          }
-        </div>
-      </div>
-
-      <div class="hero__prompt">
-        <PromptCard locale={locale} channels={channels} niches={niches} />
-      </div>
-
+<section class="hero" data-hero>
+  <Container>
+    <div class="hero__copy">
       {
-        showCover && (
-          <div class="hero__cover">
-            <img
-              src={cover.url}
-              alt={cover.alt ?? h1}
-              width={COVER_WIDTH}
-              height={COVER_HEIGHT}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
+        eyebrow && (
+          <p class="hero__eyebrow eyebrow">
+            {eyebrow}
+          </p>
         )
       }
-    </Container>
-  </div>
+      <h1 class="hero__title">
+        {
+          accentText ? (
+            <>
+              {`${headText} `}
+              <span class="hero__accent">{accentText}</span>
+            </>
+          ) : (
+            h1
+          )
+        }
+      </h1>
+      {lead && <p class="hero__lead">{lead}</p>}
+      <div class="hero__actions">
+        {
+          ctaKind === 'waitlist' ? (
+            <LeadPopup
+              client:visible
+              locale={locale}
+              intent="waitlist"
+              label={text.waitlist}
+              source={source}
+              data-cta={`${dataCta}-primary`}
+            />
+          ) : (
+            <RegisterCta
+              client:visible
+              locale={locale}
+              label={buttonLabel}
+              source={source}
+              panelUrl={PANEL_URL}
+              data-cta={`${dataCta}-primary`}
+            />
+          )
+        }
+        {
+          secondary && (
+            <Button
+              variant="outline"
+              size="lg"
+              href={secondary.href}
+              data-cta={`${dataCta}-secondary`}
+              class="hero__secondary"
+            >
+              {secondary.label}
+            </Button>
+          )
+        }
+      </div>
+    </div>
+
+    <HeroMock class="hero__mock" />
+
+    {
+      showCover && (
+        <figure class="hero__cover">
+          <img
+            src={cover.url}
+            alt={cover.alt ?? h1}
+            width={COVER_WIDTH}
+            height={COVER_HEIGHT}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      )
+    }
+
+    <div class="hero__prompt">
+      <PromptCard locale={locale} channels={channels} niches={niches} />
+    </div>
+  </Container>
 
   <!-- Скрытый триггер: форму открывает prompt card, поэтому штатной кнопки у острова нет. -->
   <div class="hero__popup" data-prompt-popup>
@@ -138,19 +163,19 @@ const showCover = cover !== null && !hasSteps;
 </section>
 
 <style>
+  /*
+   * Поле hero: фон страницы плюс радиальный блик 900×900. Верх совпадает с --page,
+   * потому что шапка фиксированная и прозрачная над первым экраном (этап 3): белая
+   * заливка сверху дала бы ступеньку под шапкой.
+   */
   .hero {
     position: relative;
-    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(4.5rem, 11vw, 9rem);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem);
     overflow: hidden;
-    background-color: var(--paper);
-  }
-
-  .hero__stage {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: calc(var(--container-max) + 2 * var(--gutter));
-    margin-inline: auto;
+    background-color: var(--page);
+    /* Блик 900×900 — эллипс 450×520 в середине поля: у верхней кромки hero он погашен,
+       иначе под прозрачной шапкой был бы виден шов между фоном страницы и полем. */
+    background-image: radial-gradient(450px 520px at 50% 45%, var(--hero-glow), transparent 72%);
   }
 
   .hero__copy {
@@ -161,34 +186,33 @@ const showCover = cover !== null && !hasSteps;
   }
 
   .hero__eyebrow {
-    display: inline-flex;
-    gap: 0.5rem;
-    align-items: center;
     margin-bottom: 1rem;
-    padding: 0.25rem 0.75rem;
-    color: var(--ink-muted);
-    font-size: var(--text-small);
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-pill);
   }
 
   .hero__title {
-    max-width: 16ch;
+    max-width: 17ch;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: var(--text-h1);
-    font-weight: 600;
+    font-weight: var(--text-h1--font-weight);
     line-height: var(--text-h1--line-height);
-    letter-spacing: -0.03em;
+    letter-spacing: var(--text-h1--letter-spacing);
     text-wrap: balance;
+  }
+
+  /* Акцентная часть заголовка: градиент из двух синих токенов. */
+  .hero__accent {
+    color: var(--primary);
+    background-image: linear-gradient(90deg, var(--primary), var(--primary-hover));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .hero__lead {
     max-width: 60ch;
     margin-top: 1.25rem;
-    color: var(--ink-muted);
+    color: var(--ink-soft);
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
     text-wrap: pretty;
@@ -203,20 +227,34 @@ const showCover = cover !== null && !hasSteps;
     margin-top: 2rem;
   }
 
-  .hero__prompt {
-    margin-top: 2.5rem;
+  /*
+   * CTA hero — остров (RegisterCta/LeadPopup): его кнопка ещё живёт на legacy-утилитах,
+   * поэтому здесь только размер lg 56 (48 на мобиле) и радиус 12 из D5, без перекраски.
+   */
+  .hero__actions :global(button[data-cta]) {
+    min-height: 3.5rem;
+    padding-inline: 2rem;
+    font-size: var(--text-body);
+    border-radius: var(--radius-btn);
   }
 
-  /* Обложка остаётся в hero только у страницы без шагов: пропорции держит aspect-ratio. */
+  .hero :global(.hero__mock) {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .hero__prompt {
+    margin-top: 2rem;
+  }
+
+  /* Обложка CMS без шагов: пропорции держит aspect-ratio, кадра нет — рамки нет. */
   .hero__cover {
     max-width: 46rem;
     margin: 2.5rem auto 0;
     overflow: hidden;
     aspect-ratio: 1200 / 630;
-    background: linear-gradient(135deg, var(--paper-warm), var(--paper-soft));
+    background-color: var(--tint);
     border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-1);
+    border-radius: var(--radius-card);
   }
 
   .hero__cover img {
@@ -226,4 +264,22 @@ const showCover = cover !== null && !hasSteps;
     object-fit: cover;
   }
 
+  @media (max-width: 30rem) {
+    .hero__actions :global(button[data-cta]) {
+      min-height: 3rem;
+      padding-inline: 1.5rem;
+    }
+
+    .hero__actions :global(.hero__secondary) {
+      width: 100%;
+    }
+  }
+
+  /* ≥ 64rem AI-ввод уходит в fixed-пилюлю и не занимает место в потоке hero. */
+  @media (min-width: 64rem) {
+    .hero__prompt {
+      height: 0;
+      margin: 0;
+    }
+  }
 </style>
