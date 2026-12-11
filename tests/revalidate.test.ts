@@ -10,6 +10,7 @@ function deps(secret: string | undefined = SECRET): Required<RevalidateDeps> {
     invalidateAllData: vi.fn(() => 5),
     invalidatePaths: vi.fn(() => 1),
     invalidateAllHtml: vi.fn(() => 3),
+    notifyIndexNow: vi.fn(async () => undefined),
   } as Required<RevalidateDeps>;
 }
 
