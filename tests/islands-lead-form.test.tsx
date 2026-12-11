@@ -39,13 +39,30 @@ afterEach(() => {
 describe('LeadForm', () => {
   it('без контакта показывает ошибку и не отправляет запрос', async () => {
     const fetchMock = stubFetch({ status: 201, body: { data: { id: 'lead-1', status: 'new' } } });
-    render(<LeadForm locale="ru" variant="lead" source="footer" />);
+    render(<LeadForm locale="ru" variant="footer" layout="section" source="footer" />);
 
     fireEvent.change(screen.getByLabelText('Сообщение'), { target: { value: 'Хочу бота' } });
     fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
 
     expect(await screen.findByText(/Укажите хотя бы один контакт/i)).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('раскладка section (#lead) держит контракт: data-form lead:footer: и payload.variant footer', async () => {
+    const fetchMock = stubFetch({ status: 201, body: { data: { id: 'lead-1', status: 'new' } } });
+    const { container } = render(<LeadForm locale="ru" variant="footer" layout="section" source="hub" />);
+
+    const form = container.querySelector('form');
+    expect(form?.getAttribute('data-form')).toBe('lead:footer:hub');
+    // section-раскладка — полная форма: поле «Сообщение» на месте (как и до этапа 5).
+    expect(screen.getByLabelText('Сообщение')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Телефон'), { target: { value: '+7 900 111-22-33' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const payload = requestBody(fetchMock)['payload'] as Record<string, unknown>;
+    expect(payload['variant']).toBe('footer');
   });
 
   it('отправляет заполненный honeypot в теле запроса', async () => {

@@ -12,10 +12,16 @@ import { Field } from './Field';
 export interface LeadFormProps {
   locale: Locale;
   /**
-   * popup — модалка (полная форма), lead — секция #lead (заголовок даёт панель),
-   * footer — компактная форма подвала: только контакты и одна подсказка.
+   * Контракт аналитики и API: значение уходит в payload.variant и data-form
+   * (`lead:footer:<source>` для #lead и подвала, как до этапа 5).
    */
-  variant: 'popup' | 'footer' | 'lead';
+  variant: 'popup' | 'footer';
+  /**
+   * Презентационная раскладка, на контракт не влияет.
+   * section — заголовок даёт панель секции (#lead), поля все;
+   * compact — подвал: контакты и одна подсказка. Без пропа — как в модалке.
+   */
+  layout?: 'section' | 'compact';
   /** Канал ещё не запущен: заголовок и текст меняются на «сообщим о запуске». */
   intent?: 'waitlist';
   /** Шаблон или slug страницы: поле source заявки и метка формы для аналитики. */
@@ -42,7 +48,14 @@ const HONEYPOT_STYLE = {
   overflow: 'hidden',
 } as const;
 
-export default function LeadForm({ locale, variant, intent, source, titleId: titleIdProp }: LeadFormProps) {
+export default function LeadForm({
+  locale,
+  variant,
+  layout,
+  intent,
+  source,
+  titleId: titleIdProp,
+}: LeadFormProps) {
   const t = strings(locale).lead;
   const formId = useId();
   const titleId = titleIdProp ?? `${formId}-title`;
@@ -62,8 +75,8 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
   const title = waitlist ? t.waitlistTitle : t.formTitle;
   const description = waitlist ? t.waitlistDescription : t.formDescription;
   // В секции #lead заголовок уже стоит на панели: форма ссылается на него и не дублирует.
-  const compact = variant === 'footer';
-  const showHeading = variant !== 'lead';
+  const compact = layout === 'compact';
+  const showHeading = layout !== 'section';
 
   useEffect(() => {
     if (blockedUntil === null) return;
@@ -265,7 +278,7 @@ export default function LeadForm({ locale, variant, intent, source, titleId: tit
           type="submit"
           disabled={pending || blockedSeconds > 0}
           className={`inline-flex w-full items-center justify-center rounded-[var(--radius-btn)] bg-primary px-5 font-semibold text-primary-foreground transition hover:bg-primary-hover active:bg-primary-active disabled:cursor-not-allowed disabled:opacity-50 ${
-            variant === 'lead' ? 'min-h-14 text-base' : 'min-h-11 text-sm'
+            layout === 'section' ? 'min-h-14 text-base' : 'min-h-11 text-sm'
           }`}
         >
           {submitLabel}

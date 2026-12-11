@@ -52,7 +52,7 @@ const text = uiText(locale);
       {/* Заголовок и текст формы уже рисует LeadForm: своя копия «Обсудим вашего
           ассистента» дублировала секцию #lead прямо над подвалом. */}
       <div class="site-footer__form">
-        <LeadForm client:visible variant="footer" locale={locale} source="footer" />
+        <LeadForm client:visible variant="footer" layout="compact" locale={locale} source="footer" />
       </div>
 
       <div class="site-footer__legal">

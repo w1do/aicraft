@@ -31,7 +31,7 @@ const titleId = 'lead-title';
       <p class="lead__text">{text || copy.lead.text}</p>
     </div>
     <div class="lead__form">
-      <LeadForm client:visible variant="lead" locale={locale} source={source} titleId={titleId} />
+      <LeadForm client:visible variant="footer" layout="section" locale={locale} source={source} titleId={titleId} />
     </div>
   </div>
 </Panel>
