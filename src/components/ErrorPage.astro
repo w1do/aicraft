@@ -2,10 +2,15 @@
 import '../styles/global.css';
 
 /**
- * Страница ошибки (design.md D5, D9): светлый центр на лавандовой подложке --frame,
- * белый «лист» с границей --line и какао-пилюля действия. Страница автономна —
- * шапки и подвала нет, поэтому токены берутся прямо из global.css.
+ * Страница ошибки (design.md D8): светлое поле --page, знак бренда сверху, белая
+ * карточка radius 20 с кодом 24/600 --primary, H1 32/600 и primary lg. Страница
+ * автономна — шапки и подвала нет, поэтому токены берутся прямо из global.css.
+ * Класс card-light на <main> остаётся контрактом e2e (edge-cases.spec.ts): вид
+ * задают правила блока «этап 8: ошибки» в global.css.
  */
+import Button from './ui/Button.astro';
+import SparkLogo from './ui/doodle/SparkLogo.astro';
+
 interface Props {
   code: string;
   title: string;
@@ -23,27 +28,20 @@ const { code, title, message, actionHref = '/assistant', actionLabel = 'На г�
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#F1F5F9" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
   </head>
-  <body class="flex min-h-dvh flex-col items-center justify-center bg-frame p-6">
-    <main class="card-light relative w-full max-w-xl overflow-hidden rounded-lg px-6 py-12 text-center sm:px-10">
-      <div class="relative">
-        <p class="font-mono text-sm uppercase tracking-[0.3em] text-terracotta-ink">{code}</p>
-        <h1 class="mt-4 text-balance text-h2 text-ink">
-          {title}
-        </h1>
-        <p class="mx-auto mt-4 max-w-md text-pretty text-base leading-relaxed text-ink-muted">{message}</p>
-        <a
-          class="mt-8 inline-flex min-h-11 items-center justify-center rounded-pill bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-1 transition hover:bg-primary-hover active:bg-cocoa-950"
-          href={actionHref}
-          data-cta={`error-${code}`}
-        >
-          {actionLabel}
-        </a>
-      </div>
+  <body class="error-page">
+    <SparkLogo size="lg" class="text-primary" />
+    <main class="card-light error-page__card">
+      <p class="error-page__code">{code}</p>
+      <h1 class="error-page__title">{title}</h1>
+      <p class="error-page__message">{message}</p>
+      <Button href={actionHref} size="lg" data-cta={`error-${code}`} class="error-page__action">
+        {actionLabel}
+      </Button>
     </main>
   </body>
 </html>

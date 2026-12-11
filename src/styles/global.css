@@ -833,3 +833,69 @@
 html.js .site-main {
   padding-top: var(--header-h);
 }
+
+/* этап 8: ошибки */
+
+/*
+ * Страницы 404/503 (src/components/ErrorPage.astro, design.md D8): светлое поле --page,
+ * знак бренда сверху, белая карточка radius 20 с кодом 24/600 --primary, H1 32/600 и
+ * primary lg. Класс card-light на <main> — контракт e2e (edge-cases.spec.ts), поэтому
+ * он остаётся в разметке, а вид задают эти правила: hover-подъём и тень карточке не нужны.
+ */
+.error-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  min-height: 100dvh;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  background-color: var(--page);
+  color: var(--ink);
+}
+
+.error-page__card {
+  width: 100%;
+  max-width: 34rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background-color: var(--paper);
+  padding: clamp(1.75rem, 1rem + 2vw, 2.5rem);
+  text-align: center;
+}
+
+.error-page__card:hover {
+  border-color: var(--line);
+  transform: none;
+}
+
+.error-page__code {
+  color: var(--primary);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.error-page__title {
+  margin-top: 0.75rem;
+  color: var(--ink);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.error-page__message {
+  max-width: 30rem;
+  margin: 1rem auto 0;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  text-wrap: pretty;
+}
+
+.error-page__action {
+  margin-top: 2rem;
+}

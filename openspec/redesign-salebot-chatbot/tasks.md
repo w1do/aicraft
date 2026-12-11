@@ -89,9 +89,9 @@
 
 ## 8. Страницы ошибок 404/503
 
-- [ ] 8.1 `src/components/ErrorPage.astro`: фон `--page`, знак `SparkLogo` сверху, белая карточка radius 20, код 24/600 `--primary`, H1 32/600, primary lg. Результат: `theme-color #F1F5F9`, `noindex`, `data-cta="error-404|503"` сохранены. Кадр: [`error-503-desktop-full.png`](assets/current/error-503-desktop-full.png) (было лавандовое).
-- [ ] 8.2 `src/pages/404.astro`, `503.astro`: тексты и статус-коды не меняются; кнопка 503 — reload с href `""`. Результат: e2e `edge-cases.spec.ts:18,27` зелёные.
-- [ ] 8.3 `src/pages/[...path].astro`: fallback 404 отдаёт ту же страницу ошибки. Результат: `/nonexistent` → 404 с новой темой.
+- [x] 8.1 `src/components/ErrorPage.astro`: фон `--page`, знак `SparkLogo` сверху, белая карточка radius 20, код 24/600 `--primary`, H1 32/600, primary lg. Результат: `theme-color #F1F5F9`, `noindex`, `data-cta="error-404|503"` сохранены. Кадр: [`error-503-desktop-full.png`](assets/current/error-503-desktop-full.png) (было лавандовое).
+- [x] 8.2 `src/pages/404.astro`, `503.astro`: тексты и статус-коды не меняются; кнопка 503 — reload с href `""`. Результат: e2e `edge-cases.spec.ts:18,27` зелёные.
+- [x] 8.3 `src/pages/[...path].astro`: fallback 404 отдаёт ту же страницу ошибки. Результат: `/nonexistent` → 404 с новой темой.
 
 ## 9. Анимации и `prefers-reduced-motion`
 
