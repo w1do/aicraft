@@ -1,0 +1,133 @@
+# Tasks
+
+Все пути — от корня репозитория. Кадры ориентира — `assets/reference/`, текущего дизайна —
+`assets/current/` (относительно этого change). Каждая задача закрывается измеримым результатом;
+секции без данных из списка D7 в design.md не строятся.
+
+## 0. Подготовка и ассеты
+
+- [ ] 0.1 Зафиксировать базу: `pnpm test`, `pnpm test:e2e` (17 сценариев), `pnpm lhci`, `pnpm test:visual` — зелёные до правок. Результат: отчёт с числами (unit 23 файла, e2e 17, 12 PNG, Lighthouse 1.0/1.0/1.0).
+- [ ] 0.2 Проверить ассеты: `ls assets/reference assets/current` — 27 и 63 файла; ссылки из `design.md`/`tasks.md` открываются. Результат: битых ссылок 0.
+- [ ] 0.3 Проверить CLI: `openspec validate redesign-salebot-chatbot` (если root инициализирован; иначе — формат по образцу `openspec/redesign-light-cocoa-weblyai/`). Результат: валидация пройдена или зафиксировано «root не инициализирован».
+- [ ] 0.4 Снять контрольные кадры текущего состояния на 1440/390 через `tests/visual` и сложить в `test-results/` для side-by-side. Результат: по одному кадру на секцию, кадр [`main-section-hero.png`](assets/current/main-section-hero.png) совпадает с текущим hero.
+- [ ] 0.5 Согласовать с владельцем спорные пункты из design.md «Open Questions» (форма в подвале, подпись React Flow, ребрендинг акцента). Результат: решения записаны в задачу до начала слоя 2.
+
+## 1. Токены, `global.css`, шрифт
+
+- [ ] 1.1 `src/styles/global.css`: заменить палитру на D2 — `--page #F1F5F9`, `--paper #FFFFFF`, `--tint #F1F5F9`, `--tint-2 #E2E8F1`, `--ink #0E172C`, `--ink-soft #324258`, `--ink-muted #4F6076`, `--line #E2E8F1`, `--line-strong #7E8EA5`, `--primary #1A53C6`, `--primary-hover #123F9C`, `--primary-active #0E3380`, `--night-900/950/800`, `--warm #FDB954`, `--focus/--focus-dark`, `--success/--danger/--warning`, `--on-night-line`, `--hero-glow`. Результат: `grep -E "cocoa|terracotta|sand|paper-warm|paper-soft|#3d0005|#381410" src/styles/global.css` пуст. Кадр: [`10-section-capabilities.png`](assets/reference/10-section-capabilities.png).
+- [ ] 1.2 Перепривязать семантику `@theme inline`: `--background → var(--page)`, `--card → var(--paper)`, `--border → var(--line)`, `--input → var(--line-strong)`, `--ring → var(--focus)`, `--primary → #1A53C6`; утилиты `bg-paper`, `text-ink`, `border-line` остаются рабочими. Результат: `pnpm typecheck` и `pnpm build` зелёные; в собранном CSS нет `color-mix(... var(--paper-warm)`.
+- [ ] 1.3 Радиусы/тени/ритм по D4: `--radius-panel 60px` (32/24 на ≤48/≤30rem), `--radius-card 20px`, `--radius-btn/--radius-input 12px`, `--radius-modal 16px`; `--shadow-header/dropdown/modal/input`; `--container 81rem`, `--gutter clamp(1.25rem,5vw,4.5rem)`, `--section-py clamp(3.5rem,7vw,6.25rem)`, `--panel-py clamp(3.5rem,8vw,6.5rem)`, `--grid-gap 12px`, `--header-h 80px` (60px ≤48rem). Результат: `grep -c "0 12px 32px" src/styles/global.css` = 1 (шапка), теней у карточек нет.
+- [ ] 1.4 Типографика D3: `--text-h1 clamp(2.5rem,1.94rem+2.29vw,4rem)`, `--text-h2 clamp(2rem,1.72rem+1.15vw,2.75rem)`, `--text-h3 clamp(1.25rem,1.19rem+0.25vw,1.375rem)`, `--text-lead 1.125rem`, `--text-small .875rem`, `--text-eyebrow .875rem/600/.12em`. Результат: на 390 H1 ровно 40px, на 1440 — 64px (замер `getComputedStyle`). Кадр: [`01-desktop-hero.png`](assets/reference/01-desktop-hero.png).
+- [ ] 1.5 Убрать утилиты `.card-cocoa`, `.section-cocoa`, `--ring-on-cocoa`, `.card-light:hover` с тенью; добавить `.panel`, `.panel--night`, `.card`, `.card--tint/--accent/--dark`, `.section--page/--panel/--night`, `.eyebrow`. Результат: `grep -rn "card-cocoa\|section-cocoa" src` пуст.
+- [ ] 1.6 `src/layouts/BaseLayout.astro`: `theme-color #F1F5F9`, `background-color: var(--page)` у body, `::selection` на `--primary`, `scrollbar-color --line-strong`, ссылка «К содержимому» (skip-link, видим на фокусе). Результат: Lighthouse a11y не падает; на 390 нет горизонтального скролла.
+- [ ] 1.7 Шрифт не трогать: `public/fonts/onest-{cyrillic,latin}.woff2`, preload по локали и `Onest Fallback` остаются; проверить `document.fonts.ready` в e2e/визуальном тесте. Результат: `curl -sI /fonts/onest-cyrillic.woff2` → 200; в кадре системного шрифта нет.
+
+## 2. Примитивы
+
+- [ ] 2.1 `src/components/ui/Button.astro`: варианты `primary/outline/ghost/on-dark`, размеры lg 56 / md 48 / sm 44, radius 12, padding 32/24/16, hover/active по D5, `focus-visible` 2px `--focus`/`--focus-dark`. Результат: в файле нет hex; `grep -c "hover:" Button.astro` ≥ 3. Кадр: [`11-desktop-btn-hover.png`](assets/reference/11-desktop-btn-hover.png) (наш hover обязан менять фон).
+- [ ] 2.2 `src/components/ui/IconButton.astro`: 44×44, radius 12, hover `--tint`, `aria-label` обязателен. Результат: кнопки карусели и закрытия меню ≥ 44px.
+- [ ] 2.3 `src/components/ui/Card.astro`: варианты `light/tint/accent/dark/photo`, radius 20, padding 28/32 (20/24 ≤30rem), hover `translateY(-2px)` + `--line-strong`, без тени. Результат: `grep "shadow" Card.astro` пуст.
+- [ ] 2.4 Новый `src/components/ui/Panel.astro`: full-bleed, `border-radius: var(--radius-panel)`, `padding-block: var(--panel-py)`, тон `paper|night`, внутри `Container`. Результат: радиус панели на 1440 — 60px, на 390 — 24px (замер). Кадр: [`10-section-capabilities.png`](assets/reference/10-section-capabilities.png).
+- [ ] 2.5 `src/components/ui/Section.astro`: тона `page/panel/night`, убрать `frame` и `soft/cocoa`. Результат: `grep -rn "tone=\"cocoa\"\|tone=\"soft\"\|frame=" src` пуст.
+- [ ] 2.6 Новый `src/components/ui/Icon.astro`: линейный набор 24×24, stroke 1.75, `currentColor` — канал, шаг, плюс, стрелка, скрепка, микрофон, отправка, крестик. Результат: все иконки одного веса, `aria-hidden` по умолчанию.
+- [ ] 2.7 Новый `src/components/ui/Marquee.astro`: трек ×2, 24s linear infinite, маска 48px, пауза `:hover/:focus-within`, `aria-hidden`, только `<span>`. Результат: при `prefers-reduced-motion` анимации нет, при 390 лента не рендерится. Кадр: [`10-section-audience.png`](assets/reference/10-section-audience.png).
+- [ ] 2.8 `src/components/ui/Field.astro` (новый, для Astro-форм) + стили полей в `global.css`: h 48, radius 12, border `--line-strong`, плавающая подпись 14/500, focus `--primary`, error `--danger`. Результат: поле в фокусе имеет рамку и кольцо, подпись не прыгает.
+- [ ] 2.9 `src/components/ui/Chip.astro`, `Badge.astro`: radius 12/999, высота 40/24, фон `--tint`/`--tint-2`, hover `--line-strong`. Результат: чипсы prompt card 40px, бейдж «Скоро» 24px.
+- [ ] 2.10 Удалить doodle-примитивы `src/components/ui/doodle/{Sticker,SelectionFrame,TrafficPill,HandwrittenTag,Figure,Landscape,Arrow,Underline,Cursor}.astro`, оставить `SparkLogo.astro` (цвет `--primary`). Результат: `grep -rn "ui/doodle" src | grep -v SparkLogo` пуст; `tests/islands-motion.test.ts` (блок «CSS „парение“ стикеров») удалён в этом же коммите.
+
+## 3. Шапка, мобильное меню, подвал
+
+- [ ] 3.1 `src/components/blocks/Header.astro`: 80px (60px ≤48rem), контейнер 1296, меню по центру 16/500, hover `--primary`, справа «Войти» (`PANEL_URL`), CTA md 48, RU/EN-пилюля; прозрачный фон над hero, класс `is-scrolled` по `scrollY > 8` → белый фон, `--shadow-header`, border-bottom `--line`, `z-index 100`. Результат: на 1440 в шапке нет пустоты > 120px, при скролле появляется тень. Кадры: [`10-section-header.png`](assets/reference/10-section-header.png), [`14-header-sticky.png`](assets/reference/14-header-sticky.png).
+- [ ] 3.2 Сохранить `data-cta="header-home"`, `data-cta="header-login"`, кнопку «Создать своего бота» и `astro-island` CTA (e2e `funnel.spec.ts:16`). Результат: `pnpm test:e2e` — сценарий воронки зелёный без правки.
+- [ ] 3.3 Мобильное меню: полноэкранная белая панель (пункты 22/500, строка 56px, две кнопки 56px на всю ширину), существующие focus-trap/Esc/`inert`/scroll-lock/`aria-expanded`. Результат: на 390 меню открывается клавиатурой, фокус возвращается на бургер, `scrollWidth === clientWidth`. Кадр: [`22-mobile-menu-open.png`](assets/reference/22-mobile-menu-open.png).
+- [ ] 3.4 Дропдаун (если появится подменю): панель radius 24, padding 8, тень `--shadow-dropdown`, пункт 40px, `aria-expanded`. Результат: вне шапки дропдаун не используется. Кадр: [`20-header-menu-open.png`](assets/reference/20-header-menu-open.png).
+- [ ] 3.5 `src/components/blocks/Footer.astro`: светлый `--page`, 4 колонки (бренд+описание, навигация, компактная форма, юр-блок), ссылки 15/400 `--ink-soft` hover `--primary`, `©` и «Все права защищены» из `uiText.footer`. Результат: `footer form` с `input[name="phone"]` и кнопкой «Отправить» на месте (`leads.spec.ts:18`). Кадр: [`10-section-footer.png`](assets/reference/10-section-footer.png).
+- [ ] 3.6 Якоря: `scroll-margin-top` для `#channels`, `#niches`, `#demo`, `#steps`, `#section-faq`, `#cta`, `#lead` по `--header-h`. Результат: переход по каждому якорю не прячет заголовок под шапкой на 390/1440.
+
+## 4. Hero и AI-ввод
+
+- [ ] 4.1 `src/components/blocks/Hero.astro`: удалить `Landscape`, стикеры, `data-parallax` и `hero__cover`; поле hero (#FFFFFF → #F1F5F9) + радиальный блик 900×900 `--hero-glow`; кикер, H1 40→64/600 с `hero__accent` на последних 1–2 словах, лид 18/`--ink-soft`, primary lg + outline lg. Результат: один h1, `h1.textContent` совпадает с CMS (e2e `funnel.spec.ts:16`), на 1440 H1 ≤ 2 строк. Кадр: [`01-desktop-hero.png`](assets/reference/01-desktop-hero.png).
+- [ ] 4.2 Продуктовый мокап: новый `src/components/blocks/HeroMock.astro` — inline SVG (чат AiCraft + карточка сценария) в CSS-рамке, `aria-hidden`, ≤ 24 КБ исходно. Результат: `gzip -c` ≤ 8 КБ, растра нет, `aspect-ratio 16:10`, CLS = 0.
+- [ ] 4.3 `src/components/blocks/PromptCard.astro`: pill 660×56 (fixed ≥64rem, `bottom: 24px`, `z-index 60`, видим только при пересечении hero), раскрытие по фокусу с тремя чипсами, круглая отправка 44, скрепка/микрофон — декоративные `aria-hidden`. Результат: `[data-prompt-card]`, `textarea`, кнопка «Собрать ассистента» сохранены; на 390 ввод в потоке, не перекрывает CTA. Кадр: [`13-ai-chat-widget.png`](assets/reference/13-ai-chat-widget.png).
+- [ ] 4.4 Поведение отправки без изменений: `src/lib/client/prompt.ts` → `sessionStorage['aicraft:prompt']` + `CustomEvent('aicraft:prompt')`; без острова — переход к `#lead`; пустой ввод не отправляется. Результат: `pnpm test:e2e` — оба сценария `prompt.spec.ts` зелёные, чанк ≤ 15 КБ.
+- [ ] 4.5 Удалить `[data-parallax]` из разметки и «парение» стикеров; `motion.ts` не меняет API. Результат: `grep -rn "data-parallax" src` пуст, `tests/islands-motion.test.ts` зелёный.
+- [ ] 4.6 Мобильный hero: H1 40px, мокап — только чат, AI-ввод 48px в потоке, кнопки 48px. Результат: на 390 первый экран без горизонтального скролла, цели ≥ 44px. Кадр: [`03-mobile-hero.png`](assets/reference/03-mobile-hero.png) / [`assistant-mobile-hero.png`](assets/current/assistant-mobile-hero.png).
+- [ ] 4.7 Проверить, что обложка CMS не потерялась: при отсутствии шагов `content.cover` рендерится в мокапе/над шагами. Результат: для записи без `steps` и без `cover` пустой рамки нет.
+
+## 5. Секции главной
+
+- [ ] 5.1 `src/components/blocks/ChannelCards.astro` (`#channels`): белая панель radius 60, кикер `--primary`, H2 32→44/600, bento 6 колонок (2+1 на 3 каналах, 1 колонка ≤48rem), плитки `accent/tint/dark`, мини-мокап канала (SVG), бейдж «Скоро» на MAX. Результат: `data-cta="channel-card-*"` сохранены, ссылки ведут на `/assistant/telegram|max|api`. Кадр: [`10-section-capabilities.png`](assets/reference/10-section-capabilities.png).
+- [ ] 5.2 `src/components/blocks/NicheCards.astro` (`#niches`): белая панель radius 60, H2 слева, нота и CTA справа, сетка `auto-fit` (4/2/1), карточки `light` с иконкой 48×48 в `--tint-2`; при ≥ 4 нишах — `Marquee` из названий справа (`aria-hidden`). Результат: `#niches` на месте, при 1 нише карточка 320px и не растягивается. Кадр: [`10-section-audience.png`](assets/reference/10-section-audience.png).
+- [ ] 5.3 `src/components/blocks/Prose.astro`: колонка ≤ 68ch, H2 28/600, ссылки `--primary` с подчёркиванием, код на `--tint`, без секционной обёртки с большими паддингами. Результат: секция «Что входит» занимает ≤ 420px по высоте на моке. Кадр: [`main-section-prose.png`](assets/current/main-section-prose.png) (было 350px пустоты).
+- [ ] 5.4 `src/components/blocks/DemoSection.astro` (`#demo`): светлая панель, белая рамка холста radius 20 с border `--line`, внизу — «плеер сценария» с подписями (без отладочного вида), на ≤64rem — статичная схема без наложений; подпись React Flow — в нижней панели рамки, 12/400 `--ink-muted`. Результат: `#demo` на месте, `DemoSkeleton` держит 440px, CLS = 0. Кадр: [`main-section-demo.png`](assets/current/main-section-demo.png) (проблемы 9–10).
+- [ ] 5.5 `src/components/blocks/Steps.astro` (`#steps`): 4 карточки radius 20 с бейджем «#1…#4» (4/2/1), над сеткой — широкий кадр 16:9 из `content.cover` при наличии, иначе сетка без него; `FeaturesGrid` в `LandingEntry.astro` перестаёт передавать `media`, чтобы обложка не дублировалась. Результат: `<ol>` с 4 шагами, на 390 одна колонка, обложка не обрезана. Кадр: [`10-section-steps.png`](assets/reference/10-section-steps.png).
+- [ ] 5.6 `src/components/blocks/Faq.astro` (`#section-faq`): на всю ширину 1296, белые карточки radius 20 padding 28/32, вопрос 20/500, «+» 24 → 45°, `<details>` и JSON-LD не меняются. Результат: 2 вопроса из мока раскрываются клавиатурой, высота строки ≥ 72px. Кадр: [`10-section-faq.png`](assets/reference/10-section-faq.png).
+- [ ] 5.7 `src/components/blocks/CtaStrip.astro` (`#cta`): тёмная панель #010412 radius 60 padding 120 (56 на мобиле), кикер `--warm`, H2 34/600 белым, кнопка `on-dark` 56. Результат: `data-cta` кнопки и попап «В лист ожидания» работают (`leads.spec.ts:33`). Кадр: [`10-section-demo.png`](assets/reference/10-section-demo.png).
+- [ ] 5.8 `src/components/blocks/LeadSection.astro` (`#lead`): белая панель, единая форма (D5/D8), один текст-подсказка вместо двух, кнопка primary lg на всю ширину ≤30rem. Результат: форма отправляется в мок, `#lead` на месте, тексты ошибок не изменены.
+- [ ] 5.9 `src/components/templates/LandingHub.astro`: порядок Hero → `#channels` → `#niches` → `#demo` → Prose → `#steps` → `#section-faq` → `#cta` → `#lead`; секция без данных не рендерится. Результат: на `/assistant` все 7 id присутствуют, пустых заголовков нет.
+
+## 6. Страницы ассистентов, каналов, ниш, возможностей
+
+- [ ] 6.1 `src/components/templates/LandingEntry.astro`: hero-вариант канала, крошки 14/400, одна сетка, чередование page/panel, отступы D4. Результат: `/assistant/telegram`, `/assistant/max`, `/assistant/avtoservis`, `/assistant/telegram/avtoservis` без горизонтального скролла на 390/1440.
+- [ ] 6.2 `src/components/blocks/FeaturesGrid.astro`: приём «Why» — акцентная плитка #1A53C6 + белые карточки 2×2 с иконками, 2/1 колонки на узком; карусель и `media`-фон убираются, без данных не рендерится. Результат: на `/assistant/telegram` и `/assistant/features/*` сетка 2×2 на 1440. Кадр: [`10-section-why.png`](assets/reference/10-section-why.png).
+- [ ] 6.3 `src/components/blocks/RelatedLinks.astro`, `Breadcrumbs.astro`: карточки radius 20 с hover `-2px`, крошки 14/400 `--ink-muted` со ссылкой `--primary`. Результат: `data-cta="related-*"` сохранены, hover меняет границу.
+- [ ] 6.4 Waitlist-вариант (`Hero.astro`, `CtaStrip.astro`, `LeadPopup`): кнопка «В лист ожидания» на `on-dark`/outline 56. Результат: e2e `leads.spec.ts:33` зелёный.
+- [ ] 6.5 EN-страницы `/en/*`: те же шаблоны, `theme-color`, шрифт latin, переключатель RU/EN виден. Результат: `/en/assistant` рендерится без горизонтального скролла, hreflang-пара не меняется.
+
+## 7. Блог: лента, рубрика, пост
+
+- [ ] 7.1 `src/components/templates/BlogFeed.astro` + `src/components/blocks/PostList.astro`: сетка карточек 3/2/1, обложка `aspect-ratio 16/9`, дата 14/400 `--ink-muted`, заголовок 20/600, hover `-2px`. Результат: `/blog` без пустой третьей колонки на 1440 (проблема 20).
+- [ ] 7.2 `src/components/templates/BlogPost.astro`: колонка 68ch, `prose-landing` на новых токенах, H1 40→56, обложка 16:9 `loading="lazy"`, один h1 и порядок h1→h2→h3. Результат: пост читается без «голых» островков, CLS = 0.
+- [ ] 7.3 `src/components/blocks/PostToc.astro`: панель `--tint`, ссылки `--primary`, sticky ≥64rem. Результат: TOC не перекрывает текст на 1024, ссылки работают с клавиатуры.
+- [ ] 7.4 Проверить `RelatedLinks` и `Faq` в посте: те же примитивы, JSON-LD `BlogPosting`/`FAQPage` не меняются. Результат: `pnpm test` (seo-jsonld) зелёный.
+
+## 8. Страницы ошибок 404/503
+
+- [ ] 8.1 `src/components/ErrorPage.astro`: фон `--page`, знак `SparkLogo` сверху, белая карточка radius 20, код 24/600 `--primary`, H1 32/600, primary lg. Результат: `theme-color #F1F5F9`, `noindex`, `data-cta="error-404|503"` сохранены. Кадр: [`error-503-desktop-full.png`](assets/current/error-503-desktop-full.png) (было лавандовое).
+- [ ] 8.2 `src/pages/404.astro`, `503.astro`: тексты и статус-коды не меняются; кнопка 503 — reload с href `""`. Результат: e2e `edge-cases.spec.ts:18,27` зелёные.
+- [ ] 8.3 `src/pages/[...path].astro`: fallback 404 отдаёт ту же страницу ошибки. Результат: `/nonexistent` → 404 с новой темой.
+
+## 9. Анимации и `prefers-reduced-motion`
+
+- [ ] 9.1 Reveal: `translateY(16px)` → 0, 420ms, stagger 60ms; скрытие только под `.motion-ok` после gsap; страховка и `refresh` остаются. Результат: e2e `reveal.spec.ts` (3 сценария) зелёные, контент не остаётся прозрачным.
+- [ ] 9.2 Hover-состояния: карточки `-2px` + граница, кнопки смена фона, ссылки `--primary`; переходы 160ms. Результат: `grep -rn "transition" src/components/ui src/components/blocks` покрывает hover каждого интерактивного элемента.
+- [ ] 9.3 `Marquee`: 24s, пауза при hover/focus, маска; при reduce — статичный список; <64rem не рендерится. Результат: в DevTools при reduce анимаций нет.
+- [ ] 9.4 `@media (prefers-reduced-motion: reduce)` в `global.css` гасит все переходы/анимации; e2e `edge-cases.spec.ts:74` не подключает чанки gsap/lenis. Результат: сценарий зелёный.
+- [ ] 9.5 Проверить, что `content-visibility: auto` нигде не используется и полный скриншот страницы не пустеет. Результат: `grep -rn "content-visibility" src` пуст; `pnpm test:visual` снимает всю страницу.
+
+## 10. Тесты, baseline, бюджеты, Lighthouse, a11y
+
+- [ ] 10.1 `pnpm test` (vitest, 23 файла) и `pnpm typecheck` — зелёные; удалён только блок про «парение» стикеров. Результат: 0 падений.
+- [ ] 10.2 `pnpm test:e2e` — 17 сценариев зелёные без изменения ожиданий (кроме допустимых структурных правок селекторов). Результат: 17 passed, время не выросло больше чем на 20%.
+- [ ] 10.3 `pnpm build && pnpm check:islands`: каждый чанк острова ≤ 15 КБ gzip; новых зависимостей в `package.json` нет. Результат: 0 нарушений бюджета.
+- [ ] 10.4 `scripts/lighthouse.mjs`: пороги не менять (perf ≥ 0.85, a11y ≥ 0.95, seo ≥ 0.95, CLS ≤ 0.05); зафиксировать фактические. Результат: `pnpm lhci` на `/assistant`, `/assistant/telegram`, посте: perf ≥ 0.95, a11y 1.0, seo 1.0, CLS ≤ 0.02.
+- [ ] 10.5 a11y: axe по 4 страницам — 0 нарушений `color-contrast`, `focus-order`, `aria-*`; все цели ≥ 44px; focus виден на светлом и тёмном. Результат: отчёт axe пуст.
+- [ ] 10.6 Визуальная регрессия: `pnpm test:visual:update` после приёмки, 12 PNG (4 вьюпорта × 3 страницы) одним коммитом; до приёмки тест ожидаемо красный. Результат: `pnpm test:visual` зелёный, `maxDiffPixelRatio 0.02` сохранён.
+- [ ] 10.7 Проверить отсутствие горизонтального скролла на 390/768/1024/1440 для `/assistant`, `/assistant/telegram`, `/blog/...`, `/404`. Результат: `scrollWidth === innerWidth`.
+- [ ] 10.8 Проверить CLS полей и AI-ввода: появление fixed-элемента не двигает контент. Результат: `[data-prompt-card]` не в потоке на 1440, CLS ≤ 0.02.
+- [ ] 10.9 Проверить контраст в браузере по таблице D2 (все пары), включая тёмную панель CTA и FAQ. Результат: расхождений с таблицей нет.
+
+## 11. Приёмка side-by-side и чистка
+
+- [ ] 11.1 Сверка кадров на 1440: hero, каналы, ниши, демо, шаги, FAQ, CTA, подвал, шапка, модалка, мобильное меню — по таблице ниже. Результат: все пункты отмечены, отличия записаны.
+- [ ] 11.2 Сверка на 390: H1 40px, bento 1 колонка, AI-ввод в потоке, FAQ на всю ширину, CTA padding 56. Результат: нет горизонтального скролла и перекрытий.
+- [ ] 11.3 Удалить doodle-ассеты `src/assets/doodle/*` (включая `README.md`), пустые токены и утилиты, неиспользуемые импорты; `SparkLogo` остаётся. Результат: `grep -rn "doodle" src` пуст, `pnpm build` зелёный.
+- [ ] 11.4 Обновить `ARCHITECTURE.md` (раздел «Визуальный стиль», «Тесты», «Производительность») и `README.md`: новая палитра, удаление doodle, AI-ввод, baseline. Результат: документы описывают фактическое состояние.
+- [ ] 11.5 Проверить, что `openspec/redesign-light-cocoa-weblyai/` и `openspec/tz-.../` не изменены. Результат: `git status` по этим путям пуст.
+- [ ] 11.6 Отчёт: изменённые файлы, проверки, остаточные риски; ссылка на этот change. Результат: отчёт в задаче трекера.
+
+| Кадр ориентира | Кадр AiCraft (после change) | Что сверяем |
+| --- | --- | --- |
+| [`01-desktop-hero.png`](assets/reference/01-desktop-hero.png) | `/assistant` 1440, первый экран | поле hero, H1 с акцентом, CTA 56, мокап, AI-ввод |
+| [`03-mobile-hero.png`](assets/reference/03-mobile-hero.png) | `/assistant` 390 | H1 40px, кнопки 48, ввод в потоке |
+| [`10-section-header.png`](assets/reference/10-section-header.png) | шапка 1440 | 80px, меню по центру, «Войти» + CTA |
+| [`14-header-sticky.png`](assets/reference/14-header-sticky.png) | шапка после скролла | белый фон, тень, border |
+| [`10-section-capabilities.png`](assets/reference/10-section-capabilities.png) | `#channels` | панель 60, bento 2+1, цветные плитки |
+| [`10-section-why.png`](assets/reference/10-section-why.png) | `FeaturesGrid` на `/assistant/telegram` | акцентная плитка + 2×2 |
+| [`10-section-audience.png`](assets/reference/10-section-audience.png) | `#niches` | панель 60, лента, сетка карточек |
+| [`10-section-steps.png`](assets/reference/10-section-steps.png) | `#steps` | 4 карточки, бейджи #1–#4 |
+| [`10-section-faq.png`](assets/reference/10-section-faq.png) | `#section-faq` | ширина 1296, «+», радиус 20 |
+| [`10-section-demo.png`](assets/reference/10-section-demo.png) | `#cta` | тёмная панель #010412, кикер `--warm` |
+| [`10-section-footer.png`](assets/reference/10-section-footer.png) | подвал | 4 колонки, юр-строка, светлый фон |
+| [`21-modal.png`](assets/reference/21-modal.png) | модалка регистрации | радиус 16, overlay, закрытие 44 |
+| [`22-mobile-menu-open.png`](assets/reference/22-mobile-menu-open.png) | меню 390 | полноэкранное, две кнопки |
