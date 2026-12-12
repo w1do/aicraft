@@ -614,13 +614,15 @@
       e2e на 390 и 1440: до «Принять» запросов счётчиков ноль, после — по одному, с `async`.
 - [x] 10.3 UTM: cookie `aicraft_attribution` → заголовок `X-Attribution` → заявка. Результат:
       тестовая заявка с `?utm_source=test` приходит с меткой.
-      Итог: коммиты 246e0df (`Secure` у cookie на https) и aea8aed (`?utm_source=test` →
-      `X-Attribution` в заявке). Secure за прокси — доработка в отдельном коммите.
+      Итог: коммиты 246e0df (`Secure` у cookie на https), aea8aed (`?utm_source=test` →
+      `X-Attribution` в заявке) и 82f41a6 (`fix(analytics): Secure у метки перехода за прокси`) —
+      `secureCookie()` в `src/middleware.ts`: https в `context.url`, первый `X-Forwarded-Proto=https`
+      или https `SITE` при нелокальном `Host` (loopback остаётся без `Secure`).
 - [x] 10.4 Проверить, что аналитика не блокирует рендер: скрипты `async`, события не влияют на
       отправку формы при сетевой ошибке. Результат: отказ `/api/collect` не ломает форму и навигацию.
       Итог: коммиты b84fdad (`/api/collect`: нечитаемое тело, мусор и сбой бэкенда → 202) и aea8aed
       (abort `/api/collect` не ломает форму и навигацию).
-      Гейты после стадии: typecheck 270 файлов 0 ошибок; unit 38 файлов / 331 тест; e2e 68 passed;
+      Гейты после стадии: typecheck 270 файлов 0 ошибок; unit 38 файлов / 333 теста; e2e 68 passed;
       острова 27 чанков / 27,3 KB gzip.
 
 Проверки: `pnpm test` (юнит на цели), ручная проверка Метрики в режиме отладки, Network на 390 и 1440.
