@@ -108,7 +108,7 @@
   "hub.nav.niches": "Industries",
   "hub.nav.skip": "Skip to content",
   "hub.niches.hint": "The assistant is not tied to one industry, but scenarios in similar industries look alike: auto repair, beauty salons, clinics.",
-  "hub.niches.note": "Pick your industry — we build the scenario around your business.",
+  "hub.niches.note": "AI employees answer from the knowledge base and hand the dialog to a person on a scenario branch.",
   "hub.niches.title": "AI for business: industries with ready scenarios",
   "hub.pricing.cta": "Get started",
   "hub.pricing.hint": "Subscription price and what it includes.",
