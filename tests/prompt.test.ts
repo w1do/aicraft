@@ -1,12 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import {
-  initPrompt,
-  promptMessage,
-  readPrompt,
-  PROMPT_EVENT,
-  PROMPT_STORAGE_KEY,
-} from '../src/shared/lib/prompt';
+import { initPrompt, promptMessage } from '../src/features/prompt-input/submit';
+import { PROMPT_EVENT, PROMPT_STORAGE_KEY, readPrompt } from '../src/shared/lib/prompt';
 
 /**
  * Prompt card hero без острова: описание и чипсы должны оказаться в sessionStorage,

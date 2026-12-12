@@ -52,7 +52,8 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
 </div>
 
 <script>
-  import { initPrompt, initPromptDock } from '../../shared/lib/prompt';
+  import { initPromptDock } from './dock';
+  import { initPrompt } from './submit';
 
   initPrompt();
   initPromptDock();
