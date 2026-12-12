@@ -504,12 +504,54 @@
       2 пары FAQ, реальные 12 пар проверены отдельными снимками. Ключи `hub.lead.again`,
       `hub.lead.sending`, `hub.register.*`, `hub.errors.*` пока не используются — отдельная
       партия.
-- [ ] 8.6 Условные секции: `pricing-section`, `testimonials-section` рендерятся только при непустых
+- [x] 8.6 Условные секции: `pricing-section`, `testimonials-section` рендерятся только при непустых
       данных, иначе отсутствуют в HTML без пустых обёрток. Результат: `grep -c "section-pricing"`
       на текущих данных = 0.
-- [ ] 8.7 Порядок и реестр: `TEMPLATE_SECTIONS.hub` и `LandingHub.astro` совпадают по составу и
+      Итог: коммиты 56e690b (`feat(hub): условные секции тарифов и отзывов`) и 77b7af4
+      (`fix(hub): призыв в карточке тарифа и отступ отзывов`).
+      Данные: `src/lib/api` — тип `Plan` и `plans()` → `GET /api/v1/pay/plans` (ответ без `meta`
+      принимается); `src/lib/server/cms.ts` — `getPlans()` с тегом кэша `list:plans`;
+      `src/lib/content/plans.ts` (`price_minor` → `priceMinor`, `interval` → `period`),
+      `src/lib/content/testimonials.ts` (только `published`, своя локаль, `consent === true`,
+      непустые `author`/`quote`), `src/lib/content/optional.ts` (`ApiError` → пустой список,
+      прочие ошибки пробрасываются); `src/components/templates/data.ts` — `loadPlans()`
+      (ссылка на панель), `loadTestimonials(locale)`.
+      Компоненты: `widgets/pricing-section/Pricing.astro` → `PricingSection.astro`,
+      `widgets/testimonials-section/Testimonials.astro` → `TestimonialsSection.astro`; обе секции
+      `Section tone="night"`, поэтому цепочка светлых фонов не меняется; без данных секции нет
+      в HTML. `entities/plan-card/PlanCard.astro` — пропы `priceLabel`, `periodLabel`, обязательный
+      `ctaLabel`, `href`, `linkAttrs` (аналитика `data-cta="pricing-<code>"` снаружи сущности),
+      цвет текста `--ink` на тёмной секции. Отзывы — `figure` с `blockquote`, автор, роль, ссылка
+      на источник `rel="nofollow noopener"`, внутри `Carousel`. `src/shared/lib/money.ts` —
+      `formatMoney(minor, currency, locale)`: целые без копеек, дробные с двумя знаками.
+      Реестр: `SectionSpec.conditional` в `src/lib/slots.ts`; `testimonials` после `niches`,
+      `pricing` после `comparison`; видимость через `hasData`/`visibleSections`.
+      Словарь: `hub.pricing.{title,hint,cta}`, `hub.testimonials.{title,hint,carousel,source}`
+      в ru и en (cta: ru «Подключить», en «Get started»).
+      Тесты: `tests/money.test.ts`, `tests/hub-offers.test.ts`,
+      `tests/e2e/conditional-sections.spec.ts` (6 сценариев: пусто ru/en, порядок с фикстурами,
+      формат цены и один отзыв на en, `card_click` по тарифу, без горизонтальной прокрутки
+      на 390); мок `tests/e2e/mock-api.mjs` — коллекция `testimonials` (пустая по умолчанию),
+      фикстуры 2 тарифа + 4 отзыва через `POST /__fixtures`.
+      Живые данные: `pay/plans` → `{"data":[]}`, коллекция `testimonials` (id 34) — 0 записей;
+      на собранном сервере `section-pricing` = 0, `section-testimonials` = 0.
+      Гейты на 77b7af4: typecheck 266 файлов 0/0/0; unit 36 файлов / 303 теста; острова 27 чанков /
+      27,1 KB gzip, всего 232,5 KB; e2e 57 passed; visual 20 passed, эталоны не переснимались.
+      Отклонения и открытое: (1) тег коллекции не сбрасывает HTML хаба — когда появятся тарифы
+      или отзывы, хаб обновится только после ревалидации путей (`paths` в вебхуке CMS или ручной
+      сброс), решение не принято; (2) примечание сравнения `hub.comparison.note` («Отзывов и
+      кейсов с цифрами мы не публикуем, пока их нет…») противоречит секции отзывов, когда она
+      появится, — скрывать примечание при непустых отзывах отдельной правкой; (3) в `design.md`
+      нет строки инвентаря для карточки отзыва — разметка отзыва живёт внутри виджета.
+- [x] 8.7 Порядок и реестр: `TEMPLATE_SECTIONS.hub` и `LandingHub.astro` совпадают по составу и
       порядку, тест `tests/templates-slots.test.ts` обновлён на 16 секций. Результат: порядок из
       `design.md` «Карта секций» воспроизводится в HTML.
+      Итог: коммит bd50b5f (`test(hub): реестр и разметка хаба совпадают`).
+      Тест: `tests/templates-slots.test.ts` (+59) — состав и порядок `TEMPLATE_SECTIONS.hub`
+      сверяются с разметкой `LandingHub.astro`.
+      Порядок хаба: hero → stats → problem → channels → features → steps → demo → scenarios →
+      niches → [testimonials] → comparison → [pricing] → security → guides → about → section-faq →
+      cta → lead; ru 16 безусловных, en 15 (без `guides`), плюс до двух условных.
 
 Проверки: `pnpm test`, `flock /tmp/aicraft-e2e.lock pnpm test:e2e`,
 `flock /tmp/aicraft-e2e.lock pnpm build`; на каждой партии — `test:visual` по 390 и 1440.
