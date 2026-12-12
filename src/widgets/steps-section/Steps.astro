@@ -1,5 +1,6 @@
 ---
 import Section from '../../shared/ui/section/Section.astro';
+import Image from '../../shared/ui/image/Image.astro';
 import type { MediaAsset } from '../../lib/api/types';
 import type { StepItem } from '../../lib/slots';
 
@@ -23,11 +24,11 @@ const { title = null, items, id = 'steps', cover = null } = Astro.props;
       )}
       {cover && (
         <figure class="steps__cover" data-reveal>
-          <img
+          <Image
             src={cover.url}
             alt={cover.alt ?? ''}
-            width="1200"
-            height="630"
+            width={1200}
+            height={630}
             loading="lazy"
             decoding="async"
           />

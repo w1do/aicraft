@@ -1,5 +1,6 @@
 ---
 import Container from '../../shared/ui/container/Container.astro';
+import Image from '../../shared/ui/image/Image.astro';
 import type { MediaAsset } from '../../lib/api/types';
 import type { PostCard } from '../../lib/slots';
 
@@ -45,7 +46,7 @@ const columns = Math.min(items.length, 3);
               <a class="post-card__link" href={item.href} data-cta={`post-${item.slug}`}>
                 {coverOf(item.cover) && (
                   <div class="post-card__cover">
-                    <img
+                    <Image
                       src={coverOf(item.cover)}
                       alt=""
                       width={1200}

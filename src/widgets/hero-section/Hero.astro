@@ -6,6 +6,7 @@ import HeroMock from './HeroMock.astro';
 import PromptCard from '../../features/prompt-input/PromptCard.astro';
 import Container from '../../shared/ui/container/Container.astro';
 import Button from '../../shared/ui/button/Button.astro';
+import Image from '../../shared/ui/image/Image.astro';
 import { PROMPT_EVENT } from '../../shared/lib/prompt';
 import type { MediaAsset } from '../../lib/api/types';
 import { uiText, type Locale, type PromptChoice } from '../../lib/slots';
@@ -122,7 +123,7 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     {
       showCover && (
         <figure class="hero__cover">
-          <img
+          <Image
             src={cover.url}
             alt={cover.alt ?? h1}
             width={COVER_WIDTH}

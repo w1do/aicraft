@@ -15,6 +15,7 @@ import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import PostToc from '../../widgets/post-toc/PostToc.astro';
 import RelatedLinks from '../../widgets/related-links/RelatedLinks.astro';
 import Panel from '../../shared/ui/panel/Panel.astro';
+import Image from '../../shared/ui/image/Image.astro';
 import { renderMarkdown } from '../../lib/content/markdown';
 import type { Crumb } from '../../shared/lib/links';
 import { uiText, type FaqItem, type Locale, type PostSection } from '../../lib/slots';
@@ -77,7 +78,7 @@ const formatDate = (value: string | null): string => {
           // Обложка ниже первого экрана и не LCP: грузим лениво, но рамку 16:9
           // задаём заранее, чтобы подгрузка не сдвигала текст (CLS = 0).
           <div class="post__cover" data-reveal>
-            <img
+            <Image
               src={cover.url}
               alt={cover.alt ?? post.title}
               width={1200}
