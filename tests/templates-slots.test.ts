@@ -8,6 +8,7 @@ import {
   channelStatus,
   entryContent,
   hubTailTones,
+  heroLead,
   nicheScenarios,
   parseBenefits,
   parseSteps,
@@ -152,6 +153,31 @@ describe('тело Markdown-страницы хаба', () => {
     expect(content.h1).toBe('ИИ-ассистент для бизнеса');
     expect(content.lead).toBe('Первый абзац.');
     expect(content.body).toContain('## Раздел');
+  });
+
+  it('лид hero берёт первый абзац тела страницы', () => {
+    const page: ContentPage = {
+      id: 28,
+      title: 'ИИ-ассистент для бизнеса',
+      slug: 'assistant',
+      body: '  ИИ-агенты для бизнеса: ассистент отвечает по базе знаний.  \n\n## Раздел\n\nТекст.',
+      locale: 'ru',
+      status: 'published',
+      published_at: null,
+      is_index: true,
+      path: '/docs/assistant',
+      url: null,
+      seo: null,
+    };
+
+    expect(heroLead('ru', pageContent(page).lead)).toBe(
+      'ИИ-агенты для бизнеса: ассистент отвечает по базе знаний.',
+    );
+  });
+
+  it('пустой лид CMS уступает место строке словаря', () => {
+    expect(heroLead('ru', '   ')).toBe(t('ru', 'hub.hero.subtitle'));
+    expect(heroLead('en', null)).toBe(t('en', 'hub.hero.subtitle'));
   });
 
   it('шаги раздела не теряются из-за абзаца после списка', () => {

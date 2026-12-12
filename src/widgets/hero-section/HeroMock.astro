@@ -24,7 +24,11 @@ const nodes = [
 ];
 ---
 
-<div class:list={['mock', fill && 'mock--fill', className]} aria-hidden="true">
+<div
+  class:list={['mock', fill && 'mock--fill', className]}
+  role="img"
+  aria-label={t(locale, 'hub.hero.mock_label')}
+>
   <div class="mock__bar">
     <p class="mock__brand">{brand}</p>
     {

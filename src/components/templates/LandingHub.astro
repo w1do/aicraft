@@ -24,7 +24,7 @@ import type { PlanCardItem } from '../../entities/plan-card/types';
 import type { PostCardItem } from '../../entities/post-card/types';
 import type { TestimonialItem } from '../../lib/content/testimonials';
 import { t } from '../../lib/dictionary';
-import { hubTailTones, type FeatureCard, type LandingContent, type Locale, type ProblemItem } from '../../lib/slots';
+import { heroLead, hubTailTones, type FeatureCard, type LandingContent, type Locale, type ProblemItem } from '../../lib/slots';
 import type { CatalogCounts } from '../../widgets/stats-section/counters';
 
 interface Props {
@@ -65,7 +65,7 @@ const tail = hubTailTones({ guides: guides.length > 0, about: content.body.trim(
 <Hero
   locale={locale}
   h1={content.h1}
-  lead={t(locale, 'hub.hero.subtitle')}
+  lead={heroLead(locale, content.lead)}
   note={t(locale, 'hub.hero.note')}
   eyebrow={t(locale, 'hub.hero.eyebrow')}
   fill

@@ -3,23 +3,37 @@ import { APP_ORIGIN } from './config';
 import { flushAppCaches, resetMock } from './harness';
 
 const HUB_SECTIONS = [
-  ['hero', 'Конструктор ИИ-ассистентов: загрузите документы, соберите сценарий на холсте'],
+  ['hero', 'ИИ-агенты для бизнеса: ассистент отвечает клиентам в мессенджере'],
   ['stats', 'Возможности, каналы и ниши собраны в одном конструкторе'],
   ['problem', 'вопрос повторяется десятый раз'],
   ['channels', 'Отвечает клиентам в вашем боте и передаёт заявки администратору'],
   ['features', 'Загрузите PDF, DOCX или таблицу'],
-  ['steps', 'От регистрации до запуска в Telegram: документы, сценарий, тест-чат'],
+  ['steps', 'От регистрации до запуска: как создать ИИ-агента'],
   ['demo', 'Перетаскивайте блоки и соединяйте шаги'],
   ['demo', 'Соберите сценарий бота онлайн на холсте'],
   ['scenarios', 'Связки собраны из каналов и ниш каталога'],
-  ['niches', 'Ассистент не привязан к отрасли, но в типовых нишах сценарии похожи'],
-  ['comparison', 'Сравниваем по работе, а не по обещаниям'],
+  ['niches', 'Бизнес-бот не привязан к отрасли, но в типовых нишах сценарии похожи'],
+  ['comparison', 'Разработка ИИ-агентов — это не только модель'],
   ['security', 'Что попадает в базу знаний, по каким документам строится ответ'],
-  ['guides', 'Статьи о базе знаний, цене запуска'],
-  ['about', 'Ассистент отвечает по вашим документам, собирает заявки'],
-  ['section-faq', 'Первый бот бесплатно, дальше — по тарифу.'],
+  ['guides', 'Статьи о том, как сделать своего ИИ-ассистента'],
+  ['about', 'ИИ-агенты — это ассистенты, которые сами отвечают клиентам'],
+  ['section-faq', 'Нет. База знаний загружается файлами'],
   ['cta', 'ИИ-агенты для бизнеса собираются в панели assist.w1do.ru'],
   ['lead', 'Достаточно одного контакта: телефон, email или Telegram'],
+] as const;
+
+const SECTION_KEYWORDS = [
+  ['hero', 'ии агенты для бизнеса'],
+  ['section-faq', 'ai агент'],
+  ['steps', 'как создать ии агента'],
+  ['demo', 'чат-бот ии онлайн'],
+  ['features', 'автоматизация ии агент'],
+  ['niches', 'бизнес-бот'],
+  ['cta', 'чат-боты для бизнеса'],
+  ['scenarios', 'ии-чат-боты и виртуальные агенты'],
+  ['niches', 'ии-сотрудники'],
+  ['comparison', 'разработка ии-агентов'],
+  ['guides', 'как сделать своего ии-ассистента'],
 ] as const;
 
 const FORBIDDEN_TYPES = ['Offer', 'Review', 'AggregateRating'];
@@ -50,6 +64,27 @@ function typesIn(node: unknown, found: string[] = []): string[] {
     typesIn(value, found);
   }
   return found;
+}
+
+function sectionHtml(html: string, id: string): string {
+  return new RegExp(`<section id="${id}"[\\s\\S]*?</section>`).exec(html)?.[0] ?? '';
+}
+
+function plainText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .toLowerCase()
+    .replace(/[-–—]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function keywordPattern(keyword: string): RegExp {
+  const body = plainText(keyword)
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => `${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\w{0,3}`);
+  return new RegExp(body.join('[^.!?]{0,16}?'));
 }
 
 function metaContent(html: string, attribute: 'name' | 'property', key: string): string | null {
@@ -84,7 +119,7 @@ test.describe('исходник хаба без JavaScript', () => {
   test('вопросы и ответы FAQ, навигация и разметка в исходнике', async ({ request }) => {
     const html = await rawHtml(request, '/assistant');
 
-    expect(html).toContain('Сколько стоит?');
+    expect(html).toContain('Что такое ИИ-агент простыми словами?');
     expect(html).toContain('Нужен ли программист?');
     for (const href of ['/assistant#channels', '/assistant#niches', '/blog']) {
       expect(html, `ссылка ${href}`).toContain(`href="${href}"`);
@@ -102,6 +137,34 @@ test.describe('исходник хаба без JavaScript', () => {
       expect(levels.filter((level) => level === 1), path).toHaveLength(1);
       const jumps = levels.filter((level, index) => index > 0 && level > (levels[index - 1] ?? 1) + 1);
       expect(jumps, path).toEqual([]);
+    }
+  });
+});
+
+test.describe('ключи в секциях хаба', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetMock(request);
+    await flushAppCaches(request);
+  });
+
+  test('первый абзац hero несёт главный ключ, макет — подпись с ним', async ({ request }) => {
+    const hero = sectionHtml(await rawHtml(request, '/assistant'), 'hero');
+    const lead = plainText(/<p class="hero__lead"[\s\S]*?<\/p>/.exec(hero)?.[0] ?? '');
+    const mock = /<div class="mock[^"]*"[^>]*>/.exec(hero)?.[0] ?? '';
+    const label = /aria-label="([^"]+)"/.exec(mock)?.[1] ?? '';
+
+    expect(lead).toMatch(keywordPattern('ии агенты для бизнеса'));
+    expect(mock).toContain('role="img"');
+    expect(mock).not.toContain('aria-hidden');
+    expect(label).not.toBe('');
+    expect(plainText(label)).toMatch(keywordPattern('ии агент для бизнеса'));
+  });
+
+  test('у каждой подписи секции свой ключ', async ({ request }) => {
+    const html = await rawHtml(request, '/assistant');
+
+    for (const [id, keyword] of SECTION_KEYWORDS) {
+      expect(plainText(sectionHtml(html, id)), `секция ${id}: ${keyword}`).toMatch(keywordPattern(keyword));
     }
   });
 });

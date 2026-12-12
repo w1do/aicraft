@@ -265,6 +265,11 @@ export function pageContent(page: ContentPage, locale: Locale = DEFAULT_LOCALE):
   };
 }
 
+export function heroLead(locale: Locale, lead: string | null | undefined): string {
+  const text = lead?.trim() ?? '';
+  return text === '' ? t(locale, 'hub.hero.subtitle') : text;
+}
+
 export interface CatalogLists {
   channels: CollectionEntry[];
   niches: CollectionEntry[];
