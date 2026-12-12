@@ -42,7 +42,20 @@ const tabs = comboTabs(items, nicheTitles);
                   card={card}
                   icon="scenario"
                   linkAttrs={{ 'data-cta': `combo-card-${card.slug}` }}
-                />
+                >
+                  {card.steps && card.steps.length > 0 && (
+                    <ol class="scenarios__steps">
+                      {card.steps.map((step) => (
+                        <li class="scenarios__step">
+                          <span class="scenarios__step-index" aria-hidden="true">
+                            {step.index}
+                          </span>
+                          <span class="scenarios__step-text">{step.text}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </ComboCard>
               ))}
             </ul>
           </Tab>
@@ -59,22 +72,47 @@ const tabs = comboTabs(items, nicheTitles);
 
   .scenarios__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: var(--grid-gap);
     margin-top: 1.25rem;
     padding: 0;
     list-style: none;
   }
 
-  @media (min-width: 48rem) {
-    .scenarios__grid {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 32rem));
-    }
+  .scenarios__steps {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scenarios__step {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    color: var(--ink-soft);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .scenarios__step-index {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--primary);
+    font-size: var(--text-small);
+    font-weight: 600;
+    background-color: var(--tint-2);
+    border-radius: var(--radius-pill);
   }
 
   @media (min-width: 64rem) {
-    .scenarios__grid {
-      max-width: 44rem;
+    .scenarios__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 1.5rem;
     }
   }
 </style>

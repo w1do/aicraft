@@ -13,24 +13,37 @@ interface Props extends Omit<HTMLAttributes<'li'>, 'class'> {
 }
 
 const { card, icon = 'channel', linkAttrs = {}, class: className, ...attrs } = Astro.props;
+const hasAside = Astro.slots.has('default');
 ---
 
-<li class:list={['combo-card card', className]} {...attrs}>
-  <span class="combo-card__icon" aria-hidden="true">
-    <Icon name={icon} size={24} />
-  </span>
-  <h3 class="combo-card__title">
-    <a class="combo-card__link" href={card.href} {...linkAttrs}>{card.title}</a>
-  </h3>
-  {card.lead && <p class="combo-card__lead">{card.lead}</p>}
+<li class:list={['combo-card card', hasAside && 'combo-card--split', className]} {...attrs}>
+  <div class="combo-card__body">
+    <span class="combo-card__icon" aria-hidden="true">
+      <Icon name={icon} size={24} />
+    </span>
+    <h3 class="combo-card__title">
+      <a class="combo-card__link" href={card.href} {...linkAttrs}>{card.title}</a>
+    </h3>
+    {card.lead && <p class="combo-card__lead">{card.lead}</p>}
+  </div>
+  {hasAside && <div class="combo-card__aside"><slot /></div>}
 </li>
 
 <style>
   .combo-card {
     position: relative;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .combo-card__body {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+  }
+
+  .combo-card__aside {
+    min-width: 0;
   }
 
   .combo-card__icon {
@@ -81,6 +94,14 @@ const { card, icon = 'channel', linkAttrs = {}, class: className, ...attrs } = A
   @media (hover: hover) {
     .combo-card:has(.combo-card__link):hover {
       transform: translateY(-2px);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .combo-card--split {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      gap: clamp(1rem, 3vw, 2.5rem);
+      align-items: start;
     }
   }
 </style>

@@ -411,6 +411,7 @@ export interface CrossCard {
   channel: string;
   niche: string;
   lead: string;
+  steps: StepItem[];
 }
 
 export interface ProblemItem {
@@ -460,6 +461,7 @@ export function crossCard(entry: CollectionEntry): CrossCard {
     channel: comboChannel(entry),
     niche: comboNiche(entry),
     lead: markdownToPlainText(entryString(entry, 'lead')),
+    steps: parseSteps(entryString(entry, 'steps')),
   };
 }
 

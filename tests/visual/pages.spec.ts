@@ -40,7 +40,6 @@ async function scrollThroughPage(page: Page): Promise<void> {
     await frame();
   });
 
-  // Остров демо ниже 48rem не гидрируется (client:media) — его ssr-разметка законна.
   await page.waitForFunction(
     () => document.querySelectorAll('astro-island[ssr]:not([client="media"])').length === 0,
     undefined,
@@ -52,8 +51,7 @@ async function scrollThroughPage(page: Page): Promise<void> {
  * Дождаться ленивого демо-холста. Скелетон (aria-busy) держится, пока не загрузился
  * чанк, а холст грузится своим IntersectionObserver только при попадании в кадр —
  * поэтому после гидрирования островов проходим прокруткой по самой демо-секции.
- * Кадр с заглушкой вместо схемы — это гонка, а не состояние страницы. Ниже 48rem
- * холста нет: там статичная схема, и скелетон острова остаётся в скрытом блоке.
+ * Кадр с заглушкой вместо схемы — это гонка, а не состояние страницы.
  */
 async function loadLazyDemo(page: Page): Promise<void> {
   const demo = page.locator('#demo');

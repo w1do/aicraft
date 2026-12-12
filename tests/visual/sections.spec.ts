@@ -1,16 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/**
- * Эталонный кадр секции `#demo` на четырёх ширинах (`playwright.visual.config.ts`).
- * Снимок секции, а не страницы: правки соседних блоков этот эталон не двигают.
- *
- * На >=48rem в кадре плеер сценария — скелетон ждём до гидрации острова, иначе снимок
- * ловит заглушку. Ниже 48rem остров не гидрируется вовсе: в кадре статичная схема.
- */
 async function hideChrome(page: Page): Promise<void> {
   await page.addStyleTag({
     content:
-      'header, [data-back-to-top], [data-cookie-consent], [data-sticky-cta] { visibility: hidden !important; }',
+      '.skip-link, [data-site-header], [data-prompt-card], [data-back-to-top], [data-cookie-consent], [data-sticky-cta] { display: none !important; }',
   });
 }
 
@@ -43,7 +36,6 @@ async function openDemo(page: Page): Promise<void> {
 }
 
 test.describe('кадр секции демо', () => {
-  // page_view уходит с keepalive и держит сеть незавершённой: networkidle не наступает.
   test.beforeEach(async ({ page }) => {
     await page.route('**/api/collect', (route) =>
       route.fulfill({
