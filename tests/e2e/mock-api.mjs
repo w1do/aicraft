@@ -80,6 +80,7 @@ const state = {
   unauthorized: 0,
   leads: [],
   registers: [],
+  leadAttribution: null,
   collects: 0,
   events: [],
   fixtures: { plans: false, testimonials: false },
@@ -825,6 +826,7 @@ async function route(req, res, url) {
       unauthorized: state.unauthorized,
       leads: state.leads,
       registers: state.registers,
+      leadAttribution: state.leadAttribution,
       collects: state.collects,
       events: state.events,
       fixtures: state.fixtures,
@@ -857,6 +859,7 @@ async function route(req, res, url) {
     state.unauthorized = 0;
     state.leads = [];
     state.registers = [];
+    state.leadAttribution = null;
     state.collects = 0;
     state.events = [];
     state.fixtures = { plans: false, testimonials: false };
@@ -908,6 +911,7 @@ async function route(req, res, url) {
   if (group === 'leads' && req.method === 'POST') {
     const body = (await readBody(req)) ?? {};
     state.leads.push(body);
+    state.leadAttribution = req.headers['x-attribution'] ?? null;
     return send(res, 201, envelope({ id: `lead-${state.leads.length}`, status: 'new' }));
   }
 

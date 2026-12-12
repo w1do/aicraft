@@ -9,6 +9,7 @@ export interface MockState {
   unauthorized: number;
   leads: Record<string, unknown>[];
   registers: Record<string, unknown>[];
+  leadAttribution: string | null;
   collects: number;
   events: { name: string | null; props: Record<string, unknown> | null }[];
   fixtures: { plans: boolean; testimonials: boolean };
