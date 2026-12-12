@@ -6,11 +6,13 @@ import {
   initAnalytics,
   initConsentGate,
   initScrollDepth,
+  LEAD_SENT_EVENT,
   readConsent,
   writeConsent,
   type AnalyticsConfig,
   type CollectEvent,
 } from '../src/shared/lib/analytics';
+import { UTM_STORAGE_KEY } from '../src/shared/lib/utm';
 
 interface SendMock {
   mock: { calls: Array<[CollectEvent[]]> };
@@ -39,9 +41,26 @@ function defineReadonly(key: 'innerHeight' | 'scrollY', value: number): void {
   Object.defineProperty(window, key, { value, configurable: true, writable: true });
 }
 
+function cookieDocument(protocol: string): { doc: Document; cookies: string[] } {
+  const cookies: string[] = [];
+  const doc = {
+    location: { protocol },
+    defaultView: null,
+    dispatchEvent: () => true,
+    get cookie() {
+      return cookies.join('; ');
+    },
+    set cookie(value: string) {
+      cookies.push(value);
+    },
+  } as unknown as Document;
+  return { doc, cookies };
+}
+
 afterEach(() => {
   document.body.innerHTML = '';
   document.head.innerHTML = '';
+  document.title = '';
   clearConsent();
   Reflect.deleteProperty(window, 'ym');
   Reflect.deleteProperty(window, 'gtag');
@@ -50,6 +69,27 @@ afterEach(() => {
 });
 
 describe('analytics', () => {
+  it('просмотр страницы уходит с путём, referrer и заголовком', () => {
+    document.title = 'ИИ-ассистент для клиники — AiCraft';
+    Object.defineProperty(document, 'referrer', { value: 'https://yandex.ru/search/?text=aicraft', configurable: true });
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({
+      document,
+      send,
+      sessionId: 's-test',
+      location: { pathname: '/assistant', search: '' },
+    });
+
+    const [view] = byName(send, ANALYTICS_GOALS.pageView);
+    expect(send.mock.calls).toHaveLength(1);
+    expect(view?.props).toMatchObject({
+      title: 'ИИ-ассистент для клиники — AiCraft',
+      referrer: 'https://yandex.ru/search/?text=aicraft',
+    });
+    expect(view?.path).toBe('/assistant');
+    stop();
+  });
+
   it('form start уходит один раз на форму', () => {
     document.body.innerHTML = '<form data-form="lead:footer"><input name="email" /></form>';
     const send = vi.fn<(events: CollectEvent[]) => void>();
@@ -201,6 +241,103 @@ describe('analytics', () => {
     stop();
   });
 
+  it('карточки постов и связанных страниц считаются по последнему сегменту пути', () => {
+    document.body.innerHTML =
+      '<section id="posts"><a data-cta="post-skolko-stoit-ii-assistent" href="/blog/skolko-stoit-ii-assistent">Сколько стоит</a></section>' +
+      '<section id="related"><a data-cta="related-/blog/guides/bot-avtootvetchik" href="/blog/guides/bot-avtootvetchik">Разбор</a></section>' +
+      '<section id="blog"><a data-cta="blog-category-gajdy" href="/blog/category/gajdy">Гайды</a></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/blog' } });
+
+    for (const link of Array.from(document.querySelectorAll('a'))) {
+      link.addEventListener('click', (event) => event.preventDefault());
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    }
+
+    expect(byName(send, ANALYTICS_GOALS.cardClick).map((event) => event.props)).toEqual([
+      { section: 'posts', slug: 'skolko-stoit-ii-assistent' },
+      { section: 'related', slug: 'bot-avtootvetchik' },
+    ]);
+    const sections = byName(send, ANALYTICS_GOALS.ctaClickSection);
+    expect(sections).toHaveLength(1);
+    expect(sections[0]?.props).toMatchObject({ section: 'blog' });
+    stop();
+  });
+
+  it('клик по телефону и почте даёт tel_click и mailto_click', () => {
+    document.body.innerHTML =
+      '<section id="contacts"><a href="tel:+79000000000">Позвонить</a><a href="mailto:hi@aicraft.agency">Написать</a></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    for (const link of Array.from(document.querySelectorAll('a'))) {
+      link.addEventListener('click', (event) => event.preventDefault());
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    }
+
+    expect(byName(send, ANALYTICS_GOALS.telClick).map((event) => event.props)).toEqual([
+      { href: 'tel:+79000000000' },
+    ]);
+    expect(byName(send, ANALYTICS_GOALS.mailtoClick).map((event) => event.props)).toEqual([
+      { href: 'mailto:hi@aicraft.agency' },
+    ]);
+    stop();
+  });
+
+  it('клик по мессенджеру, включая max.ru, даёт messenger_click', () => {
+    document.body.innerHTML =
+      '<section id="contacts"><a href="https://t.me/aicraft">Telegram</a><a href="https://wa.me/79000000000">WhatsApp</a><a href="https://max.ru/aicraft">MAX</a></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    for (const link of Array.from(document.querySelectorAll('a'))) {
+      link.addEventListener('click', (event) => event.preventDefault());
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    }
+
+    expect(byName(send, ANALYTICS_GOALS.messengerClick).map((event) => event.props)).toEqual([
+      { href: 'https://t.me/aicraft' },
+      { href: 'https://wa.me/79000000000' },
+      { href: 'https://max.ru/aicraft' },
+    ]);
+    stop();
+  });
+
+  it('первое действие в демо считается один раз', () => {
+    document.body.innerHTML = '<section id="demo"><div class="react-flow__node">Шаг 1: приветствие</div></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    const node = document.querySelector('.react-flow__node') as HTMLElement;
+    node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+    const started = byName(send, ANALYTICS_GOALS.demoStart);
+    expect(started).toHaveLength(1);
+    expect(started[0]?.props).toMatchObject({ step: 'Шаг 1: приветствие' });
+    stop();
+  });
+
+  it('успешная отправка формы уходит с формой, источником и UTM', () => {
+    localStorage.setItem(UTM_STORAGE_KEY, JSON.stringify({ utm_source: 'test', utm_medium: 'cpc' }));
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    document.dispatchEvent(
+      new CustomEvent(LEAD_SENT_EVENT, { detail: { form: 'lead:popup:prompt', source: 'prompt' } }),
+    );
+
+    const sent = byName(send, ANALYTICS_GOALS.formSubmitContact);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.props).toMatchObject({
+      form: 'lead:popup:prompt',
+      source: 'prompt',
+      utm_source: 'test',
+      utm_medium: 'cpc',
+    });
+    stop();
+  });
+
   it('открытие вопроса FAQ считается по toggle', () => {
     document.body.innerHTML = '<details><summary>Сколько стоит?</summary><p>Отвечаем после брифа</p></details>';
     const send = vi.fn<(events: CollectEvent[]) => void>();
@@ -276,6 +413,30 @@ describe('согласие на cookie', () => {
     expect(document.querySelectorAll('script[src*="mc.yandex.ru"]')).toHaveLength(0);
     expect(document.querySelectorAll('script[src*="googletagmanager.com"]')).toHaveLength(0);
     stop();
+  });
+
+  it('два острова согласия ставят по одному счётчику Метрики и GA', () => {
+    const first = initConsentGate(CONFIG, document);
+    const second = initConsentGate(CONFIG, document);
+
+    writeConsent('all', document);
+
+    expect(document.querySelectorAll('script[src*="mc.yandex.ru"]')).toHaveLength(1);
+    expect(document.querySelectorAll('script[src*="googletagmanager.com"]')).toHaveLength(1);
+    first();
+    second();
+  });
+
+  it('Secure в cookie согласия появляется только на https', () => {
+    writeConsent('all', document);
+    expect(document.cookie).toContain(`${CONSENT_COOKIE}=all`);
+    expect(document.cookie).not.toContain('Secure');
+
+    const secure = cookieDocument('https:');
+    writeConsent('all', secure.doc);
+    expect(secure.cookies).toHaveLength(1);
+    expect(secure.cookies[0]).toContain(`${CONSENT_COOKIE}=all`);
+    expect(secure.cookies[0]).toContain('Secure');
   });
 
 });

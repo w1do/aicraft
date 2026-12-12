@@ -8,10 +8,10 @@ const { onRequest } = await import('../src/middleware');
 type Context = Parameters<typeof onRequest>[0];
 type Next = Parameters<typeof onRequest>[1];
 
-function context(path: string, method = 'GET'): Context {
+function context(path: string, method = 'GET', origin = 'https://landing.test'): Context {
   return {
-    url: new URL(`https://landing.test${path}`),
-    request: new Request(`https://landing.test${path}`, { method }),
+    url: new URL(`${origin}${path}`),
+    request: new Request(`${origin}${path}`, { method }),
     rewrite: vi.fn(async () => new Response('<html>503 page</html>', { headers: { 'Content-Type': 'text/html' } })),
   } as unknown as Context;
 }
@@ -66,6 +66,20 @@ describe('middleware: HTML-кеш', () => {
 
     expect(cookie).toContain('aicraft_attribution=');
     expect(decodeURIComponent(cookie)).toContain('{"utm_source":"site","utm_medium":"cpc"}');
+    expect(cookie).toContain('Secure');
+  });
+
+  it('на http cookie атрибуции ставится без Secure', async () => {
+    const response = httpResponse(
+      await onRequest(
+        context('/assistant-utm-http?utm_source=site', 'GET', 'http://127.0.0.1:4630'),
+        nextReturning(htmlResponse()),
+      ),
+    );
+    const cookie = response.headers.get('Set-Cookie') ?? '';
+
+    expect(cookie).toContain('aicraft_attribution=');
+    expect(cookie).not.toContain('Secure');
   });
 });
 

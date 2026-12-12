@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initPrompt, promptMessage } from '../src/features/prompt-input/submit';
 import { PROMPT_EVENT, PROMPT_STORAGE_KEY, readPrompt } from '../src/shared/lib/prompt';
 
@@ -76,5 +76,47 @@ describe('promptMessage', () => {
     expect(readPrompt()).toBe('');
     window.sessionStorage.setItem(PROMPT_STORAGE_KEY, ' описание ');
     expect(readPrompt()).toBe('описание');
+  });
+});
+
+function collectedNames(fetchMock: ReturnType<typeof vi.fn>): Array<{ name: string; props?: Record<string, unknown> }> {
+  return fetchMock.mock.calls.flatMap(([, init]) => {
+    const body = JSON.parse((init as { body: string }).body) as {
+      events: Array<{ name: string; props?: Record<string, unknown> }>;
+    };
+    return body.events;
+  });
+}
+
+describe('попап из prompt', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    document.documentElement.style.removeProperty('overflow');
+    document.body.style.removeProperty('overflow');
+    window.sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('открытие попапа даёт popup_open с источником hero и не повторяется', () => {
+    document.body.innerHTML = `<section id="hero" data-hero>${FORM}</section>`;
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 202 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const open = (event: Event): void => {
+      event.preventDefault();
+      document.body.insertAdjacentHTML('beforeend', '<div role="dialog" aria-modal="true">Заявка</div>');
+    };
+    window.addEventListener(PROMPT_EVENT, open);
+    initPrompt(document, window);
+
+    const form = document.querySelector('form') as HTMLFormElement;
+    submit(form);
+    submit(form);
+    window.removeEventListener(PROMPT_EVENT, open);
+
+    const opened = collectedNames(fetchMock).filter((event) => event.name === 'popup_open');
+    expect(opened).toHaveLength(1);
+    expect(opened[0]?.props).toEqual({ intent: 'prompt', source: 'hero' });
   });
 });
