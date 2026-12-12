@@ -124,14 +124,30 @@
 
 ## 4. `entities`
 
-- [ ] 4.1 Перенести карточки каналов, ниш, возможностей, постов; данные — только из пропсов,
+- [x] 4.1 Перенести карточки каналов, ниш, возможностей, постов; данные — только из пропсов,
       без запросов. Результат: у каждой карточки есть иконка или мокап (8919407c), голых карточек нет.
-- [ ] 4.2 Новые сущности: `combo-card` (связка канал × ниша), `plan-card` (условная), `faq-item`,
+      Итог: `channel`, `niche`, `feature`, `post-card` — Component + `types.ts`, данные только
+      из пропсов, запросов внутри нет; у каналов монограммы и мокапы chat/group/api, у остальных
+      иконка или обложка, `plan-card` и `faq-item` по замыслу текстовые. Всего 11 карточек:
+      877 строк в компонентах, отдельный `types.ts` есть у семи.
+- [x] 4.2 Новые сущности: `combo-card` (связка канал × ниша), `plan-card` (условная), `faq-item`,
       `step-item`, `security-item`, `stat`, `comparison-row`. Результат: карточка не знает про
       страницу и аналитику.
-- [ ] 4.3 Проверить переиспользование: `channel-card` и `niche-card` используются на главной и на
+      Итог: `data-cta` и `data-goal` в `src/entities` не встречаются — их передают снаружи
+      через `linkAttrs` и rest-пропсы; импортов `features/`, `widgets/`, `lib/server`, `lib/api`
+      нет. `types.ts` есть у семи: `combo` держит контракт в `ComboCard.astro`, у `comparison-row`,
+      `security-item` и `stat` — нет. `related-links` не заводили, остался виджетом до стадии 8;
+      проп `icon` у `step-item` есть, виджеты его не передают — иначе плывут 3 эталона.
+- [x] 4.3 Проверить переиспользование: `channel-card` и `niche-card` используются на главной и на
       страницах шаблонов. Результат: `grep -rn "entities/" src/widgets src/pages` показывает
       повторное использование минимум в двух местах у 5 сущностей.
+      Итог: 7 сущностей из 11 подключены, каждая в одном виджете — `channel`, `niche`, `feature`,
+      `post-card`, `plan-card`, `faq-item`, `step-item`: channels-section, niches-section,
+      features-section, post-list, pricing-section, faq-section, steps-section. `combo`,
+      `comparison-row`, `security-item`, `stat` не подключены; переиспользования между секциями
+      нет — стадия 8, «≥2 мест» закрыт частично. Проверки: typecheck 0 ошибок,
+      `pnpm test` 23 файла / 192 теста, build 14 чанков / 18.5 KB gzip, `test:visual` 12/12,
+      `test:e2e` 17/17.
 
 Проверки: `pnpm typecheck`, `pnpm test`, `flock /tmp/aicraft-e2e.lock pnpm build`.
 
