@@ -3,10 +3,10 @@ import ErrorPage from '../../../widgets/error-page/ErrorPage.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LandingHub from '../../../components/templates/LandingHub.astro';
 import { hubRecord, loadCatalogSizes, loadCatalogs, loadHubPage } from '../../../components/templates/data';
-import { hubPath, landingPath, nichePath } from '../../../shared/lib/links';
+import { featurePath, hubPath, landingPath, nichePath } from '../../../shared/lib/links';
 import { hubAlternates, loadCompany, pageHead } from '../../../components/templates/seo';
 import type { Locale } from '../../../lib/slots';
-import { channelCard, nicheCard, pageContent, problemItems, uiText } from '../../../lib/slots';
+import { channelCard, featureCards, nicheCard, pageContent, problemItems, uiText } from '../../../lib/slots';
 
 export const prerender = false;
 
@@ -53,6 +53,10 @@ const channels = (catalogs?.en.channels ?? []).map((entry) => {
   const card = channelCard(entry);
   return { ...card, href: landingPath(locale, card.slug) };
 });
+const features = featureCards(catalogs?.en.features ?? []).map((card) => ({
+  ...card,
+  href: featurePath(locale, card.slug),
+}));
 const niches = (catalogs?.en.niches ?? []).map((entry) => {
   const card = nicheCard(entry);
   return { ...card, href: nichePath(locale, card.slug) };
@@ -66,6 +70,7 @@ const niches = (catalogs?.en.niches ?? []).map((entry) => {
         locale={locale}
         content={content}
         channels={channels}
+        features={features}
         niches={niches}
         problems={problems}
         counts={counts}

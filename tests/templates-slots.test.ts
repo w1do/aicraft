@@ -152,6 +152,18 @@ describe('тело Markdown-страницы хаба', () => {
     expect(content.lead).toBe('Первый абзац.');
     expect(content.body).toContain('## Раздел');
   });
+
+  it('шаги раздела не теряются из-за абзаца после списка', () => {
+    const split = splitBody(
+      ['## Как работает', '', '1. Регистрация.', '2. База знаний.', '', 'Дальше — рассылки по базе.'].join('\n'),
+    );
+
+    expect(split.steps).toEqual([
+      { index: 1, text: 'Регистрация.' },
+      { index: 2, text: 'База знаний.' },
+    ]);
+    expect(split.prose).toBe('Дальше — рассылки по базе.');
+  });
 });
 
 describe('статус канала и CTA', () => {
@@ -203,10 +215,11 @@ describe('секции шаблонов', () => {
       'stats',
       'problem',
       'channels',
-      'niches',
+      'features',
+      'steps',
       'demo',
       'body',
-      'steps',
+      'niches',
       'faq',
       'cta',
       'lead',

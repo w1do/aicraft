@@ -12,7 +12,7 @@ interface Props extends Omit<HTMLAttributes<'li'>, 'class'> {
   class?: string;
 }
 
-const { card, tone = 'tint', span = null, badge = null, linkAttrs = {}, class: className, ...attrs } = Astro.props;
+const { card, tone = 'paper', span = null, badge = null, linkAttrs = {}, class: className, ...attrs } = Astro.props;
 
 const initials: Record<string, string> = {
   telegram: 'TG',
@@ -27,7 +27,10 @@ type Mock = 'chat' | 'group' | 'api';
 const mock: Mock = card.icon === 'api' ? 'api' : card.icon === 'max' ? 'group' : 'chat';
 ---
 
-<li class:list={['channels__tile card', `card--${tone}`, span && `channels__tile--${span}`, className]} {...attrs}>
+<li
+  class:list={['channels__tile card', tone !== 'paper' && `card--${tone}`, span && `channels__tile--${span}`, className]}
+  {...attrs}
+>
   <div class="channels__head">
     <span class="channels__icon" aria-hidden="true">{monogram}</span>
     <h3 class="channels__name">
@@ -184,10 +187,6 @@ const mock: Mock = card.icon === 'api' ? 'api' : card.icon === 'max' ? 'group' :
       align-self: center;
       max-width: none;
       margin-top: 0;
-    }
-
-    .channels__tile--third {
-      grid-column: span 2;
     }
   }
 </style>

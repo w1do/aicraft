@@ -1,0 +1,60 @@
+---
+import Panel from '../../shared/ui/panel/Panel.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import FeatureCard from '../../entities/feature/FeatureCard.astro';
+import { t } from '../../lib/dictionary';
+import type { FeatureCard as FeatureCardModel, Locale } from '../../lib/slots';
+import { featureIcon } from './icons';
+
+interface Props {
+  locale: Locale;
+  items: Array<FeatureCardModel & { href: string }>;
+  id?: string;
+}
+
+const { locale, items, id = 'features' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <Panel id={id} tone="paper" class="features">
+      <SectionHeading title={t(locale, 'hub.features.title')} hint={t(locale, 'hub.features.hint')} />
+      <ul class="features__list">
+        {items.map((item) => (
+          <FeatureCard
+            title={item.title}
+            text={item.lead}
+            href={item.href}
+            icon={featureIcon(item.icon)}
+            tone="tint"
+            data-reveal
+            linkAttrs={{ 'data-cta': `feature-card-${item.slug}` }}
+          />
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
+<style>
+  .features__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .features__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .features__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

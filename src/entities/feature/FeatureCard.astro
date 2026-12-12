@@ -9,6 +9,7 @@ interface Props extends Omit<HTMLAttributes<'li'>, 'class'> {
   href?: string | null;
   icon?: FeatureIcon;
   accent?: boolean;
+  tone?: 'paper' | 'tint';
   linkAttrs?: Record<string, string | undefined>;
   class?: string;
 }
@@ -19,6 +20,7 @@ const {
   href = null,
   icon = 'step',
   accent = false,
+  tone = 'paper',
   linkAttrs = {},
   class: className,
   ...attrs
@@ -27,7 +29,10 @@ const {
 const DECO: FeatureIcon[] = ['channel', 'send', 'attach'];
 ---
 
-<li class:list={['feature', accent ? 'feature--accent' : 'feature--light', className]} {...attrs}>
+<li
+  class:list={['feature', accent ? 'feature--accent' : 'feature--light', tone === 'tint' && 'feature--tint', className]}
+  {...attrs}
+>
   <span class="feature__icon" aria-hidden="true">
     <Icon name={icon} size={24} />
   </span>
@@ -78,6 +83,10 @@ const DECO: FeatureIcon[] = ['channel', 'send', 'attach'];
     background-color: var(--paper);
   }
 
+  .feature--tint {
+    background-color: var(--tint);
+  }
+
   .feature__icon {
     display: grid;
     flex: none;
@@ -92,6 +101,10 @@ const DECO: FeatureIcon[] = ['channel', 'send', 'attach'];
   .feature--accent .feature__icon {
     color: var(--primary-fg);
     background-color: var(--on-night-line);
+  }
+
+  .feature--tint .feature__icon {
+    background-color: var(--paper);
   }
 
   .feature__title {

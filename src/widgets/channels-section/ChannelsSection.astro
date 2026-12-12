@@ -1,0 +1,57 @@
+---
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import ChannelCard from '../../entities/channel/ChannelCard.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+import type { ChannelCardItem, ChannelTone } from '../../entities/channel/types';
+import { channelBadge, channelSpan } from './cards';
+
+interface Props {
+  locale: Locale;
+  items: ChannelCardItem[];
+  id?: string;
+}
+
+const { locale, items, id = 'channels' } = Astro.props;
+
+const TONES: ChannelTone[] = ['accent', 'paper', 'dark'];
+const toneOf = (index: number): ChannelTone => TONES[index % TONES.length] ?? 'paper';
+---
+
+{
+  items.length > 0 && (
+    <Section id={id} tone="page" class="channels">
+      <SectionHeading title={t(locale, 'hub.channels.title')} />
+      <ul class="channels__grid">
+        {items.map((item, index) => (
+          <ChannelCard
+            card={item}
+            tone={toneOf(index)}
+            span={channelSpan(index, items.length)}
+            badge={channelBadge(locale, item.status)}
+            data-reveal
+            linkAttrs={{ 'data-cta': `channel-card-${item.slug}` }}
+          />
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+<style>
+  .channels__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 64rem) {
+    .channels__grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+</style>

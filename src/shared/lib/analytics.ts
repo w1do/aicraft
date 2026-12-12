@@ -73,6 +73,7 @@ const MAX_EVENTS = 100;
 const MAX_VALUE = 120;
 const CARD_CTAS = [
   { prefix: 'channel-card-', section: 'channels' },
+  { prefix: 'feature-card-', section: 'features' },
   { prefix: 'niche-card-', section: 'niches' },
   { prefix: 'pricing-', section: 'pricing' },
 ];

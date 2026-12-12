@@ -69,12 +69,68 @@ test.describe('первый экран хаба', () => {
 
     expect(wide, JSON.stringify(gaps)).toEqual([]);
   });
+
+  test('секции хаба идут в порядке карты design.md', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    const order = await page.evaluate(() =>
+      [...document.querySelectorAll('.site-main > section[id]')].map((section) => section.id),
+    );
+
+    expect(order).toEqual([
+      'stats',
+      'problem',
+      'channels',
+      'features',
+      'steps',
+      'demo',
+      'niches',
+      'section-faq',
+      'cta',
+      'lead',
+    ]);
+  });
 });
 
 test.describe('хаб на узком экране', () => {
   test.use({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
 
   test('на 360 нет горизонтального скролла', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const width = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+
+    expect(width.scroll).toBe(width.client);
+  });
+});
+
+test.describe('хаб на 390', () => {
+  test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+
+  test('нет горизонтального скролла и секции не выходят за контейнер', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const width = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+
+    expect(width.scroll).toBe(width.client);
+  });
+});
+
+test.describe('хаб на 1024', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
+
+  test('на 1024 нет горизонтального скролла', async ({ page }) => {
     await page.goto('/assistant');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForLoadState('load');

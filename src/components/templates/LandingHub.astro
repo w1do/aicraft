@@ -1,38 +1,38 @@
 ---
-import ChannelCards from '../../widgets/channels-section/ChannelCards.astro';
+import ChannelsSection from '../../widgets/channels-section/ChannelsSection.astro';
 import CtaStrip from '../../widgets/cta-section/CtaStrip.astro';
 import DemoSection from '../../widgets/demo-section/DemoSection.astro';
 import Faq from '../../widgets/faq-section/Faq.astro';
+import FeaturesSection from '../../widgets/features-section/FeaturesSection.astro';
 import Hero from '../../widgets/hero-section/Hero.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import NicheCards from '../../widgets/niches-section/NicheCards.astro';
 import ProblemSection from '../../widgets/problem-section/ProblemSection.astro';
 import Prose from '../../shared/ui/prose/Prose.astro';
 import StatsSection from '../../widgets/stats-section/StatsSection.astro';
-import Steps from '../../widgets/steps-section/Steps.astro';
+import StepsSection from '../../widgets/steps-section/StepsSection.astro';
 import type { ChannelCardItem } from '../../entities/channel/types';
 import type { NicheCardItem } from '../../entities/niche/types';
 import { t } from '../../lib/dictionary';
-import type { LandingContent, Locale, ProblemItem } from '../../lib/slots';
+import type { FeatureCard, LandingContent, Locale, ProblemItem } from '../../lib/slots';
 import type { CatalogCounts } from '../../widgets/stats-section/counters';
 
 interface Props {
   locale: Locale;
   content: LandingContent;
   channels: ChannelCardItem[];
+  features: Array<FeatureCard & { href: string }>;
   niches: NicheCardItem[];
   problems: ProblemItem[];
   counts: CatalogCounts;
 }
 
-const { locale, content, channels, niches, problems, counts } = Astro.props;
+const { locale, content, channels, features, niches, problems, counts } = Astro.props;
 const source = 'hub';
 // Чипсы prompt card — только данные CMS: каналы и ниши хаба, без придуманных пунктов.
 const channelChoices = channels.map((card) => ({ value: card.slug, label: card.title }));
 const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title }));
 ---
-{/* Порядок секций — по карте секций design.md: Hero → #stats → #problem → #channels → #niches
-    → #demo → проза → #steps → #section-faq → #cta → #lead. Секция без данных не рендерится. */}
 
 <Hero
   locale={locale}
@@ -53,7 +53,15 @@ const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title
 
 <ProblemSection locale={locale} items={problems} />
 
-<ChannelCards locale={locale} title={t(locale, 'hub.channels.title')} items={channels} id="channels" />
+<ChannelsSection locale={locale} items={channels} />
+
+<FeaturesSection locale={locale} items={features} />
+
+{content.steps.length > 0 && <StepsSection locale={locale} items={content.steps} />}
+
+<DemoSection locale={locale} />
+
+<Prose markdown={content.body} />
 
 <NicheCards
   locale={locale}
@@ -62,12 +70,6 @@ const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title
   id="niches"
   ctaText={content.ctaText}
 />
-
-<DemoSection locale={locale} />
-
-<Prose markdown={content.body} />
-
-{content.steps.length > 0 && <Steps title={t(locale, 'hub.steps.title')} items={content.steps} cover={content.cover} />}
 
 {content.faq.length > 0 && <Faq title={t(locale, 'hub.faq.title')} items={content.faq} />}
 

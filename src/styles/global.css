@@ -727,6 +727,7 @@
    * При reduce и уже 64rem лента не показывается — декор не занимает место на мобильном.
    */
   .marquee {
+    max-width: 100%;
     overflow: hidden;
     mask-image: linear-gradient(to right, transparent 0, black 3rem, black calc(100% - 3rem), transparent 100%);
     -webkit-mask-image: linear-gradient(

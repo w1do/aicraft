@@ -147,9 +147,26 @@ export function parseSteps(markdown: string | null | undefined): StepItem[] {
   return parseList(markdown).map((text, index) => ({ index: index + 1, text: markdownToPlainText(text) }));
 }
 
-function isOrderedList(content: string): boolean {
-  const filled = lines(content).filter((line) => !isBlank(line));
-  return filled.length > 0 && filled.every((line) => /^\s*\d+[.)]\s+/.test(line));
+function leadingNumberedList(content: string): { list: string; rest: string } | null {
+  const rows = lines(content);
+  let start = 0;
+  while (start < rows.length && isBlank(rows[start] ?? '')) start += 1;
+  if (!/^\s{0,3}\d+[.)]\s+/.test(rows[start] ?? '')) return null;
+
+  let end = start;
+  for (let index = start; index < rows.length; index += 1) {
+    const line = rows[index] ?? '';
+    if (/^\s{0,3}\d+[.)]\s+/.test(line) || isBlank(line) || /^\s{2,}/.test(line)) {
+      end = index;
+      continue;
+    }
+    break;
+  }
+
+  return {
+    list: rows.slice(start, end + 1).join('\n'),
+    rest: rows.slice(end + 1).join('\n').trim(),
+  };
 }
 
 function looksLikeFaqHeading(heading: string): boolean {
@@ -197,8 +214,10 @@ export function splitBody(body: string | null | undefined): SplitBody {
         continue;
       }
     }
-    if (steps.length === 0 && isOrderedList(content)) {
-      steps = parseSteps(content);
+    const numbered = leadingNumberedList(content);
+    if (steps.length === 0 && numbered) {
+      steps = parseSteps(numbered.list);
+      if (numbered.rest) prose.push(numbered.rest);
       continue;
     }
     prose.push(`## ${group.heading}\n\n${content}`);
@@ -398,6 +417,14 @@ export interface ProblemItem {
   text: string;
 }
 
+export interface FeatureCard {
+  id: number;
+  title: string;
+  slug: string;
+  lead: string;
+  icon: string | null;
+}
+
 export function channelCard(entry: CollectionEntry): ChannelCard {
   return {
     id: entry.id,
@@ -432,8 +459,27 @@ export function crossCard(entry: CollectionEntry): CrossCard {
   };
 }
 
+const STATUS_WEIGHT: Record<ChannelStatus, number> = { live: 0, soon: 1 };
+
 export function channelCards(entries: CollectionEntry[]): ChannelCard[] {
-  return entries.map(channelCard);
+  return entries.map(channelCard).sort((left, right) => STATUS_WEIGHT[left.status] - STATUS_WEIGHT[right.status]);
+}
+
+export function featureCard(entry: CollectionEntry): FeatureCard {
+  return {
+    id: entry.id,
+    title: entry.title,
+    slug: entryRouteSlug(entry),
+    lead: markdownToPlainText(entryString(entry, 'lead')),
+    icon: entryString(entry, 'icon'),
+  };
+}
+
+export function featureCards(entries: CollectionEntry[], limit = 6): FeatureCard[] {
+  return [...entries]
+    .sort((left, right) => left.position - right.position || left.id - right.id)
+    .slice(0, limit)
+    .map(featureCard);
 }
 
 export function nicheCards(entries: CollectionEntry[]): NicheCard[] {
@@ -530,11 +576,12 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
       fields: ['collection:features', 'collection:channels', 'collection:niches', 'collection:combos', 'posts'],
     },
     { section: 'problem', component: 'widgets/problem-section/ProblemSection', fields: ['collection:niches#body'] },
-    { section: 'channels', component: 'widgets/channels-section/ChannelCards', fields: ['collection:channels'] },
-    { section: 'niches', component: 'widgets/niches-section/NicheCards', fields: ['collection:niches'] },
+    { section: 'channels', component: 'widgets/channels-section/ChannelsSection', fields: ['collection:channels'] },
+    { section: 'features', component: 'widgets/features-section/FeaturesSection', fields: ['collection:features'] },
+    { section: 'steps', component: 'widgets/steps-section/StepsSection', fields: ['body#steps'] },
     { section: 'demo', component: 'widgets/demo-section/DemoSection', fields: [] },
     { section: 'body', component: 'shared/ui/prose/Prose', fields: ['body'] },
-    { section: 'steps', component: 'widgets/steps-section/Steps', fields: ['body#steps'] },
+    { section: 'niches', component: 'widgets/niches-section/NicheCards', fields: ['collection:niches'] },
     { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['body#faq'] },
     { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: ['body#cta_text'] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },

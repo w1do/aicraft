@@ -1,6 +1,6 @@
 ---
 import DemoCanvasLazy from '../../features/demo-canvas/DemoCanvasLazy';
-import Section from '../../shared/ui/section/Section.astro';
+import Panel from '../../shared/ui/panel/Panel.astro';
 import { t } from '../../lib/dictionary';
 import type { Locale } from '../../lib/slots';
 
@@ -14,7 +14,7 @@ interface Props {
 const { locale, title = null, text = null, id = 'demo' } = Astro.props;
 ---
 
-<Section id={id} tone="page" class="demo">
+<Panel id={id} tone="paper" class="demo">
   <div class="demo__head" data-reveal>
     <h2 class="demo__title">{title || t(locale, 'hub.demo.title')}</h2>
     {text && <p class="demo__text">{text}</p>}
@@ -22,7 +22,7 @@ const { locale, title = null, text = null, id = 'demo' } = Astro.props;
   <div class="demo__frame" data-reveal>
     <DemoCanvasLazy client:visible locale={locale} />
   </div>
-</Section>
+</Panel>
 
 <style>
   .demo__head {
@@ -55,7 +55,7 @@ const { locale, title = null, text = null, id = 'demo' } = Astro.props;
   .demo__frame {
     margin-top: clamp(2rem, 4vw, 3rem);
     padding: clamp(0.5rem, 1.2vw, 0.75rem);
-    background: var(--paper);
+    background: var(--tint);
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
   }
