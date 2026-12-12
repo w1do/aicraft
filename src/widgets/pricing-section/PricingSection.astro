@@ -33,6 +33,7 @@ const periodLabels: Record<PlanPeriod, Record<Locale, string>> = {
               name={plan.name}
               priceLabel={formatMoney(plan.priceMinor, plan.currency, locale)}
               periodLabel={periodLabels[plan.period][locale]}
+              ctaLabel={t(locale, 'hub.pricing.cta')}
               features={plan.features}
               href={plan.href}
               data-reveal

@@ -5,6 +5,7 @@ interface Props extends Omit<HTMLAttributes<'article'>, 'class'> {
   name: string;
   priceLabel: string;
   periodLabel: string;
+  ctaLabel: string;
   features?: string[];
   href?: string | null;
   linkAttrs?: Record<string, string | undefined>;
@@ -15,6 +16,7 @@ const {
   name,
   priceLabel,
   periodLabel,
+  ctaLabel,
   features = [],
   href = null,
   linkAttrs = {},
@@ -45,7 +47,7 @@ const {
         class="mt-auto pt-6 text-sm font-medium text-primary transition hover:text-foreground"
         {...linkAttrs}
       >
-        {name} →
+        {ctaLabel} →
       </a>
     )
   }
