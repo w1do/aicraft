@@ -55,6 +55,28 @@ test.describe('мобильное меню', () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(header).not.toHaveClass(/is-scrolled/);
   });
+
+  test('открывается с клавиатуры, Esc закрывает и возвращает фокус', async ({ page }) => {
+    await page.goto('/assistant');
+
+    const toggle = page.locator('[data-menu-toggle]');
+    const menu = page.locator('#site-menu');
+
+    await expect(menu).toHaveAttribute('inert', '');
+
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).not.toHaveAttribute('inert', '');
+    await expect(menu.locator('[data-menu-close]')).toBeFocused();
+
+    await page.keyboard.press('Escape');
+
+    await expect(menu).toHaveAttribute('inert', '');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+  });
 });
 
 test.describe('шапка без JS', () => {
