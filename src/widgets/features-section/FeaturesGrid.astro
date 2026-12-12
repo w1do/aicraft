@@ -1,28 +1,21 @@
 ---
-import Icon from '../../shared/ui/icon/Icon.astro';
 import Section from '../../shared/ui/section/Section.astro';
-
-interface FeatureItem {
-  title: string;
-  text?: string | null;
-  href?: string | null;
-}
+import FeatureCard from '../../entities/feature/FeatureCard.astro';
+import type { FeatureCardItem, FeatureIcon } from '../../entities/feature/types';
 
 type Tone = 'page' | 'panel';
 
 interface Props {
   title?: string | null;
-  items: FeatureItem[];
+  items: FeatureCardItem[];
   id?: string;
   tone?: Tone;
 }
 
-type IconName = 'channel' | 'step' | 'send' | 'attach';
-const ICONS: IconName[] = ['step', 'send', 'attach', 'channel'];
-const DECO: IconName[] = ['channel', 'send', 'attach'];
+const ICONS: FeatureIcon[] = ['step', 'send', 'attach', 'channel'];
 
 const { title = null, items, id, tone = 'panel' } = Astro.props;
-const iconOf = (index: number): IconName => ICONS[index % ICONS.length] ?? 'step';
+const iconOf = (index: number): FeatureIcon => ICONS[index % ICONS.length] ?? 'step';
 const tall = items.length > 2;
 ---
 
@@ -35,38 +28,17 @@ const tall = items.length > 2;
         </h2>
       )}
       <ul class="features__grid" class:list={[tall && 'features__grid--tall']}>
-        {items.map((item, index) => {
-          const accent = index === 0;
-          return (
-            <li
-              class:list={['feature', accent ? 'feature--accent' : 'feature--light', accent && 'features__cell--accent']}
-              data-reveal
-            >
-              <span class="feature__icon" aria-hidden="true">
-                <Icon name={iconOf(index)} size={24} />
-              </span>
-              <h3 class="feature__title">
-                {item.href ? (
-                  <a class="feature__link" href={item.href}>
-                    {item.title}
-                  </a>
-                ) : (
-                  item.title
-                )}
-              </h3>
-              {item.text && <p class="feature__text">{item.text}</p>}
-              {accent && (
-                <span class="feature__deco" aria-hidden="true">
-                  {DECO.map((name) => (
-                    <span class="feature__deco-chip">
-                      <Icon name={name} size={18} />
-                    </span>
-                  ))}
-                </span>
-              )}
-            </li>
-          );
-        })}
+        {items.map((item, index) => (
+          <FeatureCard
+            title={item.title}
+            text={item.text}
+            href={item.href}
+            icon={iconOf(index)}
+            accent={index === 0}
+            class={index === 0 ? 'features__cell--accent' : undefined}
+            data-reveal
+          />
+        ))}
       </ul>
     </Section>
   )
@@ -92,112 +64,12 @@ const tall = items.length > 2;
     list-style: none;
   }
 
-  .feature {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: clamp(1.25rem, 2vw, 1.75rem);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-  }
-
-  .feature--accent {
-    color: var(--primary-fg);
-    background-color: var(--primary);
-    border-color: var(--primary);
-  }
-
-  .feature--light {
-    color: var(--ink);
-    background-color: var(--paper);
-  }
-
-  .feature__icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    color: var(--primary);
-    background-color: var(--tint-2);
-    border-radius: var(--radius-sm);
-  }
-
-  .feature--accent .feature__icon {
-    color: var(--primary-fg);
-    background-color: var(--on-night-line);
-  }
-
-  .feature__title {
-    color: inherit;
-    font-size: var(--text-h3);
-    font-weight: var(--text-h3--font-weight);
-    line-height: var(--text-h3--line-height);
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-
-  .feature__text {
-    color: inherit;
-    font-size: var(--text-small);
-    line-height: 1.55;
-    text-wrap: pretty;
-  }
-
-  .feature__deco {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 1.5rem;
-  }
-
-  .feature__deco-chip {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    color: var(--primary-fg);
-    background-color: var(--on-night-line);
-    border-radius: var(--radius-sm);
-  }
-
-  .feature__link {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .feature__link::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-    border-radius: var(--radius-card);
-  }
-
-  .feature:has(.feature__link) {
-    transition:
-      transform var(--transition-base),
-      border-color var(--transition-fast);
-  }
-
-  @media (hover: hover) {
-    .feature:has(.feature__link):hover {
-      border-color: var(--line-strong);
-      transform: translateY(-2px);
-    }
-
-    .feature--accent:has(.feature__link):hover {
-      border-color: var(--primary-hover);
-    }
-  }
-
   @media (min-width: 48rem) {
     .features__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .features__grid--tall .features__cell--accent {
+    :global(.features__grid--tall .features__cell--accent) {
       grid-row: span 2;
     }
   }

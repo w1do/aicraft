@@ -2,11 +2,12 @@
 import Section from '../../shared/ui/section/Section.astro';
 import Image from '../../shared/ui/image/Image.astro';
 import type { MediaAsset } from '../../lib/api/types';
-import type { StepItem } from '../../lib/slots';
+import StepItem from '../../entities/step-item/StepItem.astro';
+import type { StepItemData } from '../../entities/step-item/types';
 
 interface Props {
   title?: string | null;
-  items: StepItem[];
+  items: StepItemData[];
   id?: string;
   cover?: MediaAsset | null;
 }
@@ -36,12 +37,7 @@ const { title = null, items, id = 'steps', cover = null } = Astro.props;
       )}
       <ol class="steps__grid">
         {items.map((item) => (
-          <li class="steps__step card" data-reveal>
-            <p class="steps__text">{item.text}</p>
-            <span class="steps__badge" aria-hidden="true">
-              #{item.index}
-            </span>
-          </li>
+          <StepItem index={item.index} text={item.text} data-reveal />
         ))}
       </ol>
     </Section>
@@ -84,47 +80,4 @@ const { title = null, items, id = 'steps', cover = null } = Astro.props;
     list-style: none;
   }
 
-  .steps__step {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    justify-content: space-between;
-    min-height: 9rem;
-  }
-
-  @media (hover: hover) {
-    .steps__step:hover {
-      border-color: var(--line);
-      transform: none;
-    }
-  }
-
-  .steps__text {
-    color: var(--ink);
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
-    text-wrap: pretty;
-  }
-
-  @media (min-width: 64rem) {
-    .steps__step {
-      min-height: 15rem;
-    }
-  }
-
-  .steps__badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    align-self: flex-start;
-    height: 2rem;
-    padding-inline: 0.625rem;
-    color: var(--ink-soft);
-    font-size: var(--text-body);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    background-color: var(--tint-2);
-    border-radius: 10px;
-  }
 </style>

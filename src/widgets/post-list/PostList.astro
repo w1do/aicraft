@@ -1,16 +1,10 @@
 ---
 import Container from '../../shared/ui/container/Container.astro';
-import Image from '../../shared/ui/image/Image.astro';
-import type { MediaAsset } from '../../lib/api/types';
-import type { PostCard } from '../../lib/slots';
-
-interface Item extends PostCard {
-  href: string;
-  categoryLabel?: string | null;
-}
+import PostCard from '../../entities/post-card/PostCard.astro';
+import type { PostCardItem } from '../../entities/post-card/types';
 
 interface Props {
-  items: Item[];
+  items: PostCardItem[];
   emptyLabel: string;
   nextHref?: string | null;
   prevHref?: string | null;
@@ -29,8 +23,6 @@ const formatDate = (value: string | null): string => {
   return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 };
 
-const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
-
 const columns = Math.min(items.length, 3);
 ---
 
@@ -42,29 +34,13 @@ const columns = Math.min(items.length, 3);
       ) : (
         <div class:list={['post-grid', `post-grid--${columns}`]}>
           {items.map((item, index) => (
-            <article class="post-card" data-reveal>
-              <a class="post-card__link" href={item.href} data-cta={`post-${item.slug}`}>
-                {coverOf(item.cover) && (
-                  <div class="post-card__cover">
-                    <Image
-                      src={coverOf(item.cover)}
-                      alt=""
-                      width={1200}
-                      height={630}
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                      fetchpriority={index === 0 ? 'high' : undefined}
-                      decoding="async"
-                    />
-                  </div>
-                )}
-                <div class="post-card__body">
-                  {item.categoryLabel && <p class="post-card__eyebrow">{item.categoryLabel}</p>}
-                  <h2 class="post-card__title">{item.title}</h2>
-                  {item.lead && <p class="post-card__lead">{item.lead}</p>}
-                  <p class="post-card__date">{formatDate(item.publishedAt)}</p>
-                </div>
-              </a>
-            </article>
+            <PostCard
+              card={item}
+              dateLabel={formatDate(item.publishedAt ?? null)}
+              priority={index === 0}
+              data-reveal
+              linkAttrs={{ 'data-cta': `post-${item.slug}` }}
+            />
           ))}
         </div>
       )

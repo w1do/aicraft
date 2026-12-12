@@ -8,13 +8,15 @@ import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import NicheCards from '../../widgets/niches-section/NicheCards.astro';
 import Prose from '../../shared/ui/prose/Prose.astro';
 import Steps from '../../widgets/steps-section/Steps.astro';
-import { uiText, type ChannelCard, type LandingContent, type Locale, type NicheCard } from '../../lib/slots';
+import type { ChannelCardItem } from '../../entities/channel/types';
+import type { NicheCardItem } from '../../entities/niche/types';
+import { uiText, type LandingContent, type Locale } from '../../lib/slots';
 
 interface Props {
   locale: Locale;
   content: LandingContent;
-  channels: (ChannelCard & { href: string })[];
-  niches: (NicheCard & { href: string })[];
+  channels: ChannelCardItem[];
+  niches: NicheCardItem[];
 }
 
 const { locale, content, channels, niches } = Astro.props;

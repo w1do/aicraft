@@ -1,17 +1,17 @@
 ---
+import type { HTMLAttributes } from 'astro/types';
 import Icon from '../icon/Icon.astro';
 
-interface Props {
+interface Props extends Omit<HTMLAttributes<'details'>, 'class' | 'open'> {
   question: string;
   open?: boolean;
-  id?: string;
   class?: string;
 }
 
-const { question, open = false, id, class: className } = Astro.props;
+const { question, open = false, id, class: className, ...attrs } = Astro.props;
 ---
 
-<details id={id} open={open} class:list={['accordion', className]}>
+<details id={id ?? undefined} open={open} class:list={['accordion', className]} {...attrs}>
   <summary class="accordion__summary">
     <span class="accordion__question">{question}</span>
     <Icon name="plus" size={20} class="accordion__mark" />

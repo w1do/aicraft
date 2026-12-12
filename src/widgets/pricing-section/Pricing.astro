@@ -1,33 +1,25 @@
 ---
 import type { Locale } from '../../lib/slots';
-
-interface PlanItem {
-  code: string;
-  name: string;
-  priceMinor: number;
-  currency: string;
-  period: 'day' | 'month' | 'year';
-  features?: string[];
-  href?: string | null;
-}
+import PlanCard from '../../entities/plan-card/PlanCard.astro';
+import type { PlanCardItem, PlanPeriod } from '../../entities/plan-card/types';
 
 interface Props {
   title?: string | null;
   lead?: string | null;
   locale: Locale;
-  plans: PlanItem[];
+  plans: PlanCardItem[];
   id?: string;
 }
 
 const { title = null, lead = null, locale, plans, id = 'pricing' } = Astro.props;
 
-const periodLabels: Record<PlanItem['period'], Record<Locale, string>> = {
+const periodLabels: Record<PlanPeriod, Record<Locale, string>> = {
   day: { ru: 'в день', en: 'per day' },
   month: { ru: 'в месяц', en: 'per month' },
   year: { ru: 'в год', en: 'per year' },
 };
 
-function formatPrice(item: PlanItem): string {
+function formatPrice(item: PlanCardItem): string {
   const major = item.priceMinor / 100;
   try {
     return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'ru-RU', {
@@ -52,29 +44,15 @@ function formatPrice(item: PlanItem): string {
       {lead && <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{lead}</p>}
       <div class="mt-8 grid gap-4 md:grid-cols-3">
         {plans.map((plan) => (
-          <article class="card-light flex h-full flex-col rounded-2xl p-6" data-reveal>
-            <h3 class="text-base font-medium">{plan.name}</h3>
-            <p class="mt-3 text-3xl font-semibold tracking-tight">
-              {formatPrice(plan)}
-              <span class="ml-1 text-xs font-normal text-muted-foreground">{periodLabels[plan.period][locale]}</span>
-            </p>
-            {plan.features && plan.features.length > 0 && (
-              <ul class="mt-4 space-y-2 text-sm text-muted-foreground">
-                {plan.features.map((feature) => (
-                  <li>— {feature}</li>
-                ))}
-              </ul>
-            )}
-            {plan.href && (
-              <a
-                href={plan.href}
-                class="mt-auto pt-6 text-sm font-medium text-primary transition hover:text-foreground"
-                data-cta={`pricing-${plan.code}`}
-              >
-                {plan.name} →
-              </a>
-            )}
-          </article>
+          <PlanCard
+            name={plan.name}
+            priceLabel={formatPrice(plan)}
+            periodLabel={periodLabels[plan.period][locale]}
+            features={plan.features}
+            href={plan.href}
+            data-reveal
+            linkAttrs={{ 'data-cta': `pricing-${plan.code}` }}
+          />
         ))}
       </div>
     </section>
