@@ -7,6 +7,55 @@ interface Gap {
   after: string;
 }
 
+const TARGET =
+  'a[href], button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])';
+
+const INLINE_TEXT_LINK = 'p a[href], p a[href] *, li p a[href]';
+
+interface SmallTarget {
+  label: string;
+  width: number;
+  height: number;
+}
+
+async function collectSmallTargets(page: Page): Promise<SmallTarget[]> {
+  return page.evaluate(
+    ({ target, inline }) => {
+      const shown = (element: Element): boolean => {
+        const style = getComputedStyle(element);
+        if (style.display === 'none' || style.visibility === 'hidden') return false;
+        if (Number(style.opacity) === 0) return false;
+        if (element.closest('[aria-hidden="true"]') !== null) return false;
+        const rect = element.getBoundingClientRect();
+        if (rect.width <= 1 || rect.height <= 1) return false;
+        return rect.right > 0 && rect.left < window.innerWidth;
+      };
+
+      const rows: SmallTarget[] = [];
+      for (const element of document.querySelectorAll(target)) {
+        if (!shown(element)) continue;
+        if (element.matches(inline)) continue;
+        const rect = element.getBoundingClientRect();
+        if (rect.width >= 44 && rect.height >= 44) continue;
+        rows.push({
+          label: `${element.tagName.toLowerCase()}.${(element.getAttribute('class') ?? '').split(' ')[0]} «${(
+            element.getAttribute('aria-label') ??
+            element.textContent ??
+            ''
+          )
+            .trim()
+            .replace(/\s+/g, ' ')
+            .slice(0, 32)}»`,
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        });
+      }
+      return rows;
+    },
+    { target: TARGET, inline: INLINE_TEXT_LINK },
+  );
+}
+
 function collectGaps(page: Page, viewportHeight: number): Promise<Gap[]> {
   return page.evaluate((height) => {
     const MEDIA = new Set(['IMG', 'SVG', 'VIDEO', 'CANVAS', 'INPUT', 'TEXTAREA', 'SELECT', 'PICTURE']);
@@ -294,10 +343,27 @@ for (const viewport of [
 
       const width = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
-        client: document.documentElement.clientWidth,
+        inner: window.innerWidth,
       }));
 
-      expect(width.scroll).toBe(width.client);
+      expect(width.scroll).toBe(width.inner);
+    });
+
+    test(`на ${viewport.width} цели нажатия не меньше 44×44`, async ({ page }) => {
+      await page.goto('/assistant');
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.waitForLoadState('load');
+
+      expect(await collectSmallTargets(page), 'цели в начале страницы').toEqual([]);
+
+      await page.evaluate(async () => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        );
+      });
+
+      expect(await collectSmallTargets(page), 'цели после прокрутки').toEqual([]);
     });
   });
 }
