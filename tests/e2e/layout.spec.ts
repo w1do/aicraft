@@ -91,6 +91,7 @@ test.describe('первый экран хаба', () => {
       'comparison',
       'security',
       'guides',
+      'about',
       'section-faq',
       'cta',
       'lead',
@@ -196,6 +197,83 @@ test.describe('гайды хаба', () => {
 
     await expect(page.locator('#guides')).toHaveCount(0);
     await expect(page.locator('#comparison a[href^="/blog/"]')).toHaveCount(0);
+  });
+});
+
+test.describe('проза, FAQ и CTA на 1440', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+
+  test('FAQ раскрыт в две колонки', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const columns = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('#section-faq .faq__item')];
+      const left = (index: number): number | null => {
+        const item = items[index];
+        return item ? Math.round(item.getBoundingClientRect().x) : null;
+      };
+      return { count: items.length, first: left(0), last: left(items.length - 1) };
+    });
+
+    expect(columns.count).toBeGreaterThan(1);
+    expect(columns.first).not.toBeNull();
+    expect(columns.last).not.toBe(columns.first);
+  });
+
+  test('кикер финального CTA окрашен в --warm', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const colors = await page.evaluate(() => {
+      const kicker = document.querySelector('#cta .eyebrow');
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--warm)';
+      document.body.append(probe);
+      const warm = getComputedStyle(probe).color;
+      probe.remove();
+      return { kicker: kicker ? getComputedStyle(kicker).color : null, warm };
+    });
+
+    expect(colors.kicker).not.toBeNull();
+    expect(colors.kicker).toBe(colors.warm);
+  });
+
+  test('проза и FAQ стоят на разных фонах', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const backgrounds = await page.evaluate(() =>
+      ['#about', '#section-faq'].map((selector) => {
+        const section = document.querySelector(selector);
+        return section ? getComputedStyle(section).backgroundColor : null;
+      }),
+    );
+
+    expect(backgrounds[0]).not.toBeNull();
+    expect(backgrounds[1]).not.toBe(backgrounds[0]);
+  });
+});
+
+test.describe('FAQ на 390', () => {
+  test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+
+  test('вопрос набран 20/500 в одну колонку', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const question = await page.evaluate(() => {
+      const text = document.querySelector('#section-faq .accordion__question');
+      if (!text) return null;
+      const style = getComputedStyle(text);
+      return { size: style.fontSize, weight: style.fontWeight };
+    });
+
+    expect(question).toEqual({ size: '20px', weight: '500' });
   });
 });
 

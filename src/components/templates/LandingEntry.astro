@@ -1,10 +1,11 @@
 ---
 import Breadcrumbs from '../../shared/ui/breadcrumbs/Breadcrumbs.astro';
-import CtaStrip from '../../widgets/cta-section/CtaStrip.astro';
-import Faq from '../../widgets/faq-section/Faq.astro';
+import CtaSection from '../../widgets/cta-section/CtaSection.astro';
+import FaqSection from '../../widgets/faq-section/FaqSection.astro';
 import FeaturesGrid from '../../widgets/features-section/FeaturesGrid.astro';
 import Hero from '../../widgets/hero-section/Hero.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
+import Container from '../../shared/ui/container/Container.astro';
 import Prose from '../../shared/ui/prose/Prose.astro';
 import RelatedLinks from '../../widgets/related-links/RelatedLinks.astro';
 import Steps from '../../widgets/steps-section/Steps.astro';
@@ -70,7 +71,9 @@ const nicheChoices = catalogs ? nicheCards(catalogs.niches).map((card) => ({ val
   hasSteps={content.steps.length > 0}
 />
 
-<Prose markdown={content.body} />
+<Container class="prose-block">
+  <Prose markdown={content.body} />
+</Container>
 
 {
   scenarios.length > 0 && (
@@ -92,8 +95,8 @@ const nicheChoices = catalogs ? nicheCards(catalogs.niches).map((card) => ({ val
 
 {links && links.items.length > 0 && <RelatedLinks title={links.title} items={links.items} />}
 
-{content.faq.length > 0 && <Faq title={t(locale, 'hub.faq.title')} items={content.faq} />}
+{content.faq.length > 0 && <FaqSection title={t(locale, 'hub.faq.title')} items={content.faq} />}
 
-<CtaStrip locale={locale} ctaText={content.ctaText} ctaKind={ctaKind} source={source} />
+<CtaSection locale={locale} ctaText={content.ctaText} ctaKind={ctaKind} source={source} />
 
 <LeadSection locale={locale} source={source} />

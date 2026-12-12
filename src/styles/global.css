@@ -931,11 +931,11 @@ body:has([role='dialog']) [data-prompt-card] {
   max-width: 68ch;
 }
 
-.prose-block .prose-landing > h2:first-child {
+.prose-block__column .prose-landing > h2:first-child {
   margin-top: 0;
 }
 
-.prose-block .prose-landing h2 {
+.prose-block__column .prose-landing h2 {
   font-size: 1.75rem;
   font-weight: 600;
   letter-spacing: -0.015em;

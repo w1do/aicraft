@@ -538,6 +538,7 @@ export type SectionName =
   | 'hero'
   | 'stats'
   | 'problem'
+  | 'about'
   | 'body'
   | 'benefits'
   | 'channels'
@@ -604,9 +605,9 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
     { section: 'comparison', component: 'widgets/comparison-section/ComparisonSection', fields: [] },
     { section: 'security', component: 'widgets/security-section/SecuritySection', fields: [] },
     { section: 'guides', component: 'widgets/guides-section/GuidesSection', fields: ['posts'] },
-    { section: 'body', component: 'shared/ui/prose/Prose', fields: ['body'] },
-    { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['body#faq'] },
-    { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: ['body#cta_text'] },
+    { section: 'about', component: 'widgets/prose-section/ProseSection', fields: ['body'] },
+    { section: 'faq', component: 'widgets/faq-section/FaqSection', fields: ['body#faq'] },
+    { section: 'cta', component: 'widgets/cta-section/CtaSection', fields: ['body#cta_text'] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },
   ],
   channel: [
@@ -616,8 +617,8 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
     { section: 'benefits', component: 'widgets/features-section/FeaturesGrid', fields: ['benefits'] },
     { section: 'steps', component: 'widgets/steps-section/Steps', fields: ['steps'] },
     { section: 'crosses', component: 'widgets/related-links/RelatedLinks', fields: ['combos.channel'] },
-    { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['faq'] },
-    { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: ['cta_text'] },
+    { section: 'faq', component: 'widgets/faq-section/FaqSection', fields: ['faq'] },
+    { section: 'cta', component: 'widgets/cta-section/CtaSection', fields: ['cta_text'] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },
   ],
   niche: [
@@ -628,8 +629,8 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
     { section: 'benefits', component: 'widgets/features-section/FeaturesGrid', fields: ['benefits'] },
     { section: 'steps', component: 'widgets/steps-section/Steps', fields: ['steps'] },
     { section: 'crosses', component: 'widgets/related-links/RelatedLinks', fields: ['combos.niche'] },
-    { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['faq'] },
-    { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: ['cta_text'] },
+    { section: 'faq', component: 'widgets/faq-section/FaqSection', fields: ['faq'] },
+    { section: 'cta', component: 'widgets/cta-section/CtaSection', fields: ['cta_text'] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },
   ],
   cross: [
@@ -639,8 +640,8 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
     { section: 'benefits', component: 'widgets/features-section/FeaturesGrid', fields: ['benefits'] },
     { section: 'steps', component: 'widgets/steps-section/Steps', fields: ['steps'] },
     { section: 'related', component: 'widgets/related-links/RelatedLinks', fields: ['channel', 'niche'] },
-    { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['faq'] },
-    { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: ['cta_text'] },
+    { section: 'faq', component: 'widgets/faq-section/FaqSection', fields: ['faq'] },
+    { section: 'cta', component: 'widgets/cta-section/CtaSection', fields: ['cta_text'] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },
   ],
   feature: [
@@ -650,22 +651,22 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
     { section: 'benefits', component: 'widgets/features-section/FeaturesGrid', fields: ['benefits'] },
     { section: 'steps', component: 'widgets/steps-section/Steps', fields: ['steps'] },
     { section: 'related', component: 'widgets/related-links/RelatedLinks', fields: ['features'] },
-    { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['faq'] },
-    { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: ['cta_text'] },
+    { section: 'faq', component: 'widgets/faq-section/FaqSection', fields: ['faq'] },
+    { section: 'cta', component: 'widgets/cta-section/CtaSection', fields: ['cta_text'] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },
   ],
   'blog-index': [
     { section: 'breadcrumbs', component: 'shared/ui/breadcrumbs/Breadcrumbs', fields: [] },
     { section: 'hero', component: 'widgets/hero-section/Hero', fields: ['title'] },
     { section: 'post-list', component: 'widgets/post-list/PostList', fields: ['posts', 'meta.next_cursor'] },
-    { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: [] },
+    { section: 'cta', component: 'widgets/cta-section/CtaSection', fields: [] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },
   ],
   'blog-category': [
     { section: 'breadcrumbs', component: 'shared/ui/breadcrumbs/Breadcrumbs', fields: [] },
     { section: 'hero', component: 'widgets/hero-section/Hero', fields: ['category.name'] },
     { section: 'post-list', component: 'widgets/post-list/PostList', fields: ['posts', 'meta.next_cursor'] },
-    { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: [] },
+    { section: 'cta', component: 'widgets/cta-section/CtaSection', fields: [] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },
   ],
   post: [
@@ -673,15 +674,25 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
     { section: 'cover', component: 'widgets/hero-section/Hero', fields: ['cover', 'title', 'published_at'] },
     { section: 'toc', component: 'widgets/post-toc/PostToc', fields: ['blocks'] },
     { section: 'post-blocks', component: 'shared/ui/prose/Prose', fields: ['blocks'] },
-    { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['blocks#faq'] },
+    { section: 'faq', component: 'widgets/faq-section/FaqSection', fields: ['blocks#faq'] },
     { section: 'related', component: 'widgets/related-links/RelatedLinks', fields: ['categories', 'primary_category_id'] },
-    { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: [] },
+    { section: 'cta', component: 'widgets/cta-section/CtaSection', fields: [] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },
   ],
 };
 
 export function templateSections(template: TemplateName): readonly SectionSpec[] {
   return TEMPLATE_SECTIONS[template];
+}
+
+export type LightTone = 'page' | 'panel';
+
+const alternate = (tone: LightTone): LightTone => (tone === 'page' ? 'panel' : 'page');
+
+export function hubTailTones(present: { guides: boolean; about: boolean }): { about: LightTone; faq: LightTone } {
+  const afterGuides: LightTone = present.guides ? 'page' : 'panel';
+  const about = alternate(afterGuides);
+  return { about, faq: alternate(present.about ? about : afterGuides) };
 }
 
 function hasData(value: unknown): boolean {

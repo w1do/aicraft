@@ -1,0 +1,60 @@
+---
+import { renderMarkdown } from '../../lib/content/markdown';
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import FaqItem from '../../entities/faq-item/FaqItem.astro';
+import type { FaqItemSource } from '../../entities/faq-item/types';
+
+type Tone = 'page' | 'panel';
+
+interface Props {
+  title?: string | null;
+  hint?: string | null;
+  items: FaqItemSource[];
+  tone?: Tone;
+  id?: string;
+}
+
+const { title = null, hint = null, items, tone = 'page', id = 'section-faq' } = Astro.props;
+const half = Math.ceil(items.length / 2);
+const columns = [items.slice(0, half), items.slice(half)].filter((column) => column.length > 0);
+---
+
+{
+  items.length > 0 && (
+    <Section id={id} tone={tone} class="faq">
+      {title && <SectionHeading title={title} hint={hint} />}
+      <div class="faq__grid">
+        {columns.map((column) => (
+          <div class="faq__column">
+            {column.map((item) => (
+              <FaqItem question={item.q} answerHtml={renderMarkdown(item.a)} data-reveal />
+            ))}
+          </div>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+<style>
+  .faq__grid {
+    display: grid;
+    gap: var(--grid-gap);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .faq__column {
+    display: grid;
+    gap: var(--grid-gap);
+    align-content: start;
+  }
+
+  @media (min-width: 64rem) {
+    .faq__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(1rem, 2vw, 1.5rem);
+      align-items: start;
+    }
+  }
+</style>

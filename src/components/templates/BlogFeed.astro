@@ -5,7 +5,7 @@
  * собирает PostList, ниже идут общие блоки страницы.
  */
 import Breadcrumbs from '../../shared/ui/breadcrumbs/Breadcrumbs.astro';
-import CtaStrip from '../../widgets/cta-section/CtaStrip.astro';
+import CtaSection from '../../widgets/cta-section/CtaSection.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import PostList from '../../widgets/post-list/PostList.astro';
 import Container from '../../shared/ui/container/Container.astro';
@@ -82,6 +82,6 @@ const text = uiText(locale);
   prevLabel={text.blog.prev}
 />
 
-<CtaStrip locale={locale} source={source} />
+<CtaSection locale={locale} source={source} />
 
 <LeadSection locale={locale} source={source} />

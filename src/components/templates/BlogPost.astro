@@ -9,8 +9,8 @@
  * их разметка, тексты и JSON-LD не меняются.
  */
 import Breadcrumbs from '../../shared/ui/breadcrumbs/Breadcrumbs.astro';
-import CtaStrip from '../../widgets/cta-section/CtaStrip.astro';
-import Faq from '../../widgets/faq-section/Faq.astro';
+import CtaSection from '../../widgets/cta-section/CtaSection.astro';
+import FaqSection from '../../widgets/faq-section/FaqSection.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import PostToc from '../../widgets/post-toc/PostToc.astro';
 import RelatedLinks from '../../widgets/related-links/RelatedLinks.astro';
@@ -116,7 +116,7 @@ const formatDate = (value: string | null): string => {
   </article>
 </Panel>
 
-{faq.length > 0 && <Faq title={t(locale, 'hub.faq.title')} items={faq} />}
+{faq.length > 0 && <FaqSection title={t(locale, 'hub.faq.title')} items={faq} />}
 
 {
   related.length > 0 && (
@@ -124,6 +124,6 @@ const formatDate = (value: string | null): string => {
   )
 }
 
-<CtaStrip locale={locale} source={source} />
+<CtaSection locale={locale} source={source} />
 
 <LeadSection locale={locale} source={source} />

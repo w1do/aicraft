@@ -1,25 +1,19 @@
 ---
 import { renderMarkdown } from '../../../lib/content/markdown';
-import Container from '../container/Container.astro';
 
 interface Props {
   markdown: string;
-  id?: string;
   class?: string;
 }
 
-const { markdown, id, class: className } = Astro.props;
+const { markdown, class: className } = Astro.props;
 const html = renderMarkdown(markdown);
 ---
 
 {
   html && (
-    <section id={id} class:list={['prose-block', className]} data-reveal>
-      <Container>
-        <div class="prose-block__column">
-          <div class="prose-landing" set:html={html} />
-        </div>
-      </Container>
-    </section>
+    <div class:list={['prose-block__column', className]} data-reveal>
+      <div class="prose-landing" set:html={html} />
+    </div>
   )
 }

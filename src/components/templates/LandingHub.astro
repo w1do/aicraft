@@ -1,16 +1,16 @@
 ---
 import ChannelsSection from '../../widgets/channels-section/ChannelsSection.astro';
 import ComparisonSection from '../../widgets/comparison-section/ComparisonSection.astro';
-import CtaStrip from '../../widgets/cta-section/CtaStrip.astro';
+import CtaSection from '../../widgets/cta-section/CtaSection.astro';
 import DemoSection from '../../widgets/demo-section/DemoSection.astro';
-import Faq from '../../widgets/faq-section/Faq.astro';
+import FaqSection from '../../widgets/faq-section/FaqSection.astro';
 import FeaturesSection from '../../widgets/features-section/FeaturesSection.astro';
 import GuidesSection from '../../widgets/guides-section/GuidesSection.astro';
 import Hero from '../../widgets/hero-section/Hero.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import NichesSection from '../../widgets/niches-section/NichesSection.astro';
 import ProblemSection from '../../widgets/problem-section/ProblemSection.astro';
-import Prose from '../../shared/ui/prose/Prose.astro';
+import ProseSection from '../../widgets/prose-section/ProseSection.astro';
 import ScenariosSection from '../../widgets/scenarios-section/ScenariosSection.astro';
 import SecuritySection from '../../widgets/security-section/SecuritySection.astro';
 import StatsSection from '../../widgets/stats-section/StatsSection.astro';
@@ -20,7 +20,7 @@ import type { ComboCardItem } from '../../entities/combo/types';
 import type { NicheCardItem } from '../../entities/niche/types';
 import type { PostCardItem } from '../../entities/post-card/types';
 import { t } from '../../lib/dictionary';
-import type { FeatureCard, LandingContent, Locale, ProblemItem } from '../../lib/slots';
+import { hubTailTones, type FeatureCard, type LandingContent, type Locale, type ProblemItem } from '../../lib/slots';
 import type { CatalogCounts } from '../../widgets/stats-section/counters';
 
 interface Props {
@@ -52,6 +52,7 @@ const source = 'hub';
 // Чипсы prompt card — только данные CMS: каналы и ниши хаба, без придуманных пунктов.
 const channelChoices = channels.map((card) => ({ value: card.slug, label: card.title }));
 const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title }));
+const tail = hubTailTones({ guides: guides.length > 0, about: content.body.trim() !== '' });
 ---
 
 <Hero
@@ -91,10 +92,19 @@ const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title
 
 <GuidesSection locale={locale} items={guides} />
 
-<Prose markdown={content.body} />
+<ProseSection markdown={content.body} tone={tail.about} />
 
-{content.faq.length > 0 && <Faq title={t(locale, 'hub.faq.title')} items={content.faq} />}
+{
+  content.faq.length > 0 && (
+    <FaqSection
+      title={t(locale, 'hub.faq.title')}
+      hint={t(locale, 'hub.faq.hint')}
+      items={content.faq}
+      tone={tail.faq}
+    />
+  )
+}
 
-<CtaStrip locale={locale} ctaText={content.ctaText} source={source} />
+<CtaSection locale={locale} ctaText={content.ctaText} source={source} />
 
 <LeadSection locale={locale} source={source} />

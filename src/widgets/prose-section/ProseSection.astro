@@ -1,0 +1,23 @@
+---
+import Prose from '../../shared/ui/prose/Prose.astro';
+import Section from '../../shared/ui/section/Section.astro';
+
+type Tone = 'page' | 'panel';
+
+interface Props {
+  markdown: string;
+  tone?: Tone;
+  id?: string;
+}
+
+const { markdown, tone = 'panel', id = 'about' } = Astro.props;
+const hasText = markdown.trim() !== '';
+---
+
+{
+  hasText && (
+    <Section id={id} tone={tone} class="about">
+      <Prose markdown={markdown} />
+    </Section>
+  )
+}

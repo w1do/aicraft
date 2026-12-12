@@ -6,6 +6,7 @@ import {
   channelCta,
   channelStatus,
   entryContent,
+  hubTailTones,
   nicheScenarios,
   parseBenefits,
   parseSteps,
@@ -223,7 +224,7 @@ describe('секции шаблонов', () => {
       'comparison',
       'security',
       'guides',
-      'body',
+      'about',
       'faq',
       'cta',
       'lead',
@@ -237,6 +238,13 @@ describe('секции шаблонов', () => {
         expect(Array.isArray(spec.fields)).toBe(true);
       }
     }
+  });
+
+  it('чередует тоны хвоста: проза и FAQ не встают одной полосой', () => {
+    expect(hubTailTones({ guides: true, about: true })).toEqual({ about: 'panel', faq: 'page' });
+    expect(hubTailTones({ guides: false, about: true })).toEqual({ about: 'page', faq: 'panel' });
+    expect(hubTailTones({ guides: true, about: false })).toEqual({ about: 'panel', faq: 'panel' });
+    expect(hubTailTones({ guides: false, about: false })).toEqual({ about: 'page', faq: 'page' });
   });
 });
 

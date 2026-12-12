@@ -218,6 +218,21 @@ describe('analytics', () => {
     stop();
   });
 
+  it('кнопка финального CTA уходит как cta_click_cta с источником cta', () => {
+    document.body.innerHTML =
+      '<section id="cta"><p>Создать ИИ-агента</p><button data-cta="register:cta">Создать своего бота</button></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    const button = document.querySelector('button') as HTMLButtonElement;
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+    const clicked = byName(send, ANALYTICS_GOALS.ctaClickCta);
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0]?.props).toMatchObject({ source: 'cta' });
+    stop();
+  });
+
   it('после отписки события больше не отправляются', () => {
     document.body.innerHTML = '<form data-form="lead"><input name="phone" /></form>';
     const send = vi.fn<(events: CollectEvent[]) => void>();
