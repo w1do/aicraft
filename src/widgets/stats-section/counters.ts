@@ -1,4 +1,4 @@
-import { t, type HubKey } from '../../lib/dictionary';
+import { plural, type HubKey } from '../../lib/dictionary';
 import type { Locale } from '../../lib/slots';
 
 export interface CatalogCounts {
@@ -27,6 +27,6 @@ export function statCounters(counts: CatalogCounts, locale: Locale): StatCounter
   return LABELS.filter(({ key }) => counts[key] > 0).map(({ key, label }) => ({
     key,
     value: counts[key],
-    label: t(locale, label),
+    label: plural(locale, label, counts[key]),
   }));
 }

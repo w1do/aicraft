@@ -5,12 +5,17 @@ import type { Locale, PromptChoice } from '../../lib/slots';
 interface Props {
   locale: Locale;
   channels?: PromptChoice[];
+  fill?: boolean;
   class?: string;
 }
 
-const { locale, channels = [], class: className } = Astro.props;
+const { locale, channels = [], fill = false, class: className } = Astro.props;
 
 const brand = t(locale, 'hub.nav.brand');
+const chat = [
+  { role: 'client', text: t(locale, 'hub.hero.chat.client') },
+  { role: 'bot', text: t(locale, 'hub.hero.chat.bot') },
+];
 const nodes = [
   { title: t(locale, 'hub.demo.node.start'), hint: t(locale, 'hub.demo.node_hint.start') },
   { title: t(locale, 'hub.demo.node.reply'), hint: t(locale, 'hub.demo.node_hint.reply') },
@@ -19,7 +24,7 @@ const nodes = [
 ];
 ---
 
-<div class:list={['mock', className]} aria-hidden="true">
+<div class:list={['mock', fill && 'mock--fill', className]} aria-hidden="true">
   <div class="mock__bar">
     <p class="mock__brand">{brand}</p>
     {
@@ -43,6 +48,16 @@ const nodes = [
       ))
     }
   </ol>
+
+  <div class="mock__chat">
+    {
+      chat.map((message) => (
+        <p class:list={['mock__bubble', message.role === 'client' ? 'mock__bubble--client' : 'mock__bubble--bot']}>
+          {message.text}
+        </p>
+      ))
+    }
+  </div>
 </div>
 
 <style>
@@ -154,5 +169,44 @@ const nodes = [
 
   .mock__node:last-child {
     border-color: var(--primary);
+  }
+
+  .mock__chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .mock__bubble {
+    max-width: 88%;
+    padding: 0.625rem 0.875rem;
+    font-size: var(--text-body);
+    line-height: 1.4;
+    text-wrap: pretty;
+    border-radius: var(--radius-input);
+  }
+
+  .mock__bubble--client {
+    color: var(--ink-soft);
+    background-color: var(--tint);
+    border-bottom-left-radius: 0.25rem;
+  }
+
+  .mock__bubble--bot {
+    margin-inline-start: auto;
+    color: var(--primary-fg);
+    background-color: var(--primary);
+    border-bottom-right-radius: 0.25rem;
+  }
+
+  @media (min-width: 64rem) {
+    .mock--fill .mock__flow {
+      justify-content: space-between;
+    }
+
+    .mock--fill .mock__chat {
+      padding-bottom: 6rem;
+    }
   }
 </style>

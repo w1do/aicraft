@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { t } from '../src/lib/dictionary';
 import { statCounters, type CatalogCounts } from '../src/widgets/stats-section/counters';
 
 const FULL: CatalogCounts = { features: 12, channels: 6, niches: 16, combos: 16, posts: 6 };
@@ -10,11 +9,23 @@ describe('счётчики каталога', () => {
 
     expect(counters.map((item) => item.value)).toEqual([12, 6, 16, 16, 6]);
     expect(counters.map((item) => item.label)).toEqual([
-      t('ru', 'hub.stats.features'),
-      t('ru', 'hub.stats.channels'),
-      t('ru', 'hub.stats.niches'),
-      t('ru', 'hub.stats.combos'),
-      t('ru', 'hub.stats.posts'),
+      'возможностей',
+      'каналов',
+      'ниш',
+      'связок',
+      'статей',
+    ]);
+  });
+
+  it('подпись согласуется с числом', () => {
+    const counters = statCounters({ features: 1, channels: 2, niches: 5, combos: 21, posts: 111 }, 'ru');
+
+    expect(counters.map((item) => item.label)).toEqual([
+      'возможность',
+      'канала',
+      'ниш',
+      'связка',
+      'статей',
     ]);
   });
 
@@ -26,10 +37,6 @@ describe('счётчики каталога', () => {
     const counters = statCounters({ ...FULL, channels: 0, posts: 0 }, 'en');
 
     expect(counters.map((item) => item.key)).toEqual(['features', 'niches', 'combos']);
-    expect(counters.map((item) => item.label)).toEqual([
-      t('en', 'hub.stats.features'),
-      t('en', 'hub.stats.niches'),
-      t('en', 'hub.stats.combos'),
-    ]);
+    expect(counters.map((item) => item.label)).toEqual(['features', 'industries', 'combinations']);
   });
 });
