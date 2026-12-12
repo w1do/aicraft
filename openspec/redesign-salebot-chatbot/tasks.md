@@ -53,22 +53,34 @@
 
 ## 2. FSD-миграция без визуальных изменений
 
-- [ ] 2.1 Завести слои `src/shared/{ui,lib,seo}`, `src/entities`, `src/features`, `src/widgets`.
+- [x] 2.1 Завести слои `src/shared/{ui,lib,seo}`, `src/entities`, `src/features`, `src/widgets`.
       Перенести `src/components/ui/*` → `src/shared/ui/<component>/`, `src/components/seo/SeoHead.astro`
       → `src/shared/seo/`, клиентские утилиты `src/lib/client/*` → `src/shared/lib/`, `src/lib/seo/*`
-      → `src/shared/seo/`. Результат: `src/components/ui` и `src/components/seo` пусты и удалены.
-- [ ] 2.2 Разложить блоки: карточки и их данные — в `src/entities/<сущность>`, действия (формы,
+      → `src/shared/seo/`. Результат: 17 папок в `src/shared/ui`, по модулю на папку в `src/shared/seo`
+      (10) и `src/shared/lib` (6); перенос через `git mv` — 62 файла сохранили историю; `src/components/ui`,
+      `src/components/seo`, `src/lib/client` и `src/lib/seo` удалены, в `src/components` остались
+      только `templates`.
+- [x] 2.2 Разложить блоки: карточки и их данные — в `src/entities/<сущность>`, действия (формы,
       попап, регистрация, AI-ввод, демо) — в `src/features/<действие>`, секции страниц —
-      в `src/widgets/<секция>`. Результат: ни один виджет не импортирует другой виджет.
-- [ ] 2.3 Обновить импорты в `src/components/templates/*`, `src/layouts/BaseLayout.astro`,
-      `src/pages/**`; `LandingHub.astro` импортирует только виджеты секций. Результат:
-      `grep -rn "components/blocks\|components/ui\|components/seo" src` пуст, разметка и классы
-      не изменились.
-- [ ] 2.4 Проверить, что миграция не изменила вид: `flock /tmp/aicraft-e2e.lock pnpm build`,
-      `pnpm test:visual`. Результат: 12 эталонов зелёные без обновления; `pnpm typecheck` 0 ошибок.
-- [ ] 2.5 Убрать комментарии в перенесённых файлах, которые и так тронуты миграцией (d80d605a,
-      64eef12c). Результат: `grep -rn "^\s*//\|^\s*/\*\|<!--" src/shared src/entities src/features
-      src/widgets` пуст, кроме машинных директив.
+      в `src/widgets/<секция>`. Результат: `src/entities/demo-node` (сценарий холста), шесть папок
+      в `src/features` (`lead-form`, `lead-popup`, `register-cta`, `prompt-input`, `demo-canvas`,
+      `analytics-goals`), 17 секций в `src/widgets` (включая `error-page`, `post-list`, `post-toc`,
+      `related-links` и условные `pricing-section`, `testimonials-section`); `grep -rn "widgets/"
+      src/widgets` пуст — виджет импортирует только свои файлы.
+- [x] 2.3 Обновить импорты в `src/components/templates/*`, `src/layouts/BaseLayout.astro`,
+      `src/pages/**`; `LandingHub.astro` импортирует только виджеты секций. Результат: 208
+      относительных импортов переписаны в `src` и `tests`, `src/lib/slots.ts` указывает на новые
+      пути секций, `LandingHub.astro` тянет девять виджетов и `shared/ui/prose`; в диффе миграции
+      нет ни строки разметки и классов. Поиск `components/blocks`, `components/ui`, `components/seo`,
+      `components/islands`, `lib/client` и `lib/seo` в `src`, `tests` и `scripts` пуст.
+- [x] 2.4 Проверить, что миграция не изменила вид: `flock /tmp/aicraft-e2e.lock pnpm build`,
+      `pnpm test:visual`. Результат: 12 эталонов зелёные без обновления, данные сборки совпадают
+      с `b4c87ff` до миграции (14 чанков / 18.5 КБ gzip, хеши те же); `pnpm typecheck` 0 ошибок;
+      `pnpm test` 192 теста; `pnpm test:e2e` 17 сценариев.
+- [x] 2.5 Убрать комментарии в перенесённых файлах, которые и так тронуты миграцией (d80d605a,
+      64eef12c). Результат: 61 файл, −740 строк; `grep -rn "^\s*//\|^\s*/\*\|<!--" src/shared
+      src/entities src/features src/widgets` пуст, машинных директив в этих файлах не было; в
+      `src/styles/global.css` обновлены только четыре комментария с путями компонентов.
 
 Проверки: `pnpm typecheck`, `pnpm test`, `flock /tmp/aicraft-e2e.lock pnpm build`,
 `flock /tmp/aicraft-e2e.lock pnpm test:visual`.
