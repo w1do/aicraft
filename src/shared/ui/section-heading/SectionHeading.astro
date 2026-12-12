@@ -1,5 +1,6 @@
 ---
 import Eyebrow from '../eyebrow/Eyebrow.astro';
+import { keepHyphenCompounds } from '../../lib/typography';
 
 interface Props {
   title: string;
@@ -16,6 +17,7 @@ const { title, eyebrow = null, hint = null, level = 2, tone = 'light', id, class
 const normalize = (value: string): string => value.trim().toLocaleLowerCase('ru');
 const showEyebrow = Boolean(eyebrow) && normalize(eyebrow ?? '') !== normalize(title);
 const dark = tone === 'dark';
+const titleHtml = keepHyphenCompounds(title);
 ---
 
 <header class:list={['flex flex-col gap-3', className]}>
@@ -23,11 +25,11 @@ const dark = tone === 'dark';
   {
     level === 3 ? (
       <h3 id={id} class:list={['section-heading__title section-heading__title--small', dark && 'section-heading__title--dark']}>
-        {title}
+        <Fragment set:html={titleHtml} />
       </h3>
     ) : (
       <h2 id={id} class:list={['section-heading__title', dark && 'section-heading__title--dark']}>
-        {title}
+        <Fragment set:html={titleHtml} />
       </h2>
     )
   }

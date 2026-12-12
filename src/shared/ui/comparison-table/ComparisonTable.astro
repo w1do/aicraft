@@ -1,4 +1,6 @@
 ---
+import { keepHyphenCompounds } from '../../lib/typography';
+
 interface Props {
   columns: string[];
   caption?: string | null;
@@ -19,7 +21,7 @@ const hasColumns = columns.length > 0;
             <th scope="col" class="comparison-table__corner" />
             {columns.map((column) => (
               <th scope="col" class="comparison-table__head">
-                {column}
+                <Fragment set:html={keepHyphenCompounds(column)} />
               </th>
             ))}
           </tr>
@@ -160,6 +162,10 @@ const hasColumns = columns.length > 0;
       padding-left: 0.75rem;
       background-color: transparent;
       border-left: 2px solid var(--primary);
+    }
+
+    .comparison-table__body :global(.comparison-row:last-child .comparison-row__value:first-of-type) {
+      border-radius: 0;
     }
   }
 </style>

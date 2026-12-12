@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import Image from '../../shared/ui/image/Image.astro';
+import { keepHyphenCompounds } from '../../shared/lib/typography';
 import type { PostCardItem } from './types';
 
 interface Props extends Omit<HTMLAttributes<'article'>, 'class'> {
@@ -24,6 +25,7 @@ const {
 
 const Heading = heading;
 const cover = card.cover?.url ?? '';
+const titleHtml = keepHyphenCompounds(card.title);
 ---
 
 <article class:list={['post-card', className]} {...attrs}>
@@ -45,7 +47,7 @@ const cover = card.cover?.url ?? '';
     }
     <div class="post-card__body">
       {card.categoryLabel && <p class="post-card__eyebrow">{card.categoryLabel}</p>}
-      <Heading class="post-card__title">{card.title}</Heading>
+      <Heading class="post-card__title"><Fragment set:html={titleHtml} /></Heading>
       {card.lead && <p class="post-card__lead">{card.lead}</p>}
       <p class="post-card__date">{dateLabel}</p>
     </div>
