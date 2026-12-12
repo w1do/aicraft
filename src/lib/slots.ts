@@ -740,6 +740,17 @@ export interface PostCard {
   cover: ReturnType<typeof entryMedia>;
 }
 
+const CARD_LEAD_LIMIT = 240;
+
+function cardLead(markdown: string): string {
+  const text = markdownToPlainText(markdown);
+  if (text.length <= CARD_LEAD_LIMIT) return text;
+  const cut = text.slice(0, CARD_LEAD_LIMIT - 1);
+  const boundary = cut.lastIndexOf(' ');
+  if (boundary <= 0) return `${cut}…`;
+  return `${cut.slice(0, boundary).trimEnd()}…`;
+}
+
 /** Карточка поста: лид — первый абзац первого блока или body. */
 export function postCard(post: Post): PostCard {
   const first = post.blocks[0]?.markdown ?? post.body ?? '';
@@ -747,7 +758,7 @@ export function postCard(post: Post): PostCard {
     id: post.id,
     title: post.title,
     slug: post.slug,
-    lead: markdownToPlainText(first).slice(0, 240),
+    lead: cardLead(first),
     categoryId: post.primary_category_id,
     publishedAt: post.published_at,
     cover: post.cover,

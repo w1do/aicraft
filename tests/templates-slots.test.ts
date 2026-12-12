@@ -12,6 +12,7 @@ import {
   parseBenefits,
   parseSteps,
   pageContent,
+  postCard,
   postSections,
   problemItems,
   relatedPosts,
@@ -356,5 +357,21 @@ describe('пост блога', () => {
     const other: Post = { ...post, id: 124, slug: 'chuzhoy', primary_category_id: 27 };
 
     expect(relatedPosts([post, sibling, other], post).map((item) => item.slug)).toEqual(['sosed']);
+  });
+
+  it('обрезает лид карточки по границе слова, не длиннее 240 знаков', () => {
+    const words = Array.from({ length: 80 }, (_, index) => `слово${index + 1}`);
+    const source = words.join(' ');
+    const long: Post = { ...post, blocks: [{ id: 'b1', title: 'Лид', markdown: source }] };
+    const lead = postCard(long).lead;
+
+    expect(lead.length).toBeLessThanOrEqual(240);
+    expect(lead.endsWith('…')).toBe(true);
+    expect(source.startsWith(lead.slice(0, -1))).toBe(true);
+    expect(source[lead.length - 1]).toBe(' ');
+  });
+
+  it('короткий лид оставляет как есть, без многоточия', () => {
+    expect(postCard(post).lead).toBe('Заявка — это конкретика.');
   });
 });
