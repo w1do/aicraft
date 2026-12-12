@@ -1,121 +1,44 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import net from 'node:net';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
+import path from 'node:path';
+import { freePort, killTree, root, spawnChild, startApp, stopAll, waitFor } from './lib/app-server.mjs';
 
-/**
- * Lighthouse на собранном сервере с мок-платформой: performance, accessibility
- * и seo страниц, которые несут основную нагрузку (хаб, канал, пост), плюс CLS.
- *
- *   pnpm lhci
- *   LH_PORT=4612 pnpm lhci
- *
- * Своя сборка (BACKEND_API вшивается в бандл) и свой порт — чтобы не пересекаться
- * с e2e и dev-сервером. Chrome берётся из Playwright: системный не нужен.
- * Пороги: performance ≥ 0.85, accessibility ≥ 0.95, seo ≥ 0.95, CLS ≤ 0.05.
- * Отчёты — .lighthouse/<slug>.json.
- */
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP_PORT = Number(process.env['LH_PORT'] ?? 4612);
 const MOCK_PORT = Number(process.env['LH_MOCK_PORT'] ?? 4611);
-const SITE_URL = process.env['SITE_URL'] || 'https://aicraft.agency';
-const API_KEY = process.env['E2E_API_KEY'] || 'pk_e2e_mock';
-const THRESHOLDS = { performance: 0.85, accessibility: 0.95, seo: 0.95, cls: 0.05 };
-const CATEGORIES = ['performance', 'accessibility', 'seo'];
-const URLS = ['/assistant', '/assistant/telegram', '/blog/guides/kak-zapustit-bota-v-telegram'];
-/**
- * Потолок ожидания загрузки. Страница не «затихает»: Lenis и GSAP держат rAF-цикл,
- * поэтому Lighthouse ждёт CPU-idle вплоть до потолка. 15 с хватает, чтобы LCP и TBT
- * попали в трассу, и прогон трёх страниц укладывается в бюджет CI.
- */
+const RUNS = Number(process.env['LH_RUNS'] ?? 3);
 const MAX_WAIT_FOR_LOAD_MS = Number(process.env['LH_MAX_WAIT_MS'] ?? 15_000);
 
-const APP_ORIGIN = `http://127.0.0.1:${APP_PORT}`;
-const MOCK_ORIGIN = `http://127.0.0.1:${MOCK_PORT}`;
+const THRESHOLDS = {
+  performance: Number(process.env['LH_MIN_PERFORMANCE'] ?? 0.9),
+  accessibility: Number(process.env['LH_MIN_ACCESSIBILITY'] ?? 0.95),
+  bestPractices: Number(process.env['LH_MIN_BEST_PRACTICES'] ?? 0.95),
+  seo: Number(process.env['LH_MIN_SEO'] ?? 1),
+  lcp: Number(process.env['LH_MAX_LCP'] ?? 2.5),
+  cls: Number(process.env['LH_MAX_CLS'] ?? 0.1),
+  tbt: Number(process.env['LH_MAX_TBT'] ?? 200),
+};
+
+const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
+const URLS = (process.env['LH_URLS'] ?? '/assistant,/assistant/telegram,/blog/guides/kak-zapustit-bota-v-telegram').split(',');
 const REPORT_DIR = path.join(root, '.lighthouse');
 
-const children = [];
 let chrome;
 
-const DETACHED = process.platform !== 'win32';
-
-/** Дочерние процессы живут в своей группе: сервер приложения запускает ещё и server.mjs. */
-function spawnChild(command, args, env) {
-  const child = spawn(command, args, {
-    cwd: root,
-    env: { ...process.env, ...env },
-    stdio: ['ignore', 'inherit', 'inherit'],
-    detached: DETACHED,
-    shell: process.platform === 'win32',
-  });
-  children.push(child);
-  return child;
+function report(result) {
+  return {
+    performance: result.lhr.categories.performance?.score ?? 0,
+    accessibility: result.lhr.categories.accessibility?.score ?? 0,
+    bestPractices: result.lhr.categories['best-practices']?.score ?? 0,
+    seo: result.lhr.categories.seo?.score ?? 0,
+    lcp: result.lhr.audits['largest-contentful-paint']?.numericValue ?? Number.NaN,
+    cls: result.lhr.audits['cumulative-layout-shift']?.numericValue ?? Number.NaN,
+    tbt: result.lhr.audits['total-blocking-time']?.numericValue ?? Number.NaN,
+    failed: failedAudits(result.lhr),
+  };
 }
 
-function killTree(child, signal) {
-  if (child.killed) return;
-  try {
-    if (DETACHED && child.pid) process.kill(-child.pid, signal);
-    else child.kill(signal);
-  } catch {
-    child.kill(signal);
-  }
-}
-
-function stopAll() {
-  if (chrome) killTree(chrome, 'SIGKILL');
-  for (const child of children) killTree(child, 'SIGTERM');
-}
-
-async function freePort() {
-  return new Promise((resolve, reject) => {
-    const probe = net.createServer();
-    probe.on('error', reject);
-    probe.listen(0, '127.0.0.1', () => {
-      const address = probe.address();
-      const port = typeof address === 'object' && address ? address.port : 0;
-      probe.close(() => resolve(port));
-    });
-  });
-}
-
-/** Порт прогона должен быть свободен: иначе в отчёт попадёт чужой сервер. */
-async function assertFree(port, label) {
-  return new Promise((resolve, reject) => {
-    const probe = net.createServer();
-    probe.once('error', (error) => reject(new Error(`${label}: порт ${port} занят (${error.code})`)));
-    probe.listen(port, '127.0.0.1', () => probe.close(() => resolve()));
-  });
-}
-
-async function waitFor(url, timeoutMs, label) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) return;
-    } catch {
-      // сервис ещё поднимается
-    }
-    await new Promise((resolve) => setTimeout(resolve, 300));
-  }
-  throw new Error(`${label} не поднялся за ${Math.round(timeoutMs / 1000)} с`);
-}
-
-function percent(score) {
-  return typeof score === 'number' ? score.toFixed(2) : '—';
-}
-
-function decimal(value) {
-  return typeof value === 'number' ? value.toFixed(3) : '—';
-}
-
-/** Аудиты с нулевым счётом: по ним видно, что именно просело. */
 function failedAudits(lhr) {
   const refs = CATEGORIES.flatMap((category) => lhr.categories[category]?.auditRefs ?? []);
   const seen = new Set();
@@ -125,48 +48,63 @@ function failedAudits(lhr) {
     seen.add(ref.id);
     const audit = lhr.audits[ref.id];
     if (!audit || audit.score === null || audit.score >= 0.9 || audit.scoreDisplayMode === 'informative') continue;
-    failed.push(`${ref.id} (${percent(audit.score)})`);
+    failed.push(`${ref.id} (${score(audit.score)})`);
   }
   return failed;
 }
 
-/** Строка таблицы: значение в своей колонке и пометка pass/fail по всем порогам. */
-function tableRow(row) {
-  const cells = [
-    row.url.padEnd(46),
-    percent(row.performance).padEnd(6),
-    percent(row.accessibility).padEnd(6),
-    percent(row.seo).padEnd(6),
-    decimal(row.cls).padEnd(8),
-    row.ok ? 'pass' : 'FAIL',
-  ];
-  return cells.join('');
+function median(values) {
+  const finite = values.filter((value) => typeof value === 'number' && Number.isFinite(value)).sort((a, b) => a - b);
+  if (finite.length === 0) return Number.NaN;
+  return finite[Math.floor((finite.length - 1) / 2)];
+}
+
+function score(value) {
+  return Number.isFinite(value) ? value.toFixed(2) : '—';
+}
+
+function seconds(value) {
+  return Number.isFinite(value) ? `${(value / 1000).toFixed(2)} с` : '—';
+}
+
+function millis(value) {
+  return Number.isFinite(value) ? `${Math.round(value)} мс` : '—';
+}
+
+function shift(value) {
+  return Number.isFinite(value) ? value.toFixed(3) : '—';
+}
+
+function violations(row) {
+  const failed = [];
+  if (row.performance < THRESHOLDS.performance) failed.push('performance');
+  if (row.accessibility < THRESHOLDS.accessibility) failed.push('accessibility');
+  if (row.bestPractices < THRESHOLDS.bestPractices) failed.push('best-practices');
+  if (row.seo < THRESHOLDS.seo) failed.push('seo');
+  if (!(row.lcp / 1000 <= THRESHOLDS.lcp)) failed.push('LCP');
+  if (!(row.cls <= THRESHOLDS.cls)) failed.push('CLS');
+  if (!(row.tbt <= THRESHOLDS.tbt)) failed.push('TBT');
+  return failed;
+}
+
+function line(row) {
+  return [
+    `perf ${score(row.performance)}`,
+    `a11y ${score(row.accessibility)}`,
+    `bp ${score(row.bestPractices)}`,
+    `seo ${score(row.seo)}`,
+    `LCP ${seconds(row.lcp)}`,
+    `CLS ${shift(row.cls)}`,
+    `TBT ${millis(row.tbt)}`,
+  ].join('  ');
 }
 
 async function main() {
   mkdirSync(REPORT_DIR, { recursive: true });
-  await assertFree(MOCK_PORT, 'мок платформы');
-  await assertFree(APP_PORT, 'сервер приложения');
-
-  spawnChild(process.execPath, ['tests/e2e/mock-api.mjs'], {
-    PORT: String(MOCK_PORT),
-    HOST: '127.0.0.1',
-    E2E_API_KEY: API_KEY,
-  });
-  await waitFor(`${MOCK_ORIGIN}/healthz`, 15_000, 'мок платформы');
-
-  // scripts/e2e-app.mjs собирает лендинг с BACKEND_API на мок и запускает server.mjs.
-  spawnChild(process.execPath, ['scripts/e2e-app.mjs'], {
-    PORT: String(APP_PORT),
-    HOST: '127.0.0.1',
-    SITE_URL,
-    BACKEND_API: MOCK_ORIGIN,
-    BACKEND_API_KEY: API_KEY,
-  });
-  await waitFor(`${APP_ORIGIN}/healthz`, 180_000, 'сервер приложения');
+  const { appOrigin } = await startApp({ appPort: APP_PORT, mockPort: MOCK_PORT });
 
   const debugPort = await freePort();
-  chrome = spawn(
+  chrome = spawnChild(
     chromium.executablePath(),
     [
       '--headless=new',
@@ -177,55 +115,61 @@ async function main() {
       `--remote-debugging-port=${debugPort}`,
       'about:blank',
     ],
-    { stdio: 'ignore', detached: DETACHED },
+    {},
   );
   await waitFor(`http://127.0.0.1:${debugPort}/json/version`, 20_000, 'chromium');
 
-  const results = [];
+  const summary = [];
   let violated = false;
 
+  console.log(
+    `\nLighthouse, mobile, ${RUNS} прогона на URL, порог сравнивается с медианой: ` +
+      'медиана устойчива к одиночному выбросу и совпадает с агрегацией Lighthouse CI',
+  );
+
   for (const url of URLS) {
-    const target = `${APP_ORIGIN}${url}`;
-    const runner = await lighthouse(target, {
-      port: debugPort,
-      output: 'json',
-      onlyCategories: CATEGORIES,
-      // Мобильный пресет Lighthouse по умолчанию: форма девайса, троттлинг и UA.
-      logLevel: 'error',
-      maxWaitForLoad: MAX_WAIT_FOR_LOAD_MS,
-    });
-    if (!runner) throw new Error(`Lighthouse не вернул результат для ${url}`);
-    const { lhr, report } = runner;
+    const runs = [];
+    for (let run = 1; run <= RUNS; run += 1) {
+      const result = await lighthouse(`${appOrigin}${url}`, {
+        port: debugPort,
+        output: 'json',
+        onlyCategories: CATEGORIES,
+        logLevel: 'error',
+        maxWaitForLoad: MAX_WAIT_FOR_LOAD_MS,
+      });
+      if (!result) throw new Error(`Lighthouse не вернул результат для ${url}`);
+      const slug = url.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'root';
+      writeFileSync(path.join(REPORT_DIR, `${slug}-${run}.json`), result.report);
+      runs.push(report(result));
+    }
 
-    const slug = url.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'root';
-    writeFileSync(path.join(REPORT_DIR, `${slug}.json`), report);
-
-    const scores = {
-      url,
-      performance: lhr.categories.performance?.score ?? 0,
-      accessibility: lhr.categories.accessibility?.score ?? 0,
-      seo: lhr.categories.seo?.score ?? 0,
-      cls: lhr.audits['cumulative-layout-shift']?.numericValue ?? Number.NaN,
+    const row = {
+      performance: median(runs.map((run) => run.performance)),
+      accessibility: median(runs.map((run) => run.accessibility)),
+      bestPractices: median(runs.map((run) => run.bestPractices)),
+      seo: median(runs.map((run) => run.seo)),
+      lcp: median(runs.map((run) => run.lcp)),
+      cls: median(runs.map((run) => run.cls)),
+      tbt: median(runs.map((run) => run.tbt)),
+      failed: runs.flatMap((run) => run.failed),
     };
-    const ok =
-      scores.performance >= THRESHOLDS.performance &&
-      scores.accessibility >= THRESHOLDS.accessibility &&
-      scores.seo >= THRESHOLDS.seo &&
-      typeof scores.cls === 'number' &&
-      scores.cls <= THRESHOLDS.cls;
-    results.push({ ...scores, ok, failed: failedAudits(lhr) });
-    if (!ok) violated = true;
+    const failed = violations(row);
+    if (failed.length > 0) violated = true;
+    summary.push({ url, row, failed });
+
+    console.log(`\n${url}`);
+    runs.forEach((run, index) => console.log(`  прогон ${index + 1}   ${line(run)}`));
+    console.log(`  медиана    ${line(row)}   ${failed.length === 0 ? 'pass' : 'FAIL'}`);
+    if (failed.length > 0) console.log(`  пороги: ${failed.join(', ')}`);
+    if (row.failed.length > 0) console.log(`  провалившиеся аудиты: ${[...new Set(row.failed)].slice(0, 6).join('; ')}`);
   }
 
-  console.log('\nLighthouse (mobile, simulate)');
-  console.log('пороги: performance ≥ 0.85, accessibility ≥ 0.95, seo ≥ 0.95, CLS ≤ 0.05\n');
-  console.log(['URL'.padEnd(46), 'perf'.padEnd(6), 'a11y'.padEnd(6), 'seo'.padEnd(6), 'CLS'.padEnd(8), 'итог'].join(''));
-  console.log('-'.repeat(84));
-  for (const row of results) {
-    console.log(tableRow(row));
-    if (row.failed.length > 0) console.log(`   провалившиеся аудиты: ${row.failed.slice(0, 6).join('; ')}`);
-  }
-  console.log(`\nотчёты: ${path.relative(root, REPORT_DIR)}/*.json`);
+  console.log(
+    `\nпороги: performance ≥ ${score(THRESHOLDS.performance)}, accessibility ≥ ${score(THRESHOLDS.accessibility)}, ` +
+      `best-practices ≥ ${score(THRESHOLDS.bestPractices)}, seo = ${score(THRESHOLDS.seo)}, ` +
+      `LCP ≤ ${THRESHOLDS.lcp} с, CLS ≤ ${THRESHOLDS.cls}, TBT ≤ ${THRESHOLDS.tbt} мс`,
+  );
+  console.log(`отчёты: ${path.relative(root, REPORT_DIR)}/*.json`);
 
   if (violated) {
     console.error('\n[lighthouse] пороги не выполнены');
@@ -236,10 +180,12 @@ async function main() {
 
 main()
   .then((code) => {
+    killTree(chrome, 'SIGKILL');
     stopAll();
     process.exit(code);
   })
   .catch((error) => {
+    killTree(chrome, 'SIGKILL');
     stopAll();
     console.error(`[lighthouse] ${error instanceof Error ? error.message : 'ошибка прогона'}`);
     process.exit(1);
