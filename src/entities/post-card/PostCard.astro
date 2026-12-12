@@ -1,0 +1,43 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Image from '../../shared/ui/image/Image.astro';
+import type { PostCardItem } from './types';
+
+interface Props extends Omit<HTMLAttributes<'article'>, 'class'> {
+  card: PostCardItem;
+  dateLabel: string;
+  priority?: boolean;
+  linkAttrs?: Record<string, string | undefined>;
+  class?: string;
+}
+
+const { card, dateLabel, priority = false, linkAttrs = {}, class: className, ...attrs } = Astro.props;
+
+const cover = card.cover?.url ?? '';
+---
+
+<article class:list={['post-card', className]} {...attrs}>
+  <a class="post-card__link" href={card.href} {...linkAttrs}>
+    {
+      cover && (
+        <div class="post-card__cover">
+          <Image
+            src={cover}
+            alt=""
+            width={1200}
+            height={630}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : undefined}
+            decoding="async"
+          />
+        </div>
+      )
+    }
+    <div class="post-card__body">
+      {card.categoryLabel && <p class="post-card__eyebrow">{card.categoryLabel}</p>}
+      <h2 class="post-card__title">{card.title}</h2>
+      {card.lead && <p class="post-card__lead">{card.lead}</p>}
+      <p class="post-card__date">{dateLabel}</p>
+    </div>
+  </a>
+</article>

@@ -1,0 +1,159 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '../../shared/ui/icon/Icon.astro';
+import type { FeatureIcon } from './types';
+
+interface Props extends Omit<HTMLAttributes<'li'>, 'class'> {
+  title: string;
+  text?: string | null;
+  href?: string | null;
+  icon?: FeatureIcon;
+  accent?: boolean;
+  linkAttrs?: Record<string, string | undefined>;
+  class?: string;
+}
+
+const {
+  title,
+  text = null,
+  href = null,
+  icon = 'step',
+  accent = false,
+  linkAttrs = {},
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const DECO: FeatureIcon[] = ['channel', 'send', 'attach'];
+---
+
+<li class:list={['feature', accent ? 'feature--accent' : 'feature--light', className]} {...attrs}>
+  <span class="feature__icon" aria-hidden="true">
+    <Icon name={icon} size={24} />
+  </span>
+  <h3 class="feature__title">
+    {
+      href ? (
+        <a class="feature__link" href={href} {...linkAttrs}>
+          {title}
+        </a>
+      ) : (
+        title
+      )
+    }
+  </h3>
+  {text && <p class="feature__text">{text}</p>}
+  {
+    accent && (
+      <span class="feature__deco" aria-hidden="true">
+        {DECO.map((name) => (
+          <span class="feature__deco-chip">
+            <Icon name={name} size={18} />
+          </span>
+        ))}
+      </span>
+    )
+  }
+</li>
+
+<style>
+  .feature {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 2vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+
+  .feature--accent {
+    color: var(--primary-fg);
+    background-color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .feature--light {
+    color: var(--ink);
+    background-color: var(--paper);
+  }
+
+  .feature__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--primary);
+    background-color: var(--tint-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .feature--accent .feature__icon {
+    color: var(--primary-fg);
+    background-color: var(--on-night-line);
+  }
+
+  .feature__title {
+    color: inherit;
+    font-size: var(--text-h3);
+    font-weight: var(--text-h3--font-weight);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .feature__text {
+    color: inherit;
+    font-size: var(--text-small);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .feature__deco {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+
+  .feature__deco-chip {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--primary-fg);
+    background-color: var(--on-night-line);
+    border-radius: var(--radius-sm);
+  }
+
+  .feature__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .feature__link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border-radius: var(--radius-card);
+  }
+
+  .feature:has(.feature__link) {
+    transition:
+      transform var(--transition-base),
+      border-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .feature:has(.feature__link):hover {
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
+    }
+
+    .feature--accent:has(.feature__link):hover {
+      border-color: var(--primary-hover);
+    }
+  }
+</style>

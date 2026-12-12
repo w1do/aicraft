@@ -1,0 +1,44 @@
+---
+import type { ComponentProps, HTMLAttributes } from 'astro/types';
+import Icon from '../../shared/ui/icon/Icon.astro';
+import StatCounter from '../../shared/ui/stat-counter/StatCounter.astro';
+
+type IconName = ComponentProps<typeof Icon>['name'];
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
+  value: number;
+  label: string;
+  suffix?: string;
+  icon?: IconName;
+  class?: string;
+}
+
+const { value, label, suffix = '', icon = 'step', class: className, ...attrs } = Astro.props;
+---
+
+<div class:list={['stat-card card', className]} {...attrs}>
+  <span class="stat-card__icon" aria-hidden="true">
+    <Icon name={icon} size={20} />
+  </span>
+  <StatCounter value={value} suffix={suffix} label={label} />
+</div>
+
+<style>
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  .stat-card__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--primary);
+    background-color: var(--tint-2);
+    border-radius: var(--radius-sm);
+  }
+</style>

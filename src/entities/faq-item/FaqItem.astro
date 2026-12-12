@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Accordion from '../../shared/ui/accordion/Accordion.astro';
+
+interface Props extends Omit<HTMLAttributes<'details'>, 'class' | 'open'> {
+  question: string;
+  answerHtml: string;
+  class?: string;
+}
+
+const { question, answerHtml, class: className, ...attrs } = Astro.props;
+---
+
+<Accordion question={question} class={className ? `faq__item ${className}` : 'faq__item'} {...attrs}>
+  <div class="prose-landing" set:html={answerHtml} />
+</Accordion>

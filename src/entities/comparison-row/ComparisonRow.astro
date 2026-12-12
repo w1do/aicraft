@@ -1,0 +1,63 @@
+---
+import type { ComponentProps, HTMLAttributes } from 'astro/types';
+import Icon from '../../shared/ui/icon/Icon.astro';
+
+type IconName = ComponentProps<typeof Icon>['name'];
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
+  criterion: string;
+  values: string[];
+  icon?: IconName;
+  class?: string;
+}
+
+const { criterion, values, icon = 'step', class: className, ...attrs } = Astro.props;
+---
+
+<div class:list={['comparison-row', className]} {...attrs}>
+  <span class="comparison-row__icon" aria-hidden="true">
+    <Icon name={icon} size={20} />
+  </span>
+  <span class="comparison-row__criterion">{criterion}</span>
+  {
+    values.map((value) => (
+      <span class="comparison-row__value">{value}</span>
+    ))
+  }
+</div>
+
+<style>
+  .comparison-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .comparison-row__icon {
+    display: grid;
+    flex: none;
+    grid-row: span 2;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--primary);
+    background-color: var(--tint-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .comparison-row__criterion {
+    color: var(--ink);
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: var(--text-body--line-height);
+  }
+
+  .comparison-row__value {
+    color: var(--ink-soft);
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+</style>
