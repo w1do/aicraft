@@ -3,10 +3,10 @@ import ErrorPage from '../../widgets/error-page/ErrorPage.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LandingHub from '../../components/templates/LandingHub.astro';
 import { hubRecord, loadCatalogSizes, loadCatalogs, loadHubPage } from '../../components/templates/data';
-import { blogPath, featurePath, hubPath, landingPath, nichePath } from '../../shared/lib/links';
+import { blogPath, crossPath, featurePath, hubPath, landingPath, nichePath } from '../../shared/lib/links';
 import { breadcrumbItems, hubAlternates, loadCompany, pageHead } from '../../components/templates/seo';
 import type { Locale } from '../../lib/slots';
-import { channelCards, featureCards, nicheCards, pageContent, problemItems, uiText } from '../../lib/slots';
+import { channelCards, comboCards, featureCards, nicheCards, pageContent, problemItems, uiText } from '../../lib/slots';
 
 export const prerender = false;
 
@@ -54,6 +54,10 @@ const features = featureCards(catalogs.ru.features).map((card) => ({
   href: featurePath(locale, card.slug),
 }));
 const niches = nicheCards(catalogs.ru.niches).map((card) => ({ ...card, href: nichePath(locale, card.slug) }));
+const combos = comboCards(catalogs.ru.combos).map((card) => ({
+  ...card,
+  href: crossPath(locale, card.channel, card.niche),
+}));
 ---
 
 {
@@ -63,6 +67,7 @@ const niches = nicheCards(catalogs.ru.niches).map((card) => ({ ...card, href: ni
         locale={locale}
         content={content}
         channels={channels}
+        combos={combos}
         features={features}
         niches={niches}
         problems={problems}

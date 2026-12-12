@@ -1,0 +1,80 @@
+---
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import ComboCard from '../../entities/combo/ComboCard.astro';
+import Tab from '../../features/tab-switch/Tab.astro';
+import TabSwitch from '../../features/tab-switch/TabSwitch.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+import type { NicheCardItem } from '../../entities/niche/types';
+import type { ComboCardItem } from '../../entities/combo/types';
+import { comboTabs } from './groups';
+
+interface Props {
+  locale: Locale;
+  items: ComboCardItem[];
+  niches: NicheCardItem[];
+  id?: string;
+}
+
+const { locale, items, niches, id = 'scenarios' } = Astro.props;
+
+const nicheTitles: Record<string, string> = Object.fromEntries(niches.map((item) => [item.slug, item.title]));
+const tabs = comboTabs(items, nicheTitles);
+---
+
+{
+  tabs.length > 0 && (
+    <Section id={id} tone="page" class="scenarios">
+      <SectionHeading title={t(locale, 'hub.scenarios.title')} hint={t(locale, 'hub.scenarios.hint')} />
+      <TabSwitch name="scenarios" class="scenarios__tabs" data-reveal>
+        {tabs.map((tab, index) => (
+          <Tab
+            id={tab.id}
+            name="scenarios"
+            label={tab.label}
+            checked={index === 0}
+            attrs={{ 'data-channel': tab.channel ?? undefined, 'data-niche': tab.id }}
+          >
+            <ul class="scenarios__grid">
+              {tab.items.map((card) => (
+                <ComboCard
+                  card={card}
+                  icon="scenario"
+                  linkAttrs={{ 'data-cta': `combo-card-${card.slug}` }}
+                />
+              ))}
+            </ul>
+          </Tab>
+        ))}
+      </TabSwitch>
+    </Section>
+  )
+}
+
+<style>
+  .scenarios__tabs {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .scenarios__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin-top: 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .scenarios__grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 32rem));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .scenarios__grid {
+      max-width: 44rem;
+    }
+  }
+</style>

@@ -6,12 +6,14 @@ import Faq from '../../widgets/faq-section/Faq.astro';
 import FeaturesSection from '../../widgets/features-section/FeaturesSection.astro';
 import Hero from '../../widgets/hero-section/Hero.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
-import NicheCards from '../../widgets/niches-section/NicheCards.astro';
+import NichesSection from '../../widgets/niches-section/NichesSection.astro';
 import ProblemSection from '../../widgets/problem-section/ProblemSection.astro';
 import Prose from '../../shared/ui/prose/Prose.astro';
+import ScenariosSection from '../../widgets/scenarios-section/ScenariosSection.astro';
 import StatsSection from '../../widgets/stats-section/StatsSection.astro';
 import StepsSection from '../../widgets/steps-section/StepsSection.astro';
 import type { ChannelCardItem } from '../../entities/channel/types';
+import type { ComboCardItem } from '../../entities/combo/types';
 import type { NicheCardItem } from '../../entities/niche/types';
 import { t } from '../../lib/dictionary';
 import type { FeatureCard, LandingContent, Locale, ProblemItem } from '../../lib/slots';
@@ -21,13 +23,14 @@ interface Props {
   locale: Locale;
   content: LandingContent;
   channels: ChannelCardItem[];
+  combos: ComboCardItem[];
   features: Array<FeatureCard & { href: string }>;
   niches: NicheCardItem[];
   problems: ProblemItem[];
   counts: CatalogCounts;
 }
 
-const { locale, content, channels, features, niches, problems, counts } = Astro.props;
+const { locale, content, channels, combos, features, niches, problems, counts } = Astro.props;
 const source = 'hub';
 // Чипсы prompt card — только данные CMS: каналы и ниши хаба, без придуманных пунктов.
 const channelChoices = channels.map((card) => ({ value: card.slug, label: card.title }));
@@ -61,15 +64,11 @@ const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title
 
 <DemoSection locale={locale} />
 
-<Prose markdown={content.body} />
+<ScenariosSection locale={locale} items={combos} niches={niches} />
 
-<NicheCards
-  locale={locale}
-  title={t(locale, 'hub.niches.title')}
-  items={niches}
-  id="niches"
-  ctaText={content.ctaText}
-/>
+<NichesSection locale={locale} items={niches} ctaText={content.ctaText} />
+
+<Prose markdown={content.body} />
 
 {content.faq.length > 0 && <Faq title={t(locale, 'hub.faq.title')} items={content.faq} />}
 

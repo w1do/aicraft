@@ -1,20 +1,23 @@
 ---
-import type { HTMLAttributes } from 'astro/types';
+import type { ComponentProps, HTMLAttributes } from 'astro/types';
 import Icon from '../../shared/ui/icon/Icon.astro';
 import type { NicheCardItem } from './types';
 
+type IconName = ComponentProps<typeof Icon>['name'];
+
 interface Props extends Omit<HTMLAttributes<'li'>, 'class'> {
   card: NicheCardItem;
+  icon?: IconName;
   linkAttrs?: Record<string, string | undefined>;
   class?: string;
 }
 
-const { card, linkAttrs = {}, class: className, ...attrs } = Astro.props;
+const { card, icon = 'channel', linkAttrs = {}, class: className, ...attrs } = Astro.props;
 ---
 
 <li class:list={['niches__card card', className]} {...attrs}>
   <span class="niches__icon" aria-hidden="true">
-    <Icon name="channel" size={24} />
+    <Icon name={icon} size={24} />
   </span>
   <h3 class="niches__name">
     <a class="niches__link" href={card.href} {...linkAttrs}>

@@ -1,5 +1,7 @@
 ---
 import DemoCanvasLazy from '../../features/demo-canvas/DemoCanvasLazy';
+import DemoScheme from './DemoScheme.astro';
+import Eyebrow from '../../shared/ui/eyebrow/Eyebrow.astro';
 import Panel from '../../shared/ui/panel/Panel.astro';
 import { t } from '../../lib/dictionary';
 import type { Locale } from '../../lib/slots';
@@ -16,11 +18,17 @@ const { locale, title = null, text = null, id = 'demo' } = Astro.props;
 
 <Panel id={id} tone="paper" class="demo">
   <div class="demo__head" data-reveal>
+    <Eyebrow text={t(locale, 'hub.demo.eyebrow')} />
     <h2 class="demo__title">{title || t(locale, 'hub.demo.title')}</h2>
-    {text && <p class="demo__text">{text}</p>}
+    <p class="demo__text">{text || t(locale, 'hub.demo.subtitle')}</p>
   </div>
-  <div class="demo__frame" data-reveal>
-    <DemoCanvasLazy client:visible locale={locale} />
+  <div class="demo__stage" data-reveal>
+    <div class="demo__scheme">
+      <DemoScheme locale={locale} />
+    </div>
+    <div class="demo__player">
+      <DemoCanvasLazy client:media="(min-width: 48rem)" locale={locale} />
+    </div>
   </div>
 </Panel>
 
@@ -47,16 +55,30 @@ const { locale, title = null, text = null, id = 'demo' } = Astro.props;
   .demo__text {
     max-width: 52ch;
     color: var(--ink-soft);
-    font-size: var(--text-small);
-    line-height: 1.6;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
     text-wrap: pretty;
   }
 
-  .demo__frame {
+  .demo__stage {
     margin-top: clamp(2rem, 4vw, 3rem);
-    padding: clamp(0.5rem, 1.2vw, 0.75rem);
-    background: var(--tint);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
+  }
+
+  .demo__player {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .demo__scheme {
+      display: none;
+    }
+
+    .demo__player {
+      display: block;
+      padding: clamp(0.5rem, 1.2vw, 0.75rem);
+      background: var(--tint);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+    }
   }
 </style>

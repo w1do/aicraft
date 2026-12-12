@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { entry } from './seo-fixtures';
-import { channelCards, featureCards } from '../src/lib/slots';
+import { channelCards, comboCards, featureCards, nicheCards } from '../src/lib/slots';
 import { channelBadge, channelSpan } from '../src/widgets/channels-section/cards';
 import { featureIcon } from '../src/widgets/features-section/icons';
+import { nicheIcon } from '../src/widgets/niches-section/icons';
+import { comboTabs } from '../src/widgets/scenarios-section/groups';
 import { stepCards } from '../src/widgets/steps-section/steps';
 
 describe('карточки каналов', () => {
@@ -109,5 +111,128 @@ describe('карточки шагов', () => {
     expect(stepCards([{ index: 1, text: 'Подключите канал' }])).toEqual([
       { index: 1, title: 'Подключите канал', text: '' },
     ]);
+  });
+});
+
+describe('карточки связок', () => {
+  const NICHES = [
+    'avtoservis',
+    'kliniki',
+    'salony-krasoty',
+    'nedvizhimost',
+    'onlayn-shkoly',
+    'restorany-dostavka',
+    'fitnes',
+    'yuristy-konsalting',
+    'lishnyaya',
+  ];
+
+  const entries = NICHES.map((niche, index) =>
+    entry(
+      `telegram-${niche}`,
+      { channel: 'telegram', niche, lead: '**Лид** с разметкой.' },
+      { collection: 'combos', id: 100 + index, position: index },
+    ),
+  );
+
+  it('берёт восемь связок по ручной сортировке CMS', () => {
+    const cards = comboCards([...entries].reverse());
+
+    expect(cards).toHaveLength(8);
+    expect(cards.map((card) => card.slug)).toEqual(
+      NICHES.slice(0, 8).map((niche) => `telegram-${niche}`),
+    );
+    expect(cards[0]).toMatchObject({ channel: 'telegram', niche: 'avtoservis', lead: 'Лид с разметкой.' });
+  });
+
+  it('при одинаковом position порядок задаёт номер записи', () => {
+    const cards = comboCards([
+      entry('telegram-vtoroy', { channel: 'telegram', niche: 'fitnes' }, { collection: 'combos', id: 12 }),
+      entry('telegram-pervyy', { channel: 'telegram', niche: 'kliniki' }, { collection: 'combos', id: 11 }),
+    ]);
+
+    expect(cards.map((card) => card.slug)).toEqual(['telegram-pervyy', 'telegram-vtoroy']);
+  });
+});
+
+describe('табы связок', () => {
+  const card = (slug: string, niche: string, channel = 'telegram') => ({
+    slug,
+    title: `Связка ${slug}`,
+    channel,
+    niche,
+    href: `/assistant/${channel}/${niche}`,
+  });
+
+  it('группирует связки по нише, порядок — по первому появлению', () => {
+    const tabs = comboTabs(
+      [card('telegram-kliniki', 'kliniki'), card('telegram-fitnes', 'fitnes'), card('max-kliniki', 'kliniki', 'max')],
+      { kliniki: 'Клиники', fitnes: 'Фитнес' },
+    );
+
+    expect(tabs.map((tab) => [tab.id, tab.label, tab.items.length])).toEqual([
+      ['kliniki', 'Клиники', 2],
+      ['fitnes', 'Фитнес', 1],
+    ]);
+  });
+
+  it('без подписи ниши в табе остаётся слаг, канал — только у одной группы', () => {
+    const tabs = comboTabs([card('telegram-kliniki', 'kliniki'), card('max-kliniki', 'kliniki', 'max')], {});
+
+    expect(tabs[0]).toMatchObject({ id: 'kliniki', label: 'kliniki', channel: null });
+    expect(comboTabs([card('telegram-kliniki', 'kliniki')], {})[0]?.channel).toBe('telegram');
+  });
+});
+
+describe('карточки ниш', () => {
+  const entries = ['kliniki', 'salony-krasoty', 'avtoservis', 'nedvizhimost', 'onlayn-shkoly', 'restorany-dostavka', 'fitnes', 'yuristy-konsalting', 'lishnyaya'].map(
+    (slug, index) =>
+      entry(
+        slug,
+        { lead: 'Лид ниши.', scenarios: '- **Запись** — слоты в диалоге.' },
+        { collection: 'niches', id: 500 + 8 - index, position: index },
+      ),
+  );
+
+  it('берёт восемь ниш по position, а не по порядку ответа API', () => {
+    const cards = nicheCards([...entries].reverse());
+
+    expect(cards.map((card) => card.slug)).toEqual([
+      'kliniki',
+      'salony-krasoty',
+      'avtoservis',
+      'nedvizhimost',
+      'onlayn-shkoly',
+      'restorany-dostavka',
+      'fitnes',
+      'yuristy-konsalting',
+    ]);
+    expect(cards[0]).toMatchObject({ lead: 'Лид ниши.', scenarios: ['Запись — слоты в диалоге.'] });
+  });
+
+  const PRODUCTION = [
+    'avtoservis',
+    'salony-krasoty',
+    'kliniki',
+    'nedvizhimost',
+    'onlayn-shkoly',
+    'restorany-dostavka',
+    'fitnes',
+    'yuristy-konsalting',
+  ];
+
+  it('восемь ниш прод-набора получают восемь разных иконок', () => {
+    const icons = PRODUCTION.map((slug) => nicheIcon(slug, null));
+
+    expect(icons).toHaveLength(8);
+    expect(new Set(icons).size).toBe(8);
+  });
+
+  it('иконка выбирается по слагу, ключ CMS — запасной', () => {
+    expect(nicheIcon('kliniki', null)).toBe('stethoscope');
+    expect(nicheIcon('yuristy-konsalting', null)).toBe('scales');
+    expect(nicheIcon('new-niche', 'law')).toBe('scales');
+    expect(nicheIcon('new-niche', 'unknown')).toBe('channel');
+    expect(nicheIcon('new-niche', null)).toBe('channel');
   });
 });

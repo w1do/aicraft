@@ -1,44 +1,28 @@
 ---
 import type { ComponentProps, HTMLAttributes } from 'astro/types';
 import Icon from '../../shared/ui/icon/Icon.astro';
+import type { ComboCardItem } from './types';
 
 type IconName = ComponentProps<typeof Icon>['name'];
 
 interface Props extends Omit<HTMLAttributes<'li'>, 'class'> {
-  channel: string;
-  niche: string;
-  href: string;
-  lead?: string | null;
+  card: ComboCardItem;
   icon?: IconName;
   linkAttrs?: Record<string, string | undefined>;
   class?: string;
 }
 
-const {
-  channel,
-  niche,
-  href,
-  lead = null,
-  icon = 'channel',
-  linkAttrs = {},
-  class: className,
-  ...attrs
-} = Astro.props;
+const { card, icon = 'channel', linkAttrs = {}, class: className, ...attrs } = Astro.props;
 ---
 
-<li class:list={['combo-card card card--tint', className]} {...attrs}>
+<li class:list={['combo-card card', className]} {...attrs}>
   <span class="combo-card__icon" aria-hidden="true">
     <Icon name={icon} size={24} />
   </span>
-  <p class="combo-card__pair">
-    <span class="combo-card__channel">{channel}</span>
-    <span class="combo-card__cross" aria-hidden="true">×</span>
-    <span class="combo-card__niche">{niche}</span>
-  </p>
   <h3 class="combo-card__title">
-    <a class="combo-card__link" href={href} {...linkAttrs}>{channel} × {niche}</a>
+    <a class="combo-card__link" href={card.href} {...linkAttrs}>{card.title}</a>
   </h3>
-  {lead && <p class="combo-card__lead">{lead}</p>}
+  {card.lead && <p class="combo-card__lead">{card.lead}</p>}
 </li>
 
 <style>
@@ -55,22 +39,8 @@ const {
     width: 3rem;
     height: 3rem;
     color: var(--primary);
-    background: var(--tint-2);
+    background: var(--tint);
     border-radius: var(--radius-sm);
-  }
-
-  .combo-card__pair {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    align-items: center;
-    color: var(--ink-muted);
-    font-size: var(--text-small);
-    line-height: 1.4;
-  }
-
-  .combo-card__cross {
-    color: var(--primary);
   }
 
   .combo-card__title {
@@ -98,9 +68,19 @@ const {
   }
 
   .combo-card__lead {
-    color: var(--ink-muted);
+    color: var(--ink-soft);
     font-size: var(--text-small);
     line-height: 1.5;
     text-wrap: pretty;
+  }
+
+  .combo-card:has(.combo-card__link) {
+    transition: transform var(--transition-base);
+  }
+
+  @media (hover: hover) {
+    .combo-card:has(.combo-card__link):hover {
+      transform: translateY(-2px);
+    }
   }
 </style>

@@ -1,0 +1,99 @@
+---
+import DemoNode from '../../entities/demo-node/DemoNode.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+import type { ScenarioNodeKind } from '../../shared/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ORDER: ScenarioNodeKind[] = ['start', 'reply', 'capture', 'operator'];
+---
+
+<div class="demo-scheme">
+  <ol class="demo-scheme__steps">
+    {
+      ORDER.map((kind, index) => (
+        <li class="demo-scheme__step">
+          <DemoNode
+            kind={kind}
+            label={t(locale, `hub.demo.node.${kind}`)}
+            hint={t(locale, `hub.demo.node_hint.${kind}`)}
+          />
+          {kind === 'reply' && (
+            <div class="demo-scheme__branch">
+              <span class="demo-scheme__legend">{t(locale, 'hub.demo.legend.continue')}</span>
+              <DemoNode
+                kind="fallback"
+                label={t(locale, 'hub.demo.node.fallback')}
+                hint={t(locale, 'hub.demo.node_hint.fallback')}
+              />
+            </div>
+          )}
+          {index < ORDER.length - 1 && (
+            <span class="demo-scheme__connector">{t(locale, 'hub.demo.legend.wait')}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <p class="demo-scheme__note">{t(locale, 'hub.demo.mobile_hint')}</p>
+</div>
+
+<style>
+  .demo-scheme {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(0.75rem, 2vw, 1.25rem);
+    background-color: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .demo-scheme__steps {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .demo-scheme__step {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .demo-scheme__branch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0.5rem 0 0 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 1px dashed var(--line-strong);
+  }
+
+  .demo-scheme__legend {
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    letter-spacing: 0.02em;
+  }
+
+  .demo-scheme__connector {
+    padding-block: 0.35rem;
+    padding-left: 1.5rem;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    letter-spacing: 0.02em;
+  }
+
+  .demo-scheme__note {
+    color: var(--ink-soft);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+</style>

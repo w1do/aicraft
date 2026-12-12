@@ -138,6 +138,37 @@ describe('analytics', () => {
     stop();
   });
 
+  it('переключение таба связок уходит с каналом и нишей', () => {
+    document.body.innerHTML =
+      '<section id="scenarios"><div data-tab-switch="scenarios"><input type="radio" name="scenarios" value="kliniki" checked data-channel="telegram" data-niche="kliniki" /><label for="scenarios-kliniki">Клиники</label></div></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    const tab = document.querySelector('input') as HTMLInputElement;
+    tab.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+    const clicked = byName(send, ANALYTICS_GOALS.scenarioTabClick);
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0]?.props).toMatchObject({ channel: 'telegram', niche: 'kliniki' });
+    stop();
+  });
+
+  it('клик по карточке связки считается как card_click секции scenarios', () => {
+    document.body.innerHTML =
+      '<section id="scenarios"><ul><li><a data-cta="combo-card-telegram-kliniki" href="/assistant/telegram/kliniki">Клиника</a></li></ul></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    const link = document.querySelector('a') as HTMLAnchorElement;
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+    const clicked = byName(send, ANALYTICS_GOALS.cardClick);
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0]?.props).toMatchObject({ section: 'scenarios', slug: 'telegram-kliniki' });
+    stop();
+  });
+
   it('открытие вопроса FAQ считается по toggle', () => {
     document.body.innerHTML = '<details><summary>Сколько стоит?</summary><p>Отвечаем после брифа</p></details>';
     const send = vi.fn<(events: CollectEvent[]) => void>();

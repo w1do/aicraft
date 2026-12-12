@@ -4,50 +4,47 @@ import type { Locale } from '../../lib/slots';
 import Button from '../../shared/ui/button/Button.astro';
 import Marquee from '../../shared/ui/marquee/Marquee.astro';
 import Panel from '../../shared/ui/panel/Panel.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
 import NicheCard from '../../entities/niche/NicheCard.astro';
 import type { NicheCardItem } from '../../entities/niche/types';
+import { nicheIcon } from './icons';
 
 interface Props {
   locale: Locale;
-  title?: string | null;
   items: NicheCardItem[];
   id?: string;
   ctaText?: string | null;
 }
 
-const { locale, title = null, items, id = 'niches', ctaText = null } = Astro.props;
-const nichesTitle = t(locale, 'hub.niches.title');
+const { locale, items, id = 'niches', ctaText = null } = Astro.props;
 const buttonLabel = ctaText?.trim() || t(locale, 'hub.cta.button');
-const kicker = title && title.trim() !== nichesTitle ? t(locale, 'hub.nav.niches') : null;
 ---
 
 {
   items.length > 0 && (
     <Panel id={id} tone="paper" class="niches">
       <div class="niches__head">
-        <div class="niches__intro">
-          {kicker && (
-            <p class="niches__kicker eyebrow" data-reveal>
-              {kicker}
-            </p>
-          )}
-          <h2 class="niches__title" data-reveal>
-            {title || nichesTitle}
-          </h2>
-        </div>
+        <SectionHeading
+          title={t(locale, 'hub.niches.title')}
+          hint={t(locale, 'hub.niches.hint')}
+          class="niches__intro"
+        />
         <div class="niches__aside" data-reveal>
           <p class="niches__note">{t(locale, 'hub.niches.note')}</p>
           <Button variant="primary" size="lg" href="#lead" data-cta="niches-cta">
             {buttonLabel}
           </Button>
-          {items.length >= 4 && (
-            <Marquee class="niches__marquee" items={items.map((item) => item.title)} />
-          )}
+          <Marquee class="niches__marquee" items={items.map((item) => item.title)} />
         </div>
       </div>
       <ul class="niches__grid">
         {items.map((item) => (
-          <NicheCard card={item} data-reveal linkAttrs={{ 'data-cta': `niche-card-${item.slug}` }} />
+          <NicheCard
+            card={item}
+            icon={nicheIcon(item.slug, item.icon ?? null)}
+            data-reveal
+            linkAttrs={{ 'data-cta': `niche-card-${item.slug}` }}
+          />
         ))}
       </ul>
     </Panel>
@@ -58,20 +55,6 @@ const kicker = title && title.trim() !== nichesTitle ? t(locale, 'hub.nav.niches
   .niches__head {
     display: grid;
     gap: 1.5rem;
-  }
-
-  .niches__kicker {
-    margin-bottom: 0.75rem;
-  }
-
-  .niches__title {
-    max-width: 22ch;
-    color: var(--ink);
-    font-size: var(--text-h2);
-    font-weight: var(--text-h2--font-weight);
-    line-height: var(--text-h2--line-height);
-    letter-spacing: var(--text-h2--letter-spacing);
-    text-wrap: balance;
   }
 
   .niches__aside {

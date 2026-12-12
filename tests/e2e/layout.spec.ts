@@ -86,6 +86,7 @@ test.describe('первый экран хаба', () => {
       'features',
       'steps',
       'demo',
+      'scenarios',
       'niches',
       'section-faq',
       'cta',
@@ -107,53 +108,65 @@ test.describe('первый экран хаба', () => {
   });
 });
 
-test.describe('хаб на узком экране', () => {
-  test.use({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
+test.describe('табы связок без JS', () => {
+  test.use({ viewport: { width: 1024, height: 900 }, reducedMotion: 'reduce', javaScriptEnabled: false });
 
-  test('на 360 нет горизонтального скролла', async ({ page }) => {
+  test('первая панель открыта, вкладка переключается на CSS', async ({ page }) => {
     await page.goto('/assistant');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.waitForLoadState('load');
 
-    const width = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
+    const panel = (id: string) => page.locator(`#scenarios-${id}-panel`);
 
-    expect(width.scroll).toBe(width.client);
+    await expect(panel('avtoservis')).toBeVisible();
+    await expect(panel('klinika')).toBeHidden();
+
+    await page.locator('#scenarios label[for="scenarios-klinika"]').click();
+
+    await expect(panel('klinika')).toBeVisible();
+    await expect(panel('avtoservis')).toBeHidden();
   });
 });
 
-test.describe('хаб на 390', () => {
+test.describe('сетки хаба на 390', () => {
   test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
-  test('нет горизонтального скролла и секции не выходят за контейнер', async ({ page }) => {
+  test('связки и ниши идут в одну колонку', async ({ page }) => {
     await page.goto('/assistant');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForLoadState('load');
 
-    const width = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
+    for (const selector of ['#scenarios .scenarios__grid', '#niches .niches__grid']) {
+      const tracks = await page.evaluate((css) => {
+        const grid = document.querySelector(css);
+        return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ') : [];
+      }, selector);
 
-    expect(width.scroll).toBe(width.client);
+      expect(tracks, selector).toHaveLength(1);
+    }
   });
 });
 
-test.describe('хаб на 1024', () => {
-  test.use({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
+for (const viewport of [
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+]) {
+  test.describe(`хаб на ${viewport.width}`, () => {
+    test.use({ viewport, reducedMotion: 'reduce' });
 
-  test('на 1024 нет горизонтального скролла', async ({ page }) => {
-    await page.goto('/assistant');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.waitForLoadState('load');
+    test(`на ${viewport.width} нет горизонтального скролла`, async ({ page }) => {
+      await page.goto('/assistant');
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.waitForLoadState('load');
 
-    const width = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
+      const width = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
 
-    expect(width.scroll).toBe(width.client);
+      expect(width.scroll).toBe(width.client);
+    });
   });
-});
+}

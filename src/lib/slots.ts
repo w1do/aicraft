@@ -401,6 +401,7 @@ export interface NicheCard {
   translationGroup: string;
   lead: string;
   scenarios: string[];
+  icon: string | null;
 }
 
 export interface CrossCard {
@@ -409,6 +410,7 @@ export interface CrossCard {
   slug: string;
   channel: string;
   niche: string;
+  lead: string;
 }
 
 export interface ProblemItem {
@@ -446,6 +448,7 @@ export function nicheCard(entry: CollectionEntry): NicheCard {
     translationGroup: entryTranslationGroup(entry),
     lead: markdownToPlainText(entryString(entry, 'lead')),
     scenarios: nicheScenarios(entry),
+    icon: entryString(entry, 'icon'),
   };
 }
 
@@ -456,6 +459,7 @@ export function crossCard(entry: CollectionEntry): CrossCard {
     slug: entryRouteSlug(entry),
     channel: comboChannel(entry),
     niche: comboNiche(entry),
+    lead: markdownToPlainText(entryString(entry, 'lead')),
   };
 }
 
@@ -476,14 +480,19 @@ export function featureCard(entry: CollectionEntry): FeatureCard {
 }
 
 export function featureCards(entries: CollectionEntry[], limit = 6): FeatureCard[] {
-  return [...entries]
-    .sort((left, right) => left.position - right.position || left.id - right.id)
-    .slice(0, limit)
-    .map(featureCard);
+  return byManualOrder(entries).slice(0, limit).map(featureCard);
 }
 
-export function nicheCards(entries: CollectionEntry[]): NicheCard[] {
-  return entries.map(nicheCard);
+function byManualOrder(entries: CollectionEntry[]): CollectionEntry[] {
+  return [...entries].sort((left, right) => left.position - right.position || left.id - right.id);
+}
+
+export function nicheCards(entries: CollectionEntry[], limit = 8): NicheCard[] {
+  return byManualOrder(entries).slice(0, limit).map(nicheCard);
+}
+
+export function comboCards(entries: CollectionEntry[], limit = 8): CrossCard[] {
+  return byManualOrder(entries).slice(0, limit).map(crossCard);
 }
 
 export function firstSection(markdown: string | null | undefined): { title: string; text: string } | null {
@@ -534,6 +543,7 @@ export type SectionName =
   | 'crosses'
   | 'features'
   | 'demo'
+  | 'scenarios'
   | 'steps'
   | 'pricing'
   | 'faq'
@@ -580,8 +590,13 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
     { section: 'features', component: 'widgets/features-section/FeaturesSection', fields: ['collection:features'] },
     { section: 'steps', component: 'widgets/steps-section/StepsSection', fields: ['body#steps'] },
     { section: 'demo', component: 'widgets/demo-section/DemoSection', fields: [] },
+    {
+      section: 'scenarios',
+      component: 'widgets/scenarios-section/ScenariosSection',
+      fields: ['collection:combos', 'collection:niches'],
+    },
+    { section: 'niches', component: 'widgets/niches-section/NichesSection', fields: ['collection:niches'] },
     { section: 'body', component: 'shared/ui/prose/Prose', fields: ['body'] },
-    { section: 'niches', component: 'widgets/niches-section/NicheCards', fields: ['collection:niches'] },
     { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['body#faq'] },
     { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: ['body#cta_text'] },
     { section: 'lead', component: 'widgets/lead-section/LeadSection', fields: [] },

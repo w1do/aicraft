@@ -1,0 +1,73 @@
+---
+import type { ScenarioNodeKind } from '../../shared/lib/i18n';
+
+interface Props {
+  kind: ScenarioNodeKind;
+  label: string;
+  hint: string;
+  class?: string;
+}
+
+const { kind, label, hint, class: className } = Astro.props;
+---
+
+<div class:list={['demo-node', className]}>
+  <p class="demo-node__label">
+    <span class:list={['demo-node__dot', `demo-node__dot--${kind}`]} aria-hidden="true" />
+    {label}
+  </p>
+  <p class="demo-node__hint">{hint}</p>
+</div>
+
+<style>
+  .demo-node {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .demo-node__label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--ink);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .demo-node__dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: var(--ink-muted);
+    border-radius: 50%;
+  }
+
+  .demo-node__dot--start {
+    background-color: var(--success);
+  }
+
+  .demo-node__dot--reply {
+    background-color: var(--primary);
+  }
+
+  .demo-node__dot--capture {
+    background-color: var(--accent-from);
+  }
+
+  .demo-node__dot--operator {
+    background-color: var(--warning);
+  }
+
+  .demo-node__hint {
+    color: var(--ink-soft);
+    font-size: var(--text-small);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+</style>
