@@ -1,0 +1,17 @@
+---
+interface Props {
+  text?: string | null;
+  class?: string;
+}
+
+const { text = null, class: className } = Astro.props;
+const hasContent = Boolean(text) || Astro.slots.has('default');
+---
+
+{
+  hasContent && (
+    <p class:list={['eyebrow', className]}>
+      <slot>{text}</slot>
+    </p>
+  )
+}

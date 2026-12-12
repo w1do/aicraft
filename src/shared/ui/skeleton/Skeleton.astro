@@ -1,0 +1,23 @@
+---
+interface Props {
+  height?: string;
+  width?: string;
+  label?: string | null;
+  class?: string;
+}
+
+const { height = '1rem', width, label = null, class: className } = Astro.props;
+const style = width ? `height: ${height}; width: ${width}` : `height: ${height}`;
+---
+
+<span
+  class:list={[
+    'block rounded-[calc(var(--radius-card)/2)] bg-tint-2 motion-safe:animate-pulse',
+    className,
+  ]}
+  style={style}
+  role="status"
+  aria-busy="true"
+  aria-live="polite"
+  aria-label={label ?? undefined}
+/>

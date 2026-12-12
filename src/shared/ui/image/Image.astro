@@ -1,0 +1,43 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'alt' | 'width' | 'height' | 'class'> {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  srcset?: string;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  srcset,
+  sizes,
+  loading = 'lazy',
+  decoding = 'async',
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const Tag = 'img';
+---
+
+<Tag
+  src={src}
+  alt={alt}
+  width={width}
+  height={height}
+  srcset={srcset}
+  sizes={srcset ? sizes : undefined}
+  loading={loading}
+  decoding={decoding}
+  class={className}
+  {...attrs}
+/>

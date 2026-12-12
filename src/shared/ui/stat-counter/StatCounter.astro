@@ -1,0 +1,40 @@
+---
+interface Props {
+  value: number;
+  suffix?: string;
+  label?: string | null;
+  class?: string;
+}
+
+const { value, suffix = '', label = null, class: className } = Astro.props;
+---
+
+<div class:list={['stat-counter', className]}>
+  <p class="stat-counter__value">
+    <span data-count={value}>{value}</span>{suffix && <span class="stat-counter__suffix">{suffix}</span>}
+  </p>
+  {label && <p class="stat-counter__label">{label}</p>}
+</div>
+
+<style>
+  .stat-counter__value {
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: var(--text-h2--font-weight);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-counter__suffix {
+    color: var(--primary);
+  }
+
+  .stat-counter__label {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-wrap: pretty;
+  }
+</style>

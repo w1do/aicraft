@@ -1,0 +1,18 @@
+---
+type Tone = 'light' | 'dark';
+
+interface Props {
+  tone?: Tone;
+  class?: string;
+}
+
+const { tone = 'light', class: className } = Astro.props;
+---
+
+<hr
+  class:list={[
+    'm-0 h-0 w-full border-0 border-t',
+    tone === 'dark' ? 'border-on-night-line' : 'border-line',
+    className,
+  ]}
+/>

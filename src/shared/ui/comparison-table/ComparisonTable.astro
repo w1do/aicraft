@@ -1,0 +1,92 @@
+---
+interface Row {
+  label: string;
+  values: string[];
+}
+
+interface Props {
+  columns: string[];
+  rows: Row[];
+  caption?: string | null;
+  class?: string;
+}
+
+const { columns, rows, caption = null, class: className } = Astro.props;
+const hasRows = rows.length > 0 && columns.length > 0;
+---
+
+{
+  hasRows && (
+    <div class:list={['-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)]', className]}>
+      <table class="comparison-table">
+        {caption && <caption class="comparison-table__caption">{caption}</caption>}
+        <thead>
+          <tr>
+            <th scope="col" class="comparison-table__corner" />
+            {columns.map((column) => (
+              <th scope="col" class="comparison-table__head">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th scope="row" class="comparison-table__label">
+                {row.label}
+              </th>
+              {row.values.map((value) => (
+                <td class="comparison-table__cell">{value}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+<style>
+  .comparison-table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  .comparison-table__caption {
+    padding-bottom: 1rem;
+    color: var(--ink-muted);
+    text-align: left;
+  }
+
+  .comparison-table__head,
+  .comparison-table__label,
+  .comparison-table__cell {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .comparison-table__corner {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .comparison-table__head {
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .comparison-table__label {
+    font-weight: 500;
+  }
+
+  .comparison-table__cell {
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+</style>
