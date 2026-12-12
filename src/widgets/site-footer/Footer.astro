@@ -1,6 +1,7 @@
 ---
 import LeadForm from '../../features/lead-form/LeadForm';
-import { uiText, type Locale } from '../../lib/slots';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
 import { hubPath } from '../../shared/lib/links';
 import Container from '../../shared/ui/container/Container.astro';
 import SparkLogo from '../../shared/ui/spark-logo/SparkLogo.astro';
@@ -17,8 +18,7 @@ interface Props {
   year?: number;
 }
 
-const { locale, nav, brand = uiText(locale).brand, year = new Date().getFullYear() } = Astro.props;
-const text = uiText(locale);
+const { locale, nav, brand = t(locale, 'hub.nav.brand'), year = new Date().getFullYear() } = Astro.props;
 ---
 
 <footer class="site-footer">
@@ -29,7 +29,7 @@ const text = uiText(locale);
           <SparkLogo size="md" class="text-primary" />
           <span class="site-footer__wordmark">{brand}</span>
         </a>
-        <p class="site-footer__about">{text.footer.about}</p>
+        <p class="site-footer__about">{t(locale, 'hub.footer.about')}</p>
       </div>
 
       <nav class="site-footer__nav" aria-label="footer">
@@ -48,7 +48,7 @@ const text = uiText(locale);
 
       <div class="site-footer__legal">
         <p>© {year} {brand}</p>
-        <p>{text.footer.rights}</p>
+        <p>{t(locale, 'hub.footer.rights')}</p>
       </div>
     </div>
   </Container>

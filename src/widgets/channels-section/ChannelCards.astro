@@ -1,5 +1,6 @@
 ---
-import { uiText, type Locale } from '../../lib/slots';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
 import Panel from '../../shared/ui/panel/Panel.astro';
 import ChannelCard from '../../entities/channel/ChannelCard.astro';
 import type { ChannelCardItem, ChannelSpan, ChannelTone } from '../../entities/channel/types';
@@ -13,15 +14,14 @@ interface Props {
 }
 
 const { locale, title = null, items, id = 'channels', showLiveBadge = false } = Astro.props;
-const text = uiText(locale);
 
 const TONES: ChannelTone[] = ['accent', 'tint', 'dark'];
 const toneOf = (index: number): ChannelTone => TONES[index % TONES.length] ?? 'tint';
 const spanOf = (index: number): ChannelSpan => (index < 2 ? 'half' : index === 2 ? 'wide' : 'third');
 
 const badgeOf = (item: ChannelCardItem): { label: string; variant: 'live' | 'soon' } | null => {
-  if (item.status === 'soon') return { label: text.channelSoon, variant: 'soon' };
-  return showLiveBadge ? { label: text.channelLive, variant: 'live' } : null;
+  if (item.status === 'soon') return { label: t(locale, 'hub.channels.soon'), variant: 'soon' };
+  return showLiveBadge ? { label: t(locale, 'hub.channels.live'), variant: 'live' } : null;
 };
 ---
 

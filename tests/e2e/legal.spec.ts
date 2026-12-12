@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import ru from '../../src/lib/dictionary/hub.ru.json' with { type: 'json' };
 
 const BANNER = '[data-cookie-consent]';
 const H1 = 'h1';
@@ -9,7 +10,7 @@ test.describe('политика cookie', () => {
   test('баннер согласия ведёт на страницу с таблицей хранилищ', async ({ page }) => {
     await page.goto('/assistant');
 
-    const link = page.locator(BANNER).getByRole('link', { name: 'Политика cookie' });
+    const link = page.locator(BANNER).getByRole('link', { name: ru['hub.cookie.policy'] });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', '/docs/cookies');
 

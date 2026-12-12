@@ -1,7 +1,8 @@
 ---
 import DemoCanvasLazy from '../../features/demo-canvas/DemoCanvasLazy';
 import Section from '../../shared/ui/section/Section.astro';
-import { uiText, type Locale } from '../../lib/slots';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
 
 interface Props {
   locale: Locale;
@@ -11,12 +12,11 @@ interface Props {
 }
 
 const { locale, title = null, text = null, id = 'demo' } = Astro.props;
-const copy = uiText(locale);
 ---
 
 <Section id={id} tone="page" class="demo">
   <div class="demo__head" data-reveal>
-    <h2 class="demo__title">{title || copy.sections.demo}</h2>
+    <h2 class="demo__title">{title || t(locale, 'hub.demo.title')}</h2>
     {text && <p class="demo__text">{text}</p>}
   </div>
   <div class="demo__frame" data-reveal>

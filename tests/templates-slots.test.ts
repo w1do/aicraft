@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entry } from './seo-fixtures';
+import { t } from '../src/lib/dictionary';
 import {
   channelCard,
   channelCta,
@@ -80,7 +81,7 @@ describe('разбор Markdown-полей записи', () => {
   });
 
   it('подставляет текст CTA по умолчанию, когда поле пустое', () => {
-    expect(entryContent(entry('max', { locale: 'ru' })).ctaText).toBe('Создать своего бота');
+    expect(entryContent(entry('max', { locale: 'ru' })).ctaText).toBe(t('ru', 'hub.cta.button'));
   });
 });
 

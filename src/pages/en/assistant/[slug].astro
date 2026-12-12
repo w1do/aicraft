@@ -6,6 +6,7 @@ import { loadCatalogs, resolveLandingScope, translationsFor } from '../../../com
 import { crossPath, hubPath, landingPath, nichePath } from '../../../shared/lib/links';
 import { breadcrumbItems, loadCompany, pageHead } from '../../../components/templates/seo';
 import { recordFromEntry } from '../../../shared/seo/record/record';
+import { t } from '../../../lib/dictionary';
 import {
   channelCta,
   combosForChannel,
@@ -63,7 +64,7 @@ const links =
             ? combosForChannel(catalogs[locale], content.routeSlug)
             : combosForNiche(catalogs[locale], content.routeSlug);
         return {
-          title: scope.kind === 'channel' ? text.nav.niches : text.nav.channels,
+          title: scope.kind === 'channel' ? t(locale, 'hub.nav.niches') : t(locale, 'hub.nav.channels'),
           items: combos.map((combo) => {
             const card = crossCard(combo);
             return { title: card.title, href: crossPath(locale, card.channel, card.niche) };

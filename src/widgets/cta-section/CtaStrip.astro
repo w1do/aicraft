@@ -3,7 +3,8 @@ import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../../features/register-cta/RegisterCta';
 import LeadPopup from '../../features/lead-popup/LeadPopup';
 import Panel from '../../shared/ui/panel/Panel.astro';
-import { uiText, type Locale } from '../../lib/slots';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
 
 interface Props {
   locale: Locale;
@@ -25,22 +26,21 @@ const {
   id = 'cta',
 } = Astro.props;
 
-const copy = uiText(locale);
 ---
 
 <Panel id={id} tone="night" class="panel--cta cta">
   <div class="cta__inner" data-reveal>
-    <h2 class="cta__title">{title || copy.lead.title}</h2>
-    <p class="cta__text">{text || copy.lead.text}</p>
+    <h2 class="cta__title">{title || t(locale, 'hub.cta.title')}</h2>
+    <p class="cta__text">{text || t(locale, 'hub.cta.text')}</p>
     <div class="cta__action">
       {
         ctaKind === 'waitlist' ? (
-          <LeadPopup client:visible locale={locale} intent="waitlist" label={copy.waitlist} source={source} />
+          <LeadPopup client:visible locale={locale} intent="waitlist" label={t(locale, 'hub.cta.waitlist')} source={source} />
         ) : (
           <RegisterCta
             client:visible
             locale={locale}
-            label={ctaText?.trim() || copy.cta}
+            label={ctaText?.trim() || t(locale, 'hub.cta.button')}
             source={source}
             panelUrl={PANEL_URL}
           />

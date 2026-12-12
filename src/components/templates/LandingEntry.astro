@@ -9,10 +9,10 @@ import Prose from '../../shared/ui/prose/Prose.astro';
 import RelatedLinks from '../../widgets/related-links/RelatedLinks.astro';
 import Steps from '../../widgets/steps-section/Steps.astro';
 import type { Crumb } from '../../shared/lib/links';
+import { t } from '../../lib/dictionary';
 import {
   channelCards,
   nicheCards,
-  uiText,
   type CatalogLists,
   type LandingContent,
   type Locale,
@@ -50,7 +50,6 @@ const {
   links = null,
   catalogs = null,
 } = Astro.props;
-const text = uiText(locale);
 const source = `${kind}:${content.routeSlug}`;
 const channelChoices = catalogs ? channelCards(catalogs.channels).map((card) => ({ value: card.slug, label: card.title })) : [];
 const nicheChoices = catalogs ? nicheCards(catalogs.niches).map((card) => ({ value: card.slug, label: card.title })) : [];
@@ -76,7 +75,7 @@ const nicheChoices = catalogs ? nicheCards(catalogs.niches).map((card) => ({ val
 {
   scenarios.length > 0 && (
     <FeaturesGrid
-      title={text.sections.features}
+      title={t(locale, 'hub.features.title')}
       items={scenarios.map((scenario) => ({ title: scenario }))}
       tone={content.benefits.length > 0 ? 'page' : 'panel'}
     />
@@ -85,15 +84,15 @@ const nicheChoices = catalogs ? nicheCards(catalogs.niches).map((card) => ({ val
 
 {
   content.benefits.length > 0 && (
-    <FeaturesGrid title={text.sections.benefits} items={content.benefits.map((benefit) => ({ title: benefit.title, text: benefit.text }))} />
+    <FeaturesGrid title={t(locale, 'hub.benefits.title')} items={content.benefits.map((benefit) => ({ title: benefit.title, text: benefit.text }))} />
   )
 }
 
-{content.steps.length > 0 && <Steps title={text.sections.steps} items={content.steps} cover={content.cover} />}
+{content.steps.length > 0 && <Steps title={t(locale, 'hub.steps.title')} items={content.steps} cover={content.cover} />}
 
 {links && links.items.length > 0 && <RelatedLinks title={links.title} items={links.items} />}
 
-{content.faq.length > 0 && <Faq title={text.sections.faq} items={content.faq} />}
+{content.faq.length > 0 && <Faq title={t(locale, 'hub.faq.title')} items={content.faq} />}
 
 <CtaStrip locale={locale} ctaText={content.ctaText} ctaKind={ctaKind} source={source} />
 

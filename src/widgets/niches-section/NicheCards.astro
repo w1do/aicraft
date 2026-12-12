@@ -1,5 +1,6 @@
 ---
-import { uiText, type Locale } from '../../lib/slots';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
 import Button from '../../shared/ui/button/Button.astro';
 import Marquee from '../../shared/ui/marquee/Marquee.astro';
 import Panel from '../../shared/ui/panel/Panel.astro';
@@ -15,9 +16,9 @@ interface Props {
 }
 
 const { locale, title = null, items, id = 'niches', ctaText = null } = Astro.props;
-const text = uiText(locale);
-const buttonLabel = ctaText?.trim() || text.cta;
-const kicker = title && title.trim() !== text.sections.niches ? text.sections.niches : null;
+const nichesTitle = t(locale, 'hub.niches.title');
+const buttonLabel = ctaText?.trim() || t(locale, 'hub.cta.button');
+const kicker = title && title.trim() !== nichesTitle ? t(locale, 'hub.nav.niches') : null;
 ---
 
 {
@@ -31,11 +32,11 @@ const kicker = title && title.trim() !== text.sections.niches ? text.sections.ni
             </p>
           )}
           <h2 class="niches__title" data-reveal>
-            {title || text.sections.niches}
+            {title || nichesTitle}
           </h2>
         </div>
         <div class="niches__aside" data-reveal>
-          <p class="niches__note">{text.nichesNote}</p>
+          <p class="niches__note">{t(locale, 'hub.niches.note')}</p>
           <Button variant="primary" size="lg" href="#lead" data-cta="niches-cta">
             {buttonLabel}
           </Button>

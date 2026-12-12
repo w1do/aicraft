@@ -3,7 +3,8 @@ import { PANEL_URL } from 'astro:env/server';
 import HeaderScroll from '../../features/header-scroll/HeaderScroll';
 import MobileMenu from '../../features/mobile-menu/MobileMenu';
 import RegisterCta from '../../features/register-cta/RegisterCta';
-import { uiText, type Locale } from '../../lib/slots';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
 import { hubPath } from '../../shared/lib/links';
 import Container from '../../shared/ui/container/Container.astro';
 import Icon from '../../shared/ui/icon/Icon.astro';
@@ -22,8 +23,14 @@ interface Props {
   ctaLabel?: string;
 }
 
-const { locale, nav, localeSwitch, brand = uiText(locale).brand, ctaLabel = uiText(locale).cta } = Astro.props;
-const text = uiText(locale);
+const {
+  locale,
+  nav,
+  localeSwitch,
+  brand = t(locale, 'hub.nav.brand'),
+  ctaLabel = t(locale, 'hub.cta.button'),
+} = Astro.props;
+const loginLabel = t(locale, 'hub.nav.login');
 ---
 
 <header class="site-header" data-site-header>
@@ -41,7 +48,7 @@ const text = uiText(locale);
               <SparkLogo size="md" class="text-primary" />
               <span class="site-header__wordmark">{brand}</span>
             </span>
-            <button type="button" class="site-nav__close" data-menu-close aria-label={text.menu.close}>
+            <button type="button" class="site-nav__close" data-menu-close aria-label={t(locale, 'hub.nav.menu.close')}>
               <Icon name="close" />
             </button>
           </div>
@@ -63,7 +70,7 @@ const text = uiText(locale);
               {ctaLabel}
             </button>
             <a href={PANEL_URL} class="site-nav__action site-nav__action--outline" data-cta="header-login">
-              {text.login}
+              {loginLabel}
             </a>
             {
               localeSwitch && (
@@ -94,7 +101,7 @@ const text = uiText(locale);
             </a>
           )
         }
-        <a href={PANEL_URL} class="site-header__login" data-cta="header-login">{text.login}</a>
+        <a href={PANEL_URL} class="site-header__login" data-cta="header-login">{loginLabel}</a>
         <RegisterCta client:visible locale={locale} label={ctaLabel} source="header" panelUrl={PANEL_URL} />
         <button
           type="button"
@@ -102,7 +109,7 @@ const text = uiText(locale);
           data-menu-toggle
           aria-controls="site-menu"
           aria-expanded="false"
-          aria-label={text.menu.label}
+          aria-label={t(locale, 'hub.nav.menu')}
         >
           <svg
             class="size-6"

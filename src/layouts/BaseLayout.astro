@@ -15,6 +15,7 @@ import { LEAD_POPUP_EVENT } from '../shared/lib/analytics';
 import { blogPath, hubPath, legalPath } from '../shared/lib/links';
 import { loadAnalyticsConfig } from '../components/templates/data';
 import type { BuiltMeta } from '../shared/seo/meta/meta';
+import { t } from '../lib/dictionary';
 import { uiText, type Locale } from '../lib/slots';
 import '../styles/global.css';
 
@@ -30,10 +31,10 @@ const text = uiText(locale);
 const analyticsConfig = await loadAnalyticsConfig();
 
 const nav = [
-  { label: text.nav.assistant, href: hubPath(locale) },
-  { label: text.nav.channels, href: `${hubPath(locale)}#channels` },
-  { label: text.nav.niches, href: `${hubPath(locale)}#niches` },
-  { label: text.nav.blog, href: blogPath(locale) },
+  { label: t(locale, 'hub.nav.assistant'), href: hubPath(locale) },
+  { label: t(locale, 'hub.nav.channels'), href: `${hubPath(locale)}#channels` },
+  { label: t(locale, 'hub.nav.niches'), href: `${hubPath(locale)}#niches` },
+  { label: t(locale, 'hub.nav.blog'), href: blogPath(locale) },
 ];
 
 // Переключатель ведёт на живую EN-версию: пара берётся из hreflang, который собран
@@ -68,7 +69,7 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     </script>
   </head>
   <body class="flex min-h-dvh flex-col">
-    <a class="skip-link" href="#content">{text.skip}</a>
+    <a class="skip-link" href="#content">{t(locale, 'hub.nav.skip')}</a>
     <Header locale={locale} nav={nav} localeSwitch={localeSwitch} />
     <main id="content" class="site-main flex-1" tabindex="-1">
       <slot />
@@ -77,10 +78,21 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     <div hidden data-lead-overlay>
       <LeadPopup client:idle locale={locale} source="overlay" trigger="hidden" openOnEvent={LEAD_POPUP_EVENT} />
     </div>
-    <StickyCtaBar client:idle label={text.stickyCta.label} note={text.stickyCta.note} />
+    <StickyCtaBar client:idle label={t(locale, 'hub.lead.popup_cta')} note={text.stickyCta.note} />
     <BackToTop client:idle label={text.backToTop.label} />
     <ExitIntent client:idle />
-    <CookieConsent client:idle texts={text.cookie} policyHref={legalPath(locale)} policyLabel={text.cookie.policyLabel} />
+    <CookieConsent
+      client:idle
+      texts={{
+        ...text.cookie,
+        title: t(locale, 'hub.cookie.title'),
+        text: t(locale, 'hub.cookie.text'),
+        accept: t(locale, 'hub.cookie.accept'),
+        settings: t(locale, 'hub.cookie.settings'),
+      }}
+      policyHref={legalPath(locale)}
+      policyLabel={t(locale, 'hub.cookie.policy')}
+    />
     <ConsentGate client:idle config={analyticsConfig} />
     <ScrollDepth client:idle />
     <UtmCapture client:idle />

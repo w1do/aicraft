@@ -1,7 +1,8 @@
 ---
 import LeadForm from '../../features/lead-form/LeadForm';
 import Panel from '../../shared/ui/panel/Panel.astro';
-import { uiText, type Locale } from '../../lib/slots';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
 
 interface Props {
   locale: Locale;
@@ -12,15 +13,14 @@ interface Props {
 }
 
 const { locale, title = null, text = null, source, id = 'lead' } = Astro.props;
-const copy = uiText(locale);
 const titleId = 'lead-title';
 ---
 
 <Panel id={id} tone="paper" class="lead">
   <div class="lead__grid" data-reveal>
     <div class="lead__copy">
-      <h2 id={titleId} class="lead__title">{title || copy.lead.title}</h2>
-      <p class="lead__text">{text || copy.lead.text}</p>
+      <h2 id={titleId} class="lead__title">{title || t(locale, 'hub.lead.title')}</h2>
+      <p class="lead__text">{text || t(locale, 'hub.lead.text')}</p>
     </div>
     <div class="lead__form">
       <LeadForm client:visible variant="footer" layout="section" locale={locale} source={source} titleId={titleId} />

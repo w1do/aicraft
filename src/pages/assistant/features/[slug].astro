@@ -6,6 +6,7 @@ import { loadCatalogs, resolveFeatureScope, translationsFor } from '../../../com
 import { featurePath, hubPath } from '../../../shared/lib/links';
 import { breadcrumbItems, loadCompany, pageHead } from '../../../components/templates/seo';
 import { recordFromEntry } from '../../../shared/seo/record/record';
+import { t } from '../../../lib/dictionary';
 import { entryContent, entryRouteSlug, uiText, type Locale } from '../../../lib/slots';
 
 export const prerender = false;
@@ -52,7 +53,7 @@ const otherFeatures = catalogs[locale].features
   .map((entry) => ({ title: entry.title, href: featurePath(locale, entryRouteSlug(entry)) }))
   .filter((item) => item.href !== path);
 
-const links = otherFeatures.length > 0 ? { title: text.sections.features, items: otherFeatures } : null;
+const links = otherFeatures.length > 0 ? { title: t(locale, 'hub.features.title'), items: otherFeatures } : null;
 ---
 
 {

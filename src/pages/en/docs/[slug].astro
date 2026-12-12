@@ -6,6 +6,7 @@ import { getLegalPage } from '../../../lib/server/cms';
 import { legalHead } from '../../../lib/seo/legal-head';
 import { legalLocale, type Locale } from '../../../lib/routes';
 import { hubPath, legalPath, type Crumb } from '../../../shared/lib/links';
+import { t } from '../../../lib/dictionary';
 import { uiText } from '../../../lib/slots';
 
 export const prerender = false;
@@ -27,7 +28,7 @@ if (!found) {
 const path = legalPath(locale);
 const crumbs: Crumb[] = [
   { label: text.breadcrumbs.home, href: hubPath(locale) },
-  { label: page?.title ?? text.cookie.policyLabel },
+  { label: page?.title ?? t(locale, 'hub.cookie.policy') },
 ];
 const head = page ? legalHead({ page, locale, path, crumbs, sibling }) : null;
 ---

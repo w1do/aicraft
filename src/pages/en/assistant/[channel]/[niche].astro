@@ -6,6 +6,7 @@ import { loadCatalogs, resolveCrossScope, translationsFor } from '../../../../co
 import { crossPath, hubPath, landingPath, nichePath } from '../../../../shared/lib/links';
 import { breadcrumbItems, loadCompany, pageHead } from '../../../../components/templates/seo';
 import { recordFromEntry } from '../../../../shared/seo/record/record';
+import { t } from '../../../../lib/dictionary';
 import {
   channelCta,
   entryContent,
@@ -66,7 +67,7 @@ const head =
 // Перелинковка перекрёстной: хаб, канал и ниша той же связки.
 const links = content
   ? {
-      title: text.nav.assistant,
+      title: t(locale, 'hub.nav.assistant'),
       items: [
         { title: text.breadcrumbs.home, href: hubPath(locale) },
         { title: channelLabel, href: landingPath(locale, channel) },

@@ -9,7 +9,8 @@ import Button from '../../shared/ui/button/Button.astro';
 import Image from '../../shared/ui/image/Image.astro';
 import { PROMPT_EVENT } from '../../shared/lib/prompt';
 import type { MediaAsset } from '../../lib/api/types';
-import { uiText, type Locale, type PromptChoice } from '../../lib/slots';
+import { t } from '../../lib/dictionary';
+import type { Locale, PromptChoice } from '../../lib/slots';
 
 interface Props {
   locale: Locale;
@@ -43,8 +44,7 @@ const {
   hasSteps = false,
 } = Astro.props;
 
-const text = uiText(locale);
-const buttonLabel = ctaText?.trim() || text.cta;
+const buttonLabel = ctaText?.trim() || t(locale, 'hub.cta.button');
 const COVER_WIDTH = 1200;
 const COVER_HEIGHT = 630;
 const showCover = cover !== null && !hasSteps;
@@ -86,7 +86,7 @@ const accentText = words.slice(words.length - accentCount).join(' ');
                 client:visible
                 locale={locale}
                 intent="waitlist"
-                label={text.waitlist}
+                label={t(locale, 'hub.cta.waitlist')}
                 source={source}
                 data-cta={`${dataCta}-primary`}
               />

@@ -18,6 +18,7 @@ import Panel from '../../shared/ui/panel/Panel.astro';
 import Image from '../../shared/ui/image/Image.astro';
 import { renderMarkdown } from '../../lib/content/markdown';
 import type { Crumb } from '../../shared/lib/links';
+import { t } from '../../lib/dictionary';
 import { uiText, type FaqItem, type Locale, type PostSection } from '../../lib/slots';
 import type { MediaAsset, Post } from '../../lib/api/types';
 
@@ -115,7 +116,7 @@ const formatDate = (value: string | null): string => {
   </article>
 </Panel>
 
-{faq.length > 0 && <Faq title={text.sections.faq} items={faq} />}
+{faq.length > 0 && <Faq title={t(locale, 'hub.faq.title')} items={faq} />}
 
 {
   related.length > 0 && (

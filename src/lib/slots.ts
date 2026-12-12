@@ -1,6 +1,7 @@
 import type { CollectionEntry, ContentPage, Post } from './api/types';
 import { entryLocale, entryMedia, entryRouteSlug, entryString } from './content/entry';
 import { markdownToPlainText, parseFaq, parseList, slugifyHeading, type FaqItem } from './content/markdown';
+import { t } from './dictionary';
 import { DEFAULT_LOCALE, isLocale, type Locale } from './routes';
 
 export { DEFAULT_LOCALE, isLocale };
@@ -58,118 +59,32 @@ export interface SplitBody {
   faq: FaqItem[];
 }
 
-const CTA_FALLBACK: Record<Locale, string> = {
-  ru: 'Создать своего бота',
-  en: 'Create your bot',
-};
-
 /**
- * Подписи интерфейса (не контент страницы): навигация, заголовки секций по умолчанию,
- * бейджи и тексты форм. Контент приходит из CMS и передаётся пропсами.
+ * Подписи интерфейса без ключа в словаре: переключатель локали, крошки, карусели,
+ * настройки cookie, служебные подписи. Остальные строки — из словаря CMS (hub.*).
  */
 export interface UiText {
-  brand: string;
-  nav: { assistant: string; channels: string; niches: string; blog: string };
   localeSwitch: { label: string; title: string };
-  /** «Войти» в шапке: ведёт на существующий PANEL_URL, нового маршрута не заводит. */
-  login: string;
-  /** Мобильное меню: подписи бургера и кнопки закрытия для скринридера. */
-  menu: { label: string; close: string };
-  /** Ссылка «К содержимому» (design.md D10): первый Tab на странице. */
-  skip: string;
-  sections: {
-    channels: string;
-    niches: string;
-    features: string;
-    benefits: string;
-    steps: string;
-    faq: string;
-    demo: string;
-  };
-  channelSoon: string;
-  channelLive: string;
-  waitlist: string;
-  cta: string;
-  /** Короткая подсказка какао-секции ниш (design.md D5): текст рядом с белой пилюлей. */
-  nichesNote: string;
-  /** Prompt card hero (design.md D6): подписи поля, трёх чипсов и пилюли. */
-  prompt: {
-    channel: string;
-    niche: string;
-    goal: string;
-    /** Три служебных варианта чипса «что нужно»: не контент, а подписи интерфейса. */
-    goals: string[];
-    placeholder: string;
-    submit: string;
-  };
-  lead: { title: string; text: string };
-  footer: { about: string; rights: string };
   breadcrumbs: { home: string };
   /** Стрелки каруселей (design.md D8.5): подписи кнопок для скринридера. */
   carousel: { prev: string; next: string };
-  cookie: {
-    title: string;
-    text: string;
-    accept: string;
-    settings: string;
-    analytics: string;
-    analyticsHint: string;
-    save: string;
-    policyLabel: string;
-  };
-  stickyCta: { label: string; note: string };
+  cookie: { analytics: string; analyticsHint: string; save: string };
+  stickyCta: { note: string };
   backToTop: { label: string };
   blog: { title: string; next: string; prev: string; empty: string; related: string; toc: string; readMore: string };
 }
 
 export const UI: Record<Locale, UiText> = {
   ru: {
-    brand: 'Assist',
-    nav: { assistant: 'Ассистент', channels: 'Каналы', niches: 'Ниши', blog: 'Блог' },
     localeSwitch: { label: 'EN', title: 'English version' },
-    login: 'Войти',
-    menu: { label: 'Меню', close: 'Закрыть' },
-    skip: 'К содержимому',
-    sections: {
-      channels: 'Каналы',
-      niches: 'Ниши',
-      features: 'Возможности',
-      benefits: 'Что даёт',
-      steps: 'Как запустить',
-      faq: 'Частые вопросы',
-      demo: 'Конструктор сценариев',
-    },
-    channelSoon: 'Скоро',
-    channelLive: 'Работает',
-    waitlist: 'В лист ожидания',
-    cta: 'Создать своего бота',
-    nichesNote: 'Выберите нишу — сценарий соберём под ваш бизнес.',
-    prompt: {
-      channel: 'Канал',
-      niche: 'Ниша',
-      goal: 'Что нужно',
-      goals: ['Отвечать клиентам', 'Собирать заявки', 'Подключать оператора'],
-      placeholder: 'Опишите ваш бизнес: чем занимаетесь и что должен делать ассистент',
-      submit: 'Собрать ассистента',
-    },
-    lead: {
-      title: 'Обсудим вашего ассистента',
-      text: 'Оставьте контакт — вернёмся с ответом и предложим сценарий под вашу задачу.',
-    },
-    footer: { about: 'Ассистент отвечает клиентам по вашим документам и собирает заявки.', rights: 'Все права защищены.' },
     breadcrumbs: { home: 'Ассистент' },
     carousel: { prev: 'Назад', next: 'Вперёд' },
     cookie: {
-      title: 'Cookie и аналитика',
-      text: 'Cookie нужны, чтобы сайт работал и запоминал ваш выбор. Аналитика показывает, какие разделы полезны.',
-      accept: 'Принять',
-      settings: 'Настроить',
       analytics: 'Аналитика посещений',
       analyticsHint: 'Яндекс Метрика и Google Analytics: обезличенные просмотры и переходы.',
       save: 'Сохранить выбор',
-      policyLabel: 'Политика cookie',
     },
-    stickyCta: { label: 'Оставить заявку', note: 'Перезвоним в рабочее время' },
+    stickyCta: { note: 'Перезвоним в рабочее время' },
     backToTop: { label: 'Наверх' },
     blog: {
       title: 'Блог',
@@ -182,52 +97,15 @@ export const UI: Record<Locale, UiText> = {
     },
   },
   en: {
-    brand: 'Assist',
-    nav: { assistant: 'Assistant', channels: 'Channels', niches: 'Industries', blog: 'Blog' },
     localeSwitch: { label: 'RU', title: 'Русская версия' },
-    login: 'Log in',
-    menu: { label: 'Menu', close: 'Close' },
-    skip: 'Skip to content',
-    sections: {
-      channels: 'Channels',
-      niches: 'Industries',
-      features: 'Features',
-      benefits: 'What you get',
-      steps: 'How to launch',
-      faq: 'FAQ',
-      demo: 'Scenario builder',
-    },
-    channelSoon: 'Soon',
-    channelLive: 'Live',
-    waitlist: 'Join waitlist',
-    cta: 'Create your bot',
-    nichesNote: 'Pick your industry — we build the scenario around your business.',
-    prompt: {
-      channel: 'Channel',
-      niche: 'Industry',
-      goal: 'What you need',
-      goals: ['Answer customers', 'Capture leads', 'Hand off to a human'],
-      placeholder: 'Describe your business: what you do and what the assistant should handle',
-      submit: 'Build my assistant',
-    },
-    lead: {
-      title: 'Let’s discuss your assistant',
-      text: 'Leave a contact and we will get back with a scenario for your case.',
-    },
-    footer: { about: 'The assistant answers customers from your documents and collects leads.', rights: 'All rights reserved.' },
     breadcrumbs: { home: 'Assistant' },
     carousel: { prev: 'Back', next: 'Next' },
     cookie: {
-      title: 'Cookies and analytics',
-      text: 'Cookies keep the site working and remember your choice. Analytics shows which sections are useful.',
-      accept: 'Accept',
-      settings: 'Settings',
       analytics: 'Usage analytics',
       analyticsHint: 'Yandex Metrica and Google Analytics: anonymised page views and transitions.',
       save: 'Save choice',
-      policyLabel: 'Cookie policy',
     },
-    stickyCta: { label: 'Request a call', note: 'We call back during business hours' },
+    stickyCta: { note: 'We call back during business hours' },
     backToTop: { label: 'Back to top' },
     blog: {
       title: 'Blog',
@@ -386,7 +264,7 @@ export function entryContent(entry: CollectionEntry): LandingContent {
     steps: parseSteps(entryString(entry, 'steps')),
     faq: parseFaq(entryString(entry, 'faq')),
     cover: entryMedia(entry, 'cover'),
-    ctaText: entryString(entry, 'cta_text') ?? CTA_FALLBACK[locale],
+    ctaText: entryString(entry, 'cta_text') ?? t(locale, 'hub.cta.button'),
   };
 }
 
@@ -404,7 +282,7 @@ export function pageContent(page: ContentPage, locale: Locale = DEFAULT_LOCALE):
     steps: split.steps,
     faq: split.faq,
     cover: null,
-    ctaText: CTA_FALLBACK[locale],
+    ctaText: t(locale, 'hub.cta.button'),
   };
 }
 
