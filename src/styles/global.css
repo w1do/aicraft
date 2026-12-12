@@ -584,7 +584,7 @@
 /* ui primitives */
 
 /*
- * Лента карусели (src/components/ui/Carousel.astro): scroll-snap без JS-библиотек.
+ * Лента карусели (src/shared/ui/carousel/Carousel.astro): scroll-snap без JS-библиотек.
  * Ширина слайда — CSS-переменная --carousel-item, чтобы блоки могли её переопределить;
  * по умолчанию на 390 виден обрезок следующей карточки (1.15 карточки, design.md D10),
  * на ≥1024 — три карточки в ряд. Скроллбар скрыт, полоса остаётся доступной пальцем.
@@ -625,7 +625,7 @@
 }
 
 /*
- * Поле формы (src/components/ui/Field.astro, design.md D5): высота 48, радиус 12,
+ * Поле формы (src/shared/ui/field/Field.astro, design.md D5): высота 48, радиус 12,
  * граница --line-strong, подпись 14/500 стоит на верхней рамке и не смещается —
  * фокус меняет её цвет вместе с границей и кольцом, поэтому подпись «не прыгает».
  * Ошибка — --danger и текст 14; неактивное поле — заливка --tint.
@@ -717,7 +717,7 @@
   }
 
   /*
-   * Лента названий (src/components/ui/Marquee.astro, design.md D5, D9): трек из двух
+   * Лента названий (src/shared/ui/marquee/Marquee.astro, design.md D5, D9): трек из двух
    * одинаковых групп, 24s linear infinite, маска затухания 48px, пауза при hover/focus.
    * При reduce и уже 64rem лента не показывается — декор не занимает место на мобильном.
    */
@@ -912,7 +912,7 @@ body:has([role='dialog']) [data-prompt-card] {
 }
 
 /*
- * Проза (src/components/blocks/Prose.astro, design.md D7): типографская колонка ≤ 68ch
+ * Проза (src/shared/ui/prose/Prose.astro, design.md D7): типографская колонка ≤ 68ch
  * без секционной обёртки с большими паддингами; H2 28/600, ссылки и код — из
  * .prose-landing. Колонка уже, чем контейнер, поэтому строка остаётся читаемой.
  */
