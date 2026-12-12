@@ -76,6 +76,7 @@ const CARD_CTAS = [
   { prefix: 'feature-card-', section: 'features' },
   { prefix: 'combo-card-', section: 'scenarios' },
   { prefix: 'niche-card-', section: 'niches' },
+  { prefix: 'guide-card-', section: 'guides' },
   { prefix: 'pricing-', section: 'pricing' },
 ];
 const SILENT_CTAS = new Set(['header-home', 'header-login', 'footer-home', 'prompt-submit']);

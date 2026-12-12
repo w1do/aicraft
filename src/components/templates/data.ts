@@ -12,9 +12,11 @@ import {
   matchCross,
   matchFeatureSlug,
   matchLandingSlug,
+  postCard,
   relatedPosts,
   type CatalogLists,
   type Locale,
+  type PostCard as PostCardModel,
 } from '../../lib/slots';
 import type { AnalyticsConfig } from '../../lib/api/types';
 import { serverApi } from '../../lib/api/server';
@@ -302,4 +304,32 @@ export function postHref(locale: Locale, post: Post, categories: CategoryNode[])
   const category = findCategory(categories, post.primary_category_id);
   if (!category) return null;
   return postPath(locale, category.slug, post.slug);
+}
+
+export interface GuideItem extends PostCardModel {
+  href: string;
+  categoryLabel: string | null;
+}
+
+export interface GuideFeed {
+  items: GuideItem[];
+  comparisonHref: string | null;
+}
+
+const COMPARISON_SLUG = 'bot-avtootvetchik-ili-ii-assistent';
+const GUIDE_CARDS = 6;
+
+export async function loadGuides(locale: Locale): Promise<GuideFeed> {
+  const [posts, categories] = await Promise.all([listPosts(locale), loadCategories(locale)]);
+  const items: GuideItem[] = [];
+  for (const post of posts) {
+    if (items.length >= GUIDE_CARDS) break;
+    const href = postHref(locale, post, categories);
+    if (!href) continue;
+    const category = findCategory(categories, post.primary_category_id);
+    items.push({ ...postCard(post), href, categoryLabel: category?.name ?? null });
+  }
+  const comparison = posts.find((post) => post.slug === COMPARISON_SLUG);
+  const comparisonHref = comparison ? postHref(locale, comparison, categories) : null;
+  return { items, comparisonHref };
 }

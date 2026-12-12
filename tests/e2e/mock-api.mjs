@@ -319,6 +319,27 @@ const HUB_PAGE = {
   seo: seoFor('ИИ-ассистент для бизнеса — AiCRAFT', DESCRIPTION, COVER),
 };
 
+const HUB_PAGE_EN = {
+  id: 132,
+  title: 'AI assistant for business',
+  slug: 'assistant-en',
+  body: [
+    'An assistant that answers customers from your knowledge base and collects leads without a developer.',
+    '## What is inside',
+    'The assistant answers from your documents, captures requests and hands difficult dialogues to an operator.',
+    '## Frequently asked questions',
+    '### Do I need a developer?',
+    'No, the scenario is assembled in the panel.',
+  ].join('\n\n'),
+  locale: 'en',
+  status: 'published',
+  published_at: '2026-01-21T10:00:00+00:00',
+  is_index: true,
+  path: '/pages/assistant-en',
+  url: null,
+  seo: seoFor('AI assistant for business — AiCRAFT', DESCRIPTION, COVER),
+};
+
 const COOKIE_PAGE = {
   id: 130,
   title: 'Политика cookie',
@@ -376,6 +397,7 @@ const COOKIE_PAGE_EN = {
 
 const PAGES = {
   [HUB_PAGE.slug]: HUB_PAGE,
+  [HUB_PAGE_EN.slug]: HUB_PAGE_EN,
   [COOKIE_PAGE.slug]: COOKIE_PAGE,
   [COOKIE_PAGE_EN.slug]: COOKIE_PAGE_EN,
 };
@@ -396,9 +418,24 @@ const CATEGORIES = [
     seo: null,
     children: [],
   },
+  {
+    id: 27,
+    name: 'Ниши',
+    name_translations: { ru: 'Ниши', en: 'Niches' },
+    slug: 'niches',
+    full_path: 'niches',
+    description: null,
+    parent_id: null,
+    position: 1,
+    is_index: true,
+    path: null,
+    url: null,
+    seo: null,
+    children: [],
+  },
 ];
 
-function makePost({ id, slug, title, blocks, publishedAt }) {
+function makePost({ id, slug, title, blocks, publishedAt, category = { id: 26, slug: 'guides' } }) {
   return {
     id,
     title,
@@ -411,11 +448,11 @@ function makePost({ id, slug, title, blocks, publishedAt }) {
     published_at: publishedAt,
     is_index: true,
     is_featured: false,
-    primary_category_id: 26,
-    path: `/posts/guides/${slug}`,
+    primary_category_id: category.id,
+    path: `/posts/${category.slug}/${slug}`,
     url: null,
     blocks,
-    categories: [26],
+    categories: [category.id],
     tags: ['telegram'],
     seo: seoFor(`${title} — AiCRAFT`, DESCRIPTION, COVER),
     cover: { id: id + 500, url: '/e2e/cover.svg', alt: title },
@@ -463,6 +500,79 @@ const POSTS = [
         id: 'section-voprosy',
         title: 'Частые вопросы',
         markdown: '### Нужна ли CRM?\n\nНет, заявки приходят в чат.\n\n### Что с потерянными заявками?\n\nКарточка сохраняется в проекте.',
+      },
+    ],
+  }),
+  makePost({
+    id: 503,
+    slug: 'baza-znaniy-ii-assistenta',
+    title: 'База знаний ИИ-ассистента',
+    publishedAt: '2026-02-07T10:00:00+00:00',
+    blocks: [
+      {
+        id: 'section-dokumenty',
+        title: 'Какие файлы подойдут',
+        markdown: 'PDF, DOCX, TXT, MD, CSV и HTML: прайс, регламент, условия работы.',
+      },
+      {
+        id: 'section-faq',
+        title: 'Частые вопросы',
+        markdown: '### Что если ответа нет в документах?\n\nСработает fallback.',
+      },
+    ],
+  }),
+  makePost({
+    id: 504,
+    slug: 'skolko-stoit-ii-assistent',
+    title: 'Сколько стоит ИИ-ассистент',
+    publishedAt: '2026-02-08T10:00:00+00:00',
+    blocks: [
+      {
+        id: 'section-oplata',
+        title: 'Из чего складывается оплата',
+        markdown: 'Подготовка документов, запуск и списание за успешные ответы.',
+      },
+      {
+        id: 'section-faq',
+        title: 'Частые вопросы',
+        markdown: '### Есть ли подписка?\n\nОплата привязана к ответам.',
+      },
+    ],
+  }),
+  makePost({
+    id: 505,
+    slug: 'bot-avtootvetchik-ili-ii-assistent',
+    title: 'Бот-автоответчик или ИИ-ассистент',
+    publishedAt: '2026-02-09T10:00:00+00:00',
+    blocks: [
+      {
+        id: 'section-tri-raznye-veshchi',
+        title: 'Три разные вещи',
+        markdown: 'Бот по кнопкам идёт по веткам, автоответчик отвечает одной фразой, ассистент читает документы.',
+      },
+      {
+        id: 'section-faq',
+        title: 'Частые вопросы',
+        markdown: '### Нужен ли программист?\n\nНет.',
+      },
+    ],
+  }),
+  makePost({
+    id: 506,
+    slug: 'ii-assistent-na-resepshene-kliniki',
+    title: 'ИИ-ассистент на ресепшене клиники',
+    publishedAt: '2026-02-10T10:00:00+00:00',
+    category: { id: 27, slug: 'niches' },
+    blocks: [
+      {
+        id: 'section-zapis',
+        title: 'Запись и подготовка',
+        markdown: 'Ассистент отвечает про услуги и подготовку к приёму, записывает на свободное время.',
+      },
+      {
+        id: 'section-faq',
+        title: 'Частые вопросы',
+        markdown: '### Даёт ли бот медицинские советы?\n\nНет, такие вопросы уходят врачу.',
       },
     ],
   }),

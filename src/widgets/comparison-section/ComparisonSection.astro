@@ -1,0 +1,92 @@
+---
+import ComparisonRow from '../../entities/comparison-row/ComparisonRow.astro';
+import ComparisonTable from '../../shared/ui/comparison-table/ComparisonTable.astro';
+import Icon from '../../shared/ui/icon/Icon.astro';
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+import { comparisonColumns, comparisonRows } from './rows';
+
+interface Props {
+  locale: Locale;
+  sourceHref?: string | null;
+  id?: string;
+}
+
+const { locale, sourceHref = null, id = 'comparison' } = Astro.props;
+
+const title = t(locale, 'hub.comparison.title');
+const columns = comparisonColumns(locale);
+const rows = comparisonRows(locale);
+---
+
+<Section id={id} tone="page" class="comparison">
+  <SectionHeading title={title} hint={t(locale, 'hub.comparison.hint')} />
+  <div class="comparison__table" data-reveal>
+    <ComparisonTable columns={columns} caption={title}>
+      {rows.map((row) => <ComparisonRow row={row} columns={columns} />)}
+    </ComparisonTable>
+  </div>
+  <div class="comparison__foot" data-reveal>
+    <p class="comparison__note">{t(locale, 'hub.comparison.note')}</p>
+    {
+      sourceHref && (
+        <a class="comparison__link" href={sourceHref} data-cta="comparison-cta">
+          {t(locale, 'hub.comparison.link')}
+          <Icon name="arrow" size={18} />
+        </a>
+      )
+    }
+  </div>
+</Section>
+
+<style>
+  .comparison__table {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .comparison__foot {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .comparison__note {
+    max-width: 56ch;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .comparison__link {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--primary);
+    font-size: var(--text-body);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .comparison__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (min-width: 48rem) {
+    .comparison__foot {
+      flex-direction: row;
+      gap: 2rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .comparison__link {
+      flex: none;
+    }
+  }
+</style>

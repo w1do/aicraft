@@ -55,3 +55,24 @@ test.describe('кадр секции демо', () => {
     });
   });
 });
+
+test.describe('кадр секции сравнения', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/collect', (route) =>
+      route.fulfill({
+        status: 202,
+        contentType: 'application/json; charset=utf-8',
+        body: JSON.stringify({ data: { accepted: true } }),
+      }),
+    );
+  });
+
+  test('снимок #comparison', async ({ page }) => {
+    await openDemo(page);
+
+    await expect(page.locator('#comparison')).toHaveScreenshot('comparison.png', {
+      animations: 'disabled',
+      caret: 'hide',
+    });
+  });
+});

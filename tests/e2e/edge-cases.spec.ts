@@ -46,11 +46,6 @@ test.describe('крайние случаи', () => {
     const channel = await request.get('/en/assistant/telegram', { maxRedirects: 0 });
     expect(channel.status()).toBe(301);
     expect(channel.headers()['location']).toBe('/assistant/telegram');
-
-    // Хаб в моке есть только в RU: EN-версия страницы тоже уводит на RU-адрес.
-    const hub = await request.get('/en/assistant', { maxRedirects: 0 });
-    expect(hub.status()).toBe(301);
-    expect(hub.headers()['location']).toBe('/assistant');
   });
 
   test('запись без SEO-полей уходит в noindex и не попадает в sitemap', async ({ page, request }) => {

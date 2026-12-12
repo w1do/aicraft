@@ -88,6 +88,9 @@ test.describe('первый экран хаба', () => {
       'demo',
       'scenarios',
       'niches',
+      'comparison',
+      'security',
+      'guides',
       'section-faq',
       'cta',
       'lead',
@@ -143,6 +146,56 @@ test.describe('сетки хаба на 390', () => {
 
       expect(tracks, selector).toHaveLength(1);
     }
+  });
+});
+
+test.describe('сравнение на 390', () => {
+  test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+
+  test('таблица превращается в карточки с подписями колонок', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const table = await page.evaluate(() => {
+      const grid = document.querySelector('#comparison table');
+      const cells = [...document.querySelectorAll('#comparison td[data-label]')];
+      return {
+        scroll: grid?.scrollWidth ?? 0,
+        client: grid?.clientWidth ?? 0,
+        labels: cells.map((cell) => cell.getAttribute('data-label') ?? ''),
+      };
+    });
+
+    expect(table.scroll).toBe(table.client);
+    expect(table.labels.length).toBeGreaterThan(0);
+    expect(table.labels.every((label) => label.trim() !== '')).toBe(true);
+  });
+});
+
+test.describe('гайды хаба', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
+
+  test('шесть карточек ведут в блог', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const hrefs = await page.evaluate(() =>
+      [...document.querySelectorAll('#guides .post-card__link')].map((link) => link.getAttribute('href') ?? ''),
+    );
+
+    expect(hrefs).toHaveLength(6);
+    expect(hrefs.every((href) => href.startsWith('/blog/'))).toBe(true);
+  });
+
+  test('без постов локали секции и ссылки из сравнения нет', async ({ page }) => {
+    await page.goto('/en/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    await expect(page.locator('#guides')).toHaveCount(0);
+    await expect(page.locator('#comparison a[href^="/blog/"]')).toHaveCount(0);
   });
 });
 

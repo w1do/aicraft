@@ -1,0 +1,60 @@
+---
+import SecurityItem from '../../entities/security-item/SecurityItem.astro';
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+import { securityItems } from './items';
+
+interface Props {
+  locale: Locale;
+  id?: string;
+}
+
+const { locale, id = 'security' } = Astro.props;
+const items = securityItems(locale);
+---
+
+<Section id={id} tone="panel" class="security">
+  <SectionHeading title={t(locale, 'hub.security.title')} hint={t(locale, 'hub.security.hint')} />
+  <ul class="security__list">
+    {
+      items.map((item) => (
+        <SecurityItem title={item.title} text={item.text} icon={item.icon} data-reveal />
+      ))
+    }
+  </ul>
+  <p class="security__note" data-reveal>{t(locale, 'hub.security.note')}</p>
+</Section>
+
+<style>
+  .security__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .security__note {
+    max-width: 62ch;
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 48rem) {
+    .security__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .security__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

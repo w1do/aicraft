@@ -1,24 +1,18 @@
 ---
-interface Row {
-  label: string;
-  values: string[];
-}
-
 interface Props {
   columns: string[];
-  rows: Row[];
   caption?: string | null;
   class?: string;
 }
 
-const { columns, rows, caption = null, class: className } = Astro.props;
-const hasRows = rows.length > 0 && columns.length > 0;
+const { columns, caption = null, class: className } = Astro.props;
+const hasColumns = columns.length > 0;
 ---
 
 {
-  hasRows && (
-    <div class:list={['-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)]', className]}>
-      <table class="comparison-table">
+  hasColumns && (
+    <div class:list={['comparison-table', className]}>
+      <table class="comparison-table__grid">
         {caption && <caption class="comparison-table__caption">{caption}</caption>}
         <thead>
           <tr>
@@ -30,17 +24,8 @@ const hasRows = rows.length > 0 && columns.length > 0;
             ))}
           </tr>
         </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr>
-              <th scope="row" class="comparison-table__label">
-                {row.label}
-              </th>
-              {row.values.map((value) => (
-                <td class="comparison-table__cell">{value}</td>
-              ))}
-            </tr>
-          ))}
+        <tbody class="comparison-table__body">
+          <slot />
         </tbody>
       </table>
     </div>
@@ -48,45 +33,133 @@ const hasRows = rows.length > 0 && columns.length > 0;
 }
 
 <style>
-  .comparison-table {
+  .comparison-table__caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .comparison-table__grid {
     width: 100%;
-    min-width: 40rem;
     border-collapse: collapse;
     color: var(--ink);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
   }
 
-  .comparison-table__caption {
-    padding-bottom: 1rem;
-    color: var(--ink-muted);
-    text-align: left;
-  }
-
   .comparison-table__head,
-  .comparison-table__label,
-  .comparison-table__cell {
+  .comparison-table__corner,
+  .comparison-table__grid :global(.comparison-row__criterion),
+  .comparison-table__grid :global(.comparison-row__value) {
     padding: 1rem 1.25rem;
     border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
   }
 
-  .comparison-table__corner {
-    border-bottom: 1px solid var(--line);
-  }
-
   .comparison-table__head {
-    font-weight: 600;
     color: var(--ink-muted);
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
 
-  .comparison-table__label {
+  .comparison-table__head:nth-child(2) {
+    color: var(--ink);
+    background-color: var(--tint);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+
+  .comparison-table__grid :global(.comparison-row__criterion) {
+    width: 22%;
+    color: var(--ink);
     font-weight: 500;
   }
 
-  .comparison-table__cell {
+  .comparison-table__grid :global(.comparison-row__value) {
     color: var(--ink-soft);
     text-wrap: pretty;
+  }
+
+  .comparison-table__grid :global(.comparison-row__value:first-of-type) {
+    color: var(--ink);
+    font-weight: 500;
+    background-color: var(--tint);
+  }
+
+  .comparison-table__body :global(.comparison-row:last-child .comparison-row__criterion),
+  .comparison-table__body :global(.comparison-row:last-child .comparison-row__value) {
+    border-bottom: none;
+  }
+
+  .comparison-table__body :global(.comparison-row:last-child .comparison-row__value:first-of-type) {
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+
+  @media (max-width: 47.999rem) {
+    .comparison-table__grid {
+      display: block;
+    }
+
+    .comparison-table__grid thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .comparison-table__body {
+      display: grid;
+      gap: var(--grid-gap);
+    }
+
+    .comparison-table__body :global(.comparison-row) {
+      display: grid;
+      gap: 0.5rem;
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background-color: var(--paper);
+    }
+
+    .comparison-table__body :global(.comparison-row__criterion),
+    .comparison-table__body :global(.comparison-row__value) {
+      display: grid;
+      gap: 0.2rem;
+      width: auto;
+      padding: 0;
+      border-bottom: none;
+    }
+
+    .comparison-table__body :global(.comparison-row__criterion) {
+      margin-bottom: 0.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-muted);
+      font-size: var(--text-small);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .comparison-table__body :global(.comparison-row__value) {
+      color: var(--ink);
+    }
+
+    .comparison-table__body :global(.comparison-row__value::before) {
+      content: attr(data-label);
+      color: var(--ink-muted);
+      font-size: var(--text-small);
+      font-weight: 500;
+    }
+
+    .comparison-table__body :global(.comparison-row__value:first-of-type) {
+      padding-left: 0.75rem;
+      background-color: transparent;
+      border-left: 2px solid var(--primary);
+    }
   }
 </style>

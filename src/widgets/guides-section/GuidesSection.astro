@@ -1,0 +1,75 @@
+---
+import PostCard from '../../entities/post-card/PostCard.astro';
+import type { PostCardItem } from '../../entities/post-card/types';
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+
+interface Props {
+  locale: Locale;
+  items: PostCardItem[];
+  id?: string;
+}
+
+const { locale, items, id = 'guides' } = Astro.props;
+
+const dateFormat = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'ru-RU', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const dateLabel = (value?: string | null): string => {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : dateFormat.format(date);
+};
+---
+
+{
+  items.length > 0 && (
+    <Section id={id} tone="page" class="guides">
+      <SectionHeading title={t(locale, 'hub.guides.title')} hint={t(locale, 'hub.guides.hint')} />
+      <ul class="guides__grid">
+        {items.map((item) => (
+          <li class="guides__item" data-reveal>
+            <PostCard
+              card={item}
+              dateLabel={dateLabel(item.publishedAt)}
+              heading="h3"
+              linkAttrs={{ 'data-cta': `guide-card-${item.slug}` }}
+            />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+<style>
+  .guides__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guides__item {
+    display: flex;
+  }
+
+  @media (min-width: 48rem) {
+    .guides__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .guides__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

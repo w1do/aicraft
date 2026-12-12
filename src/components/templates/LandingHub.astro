@@ -1,20 +1,24 @@
 ---
 import ChannelsSection from '../../widgets/channels-section/ChannelsSection.astro';
+import ComparisonSection from '../../widgets/comparison-section/ComparisonSection.astro';
 import CtaStrip from '../../widgets/cta-section/CtaStrip.astro';
 import DemoSection from '../../widgets/demo-section/DemoSection.astro';
 import Faq from '../../widgets/faq-section/Faq.astro';
 import FeaturesSection from '../../widgets/features-section/FeaturesSection.astro';
+import GuidesSection from '../../widgets/guides-section/GuidesSection.astro';
 import Hero from '../../widgets/hero-section/Hero.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import NichesSection from '../../widgets/niches-section/NichesSection.astro';
 import ProblemSection from '../../widgets/problem-section/ProblemSection.astro';
 import Prose from '../../shared/ui/prose/Prose.astro';
 import ScenariosSection from '../../widgets/scenarios-section/ScenariosSection.astro';
+import SecuritySection from '../../widgets/security-section/SecuritySection.astro';
 import StatsSection from '../../widgets/stats-section/StatsSection.astro';
 import StepsSection from '../../widgets/steps-section/StepsSection.astro';
 import type { ChannelCardItem } from '../../entities/channel/types';
 import type { ComboCardItem } from '../../entities/combo/types';
 import type { NicheCardItem } from '../../entities/niche/types';
+import type { PostCardItem } from '../../entities/post-card/types';
 import { t } from '../../lib/dictionary';
 import type { FeatureCard, LandingContent, Locale, ProblemItem } from '../../lib/slots';
 import type { CatalogCounts } from '../../widgets/stats-section/counters';
@@ -25,12 +29,25 @@ interface Props {
   channels: ChannelCardItem[];
   combos: ComboCardItem[];
   features: Array<FeatureCard & { href: string }>;
+  guides: PostCardItem[];
   niches: NicheCardItem[];
   problems: ProblemItem[];
+  comparisonHref?: string | null;
   counts: CatalogCounts;
 }
 
-const { locale, content, channels, combos, features, niches, problems, counts } = Astro.props;
+const {
+  locale,
+  content,
+  channels,
+  combos,
+  features,
+  guides,
+  niches,
+  problems,
+  comparisonHref = null,
+  counts,
+} = Astro.props;
 const source = 'hub';
 // Чипсы prompt card — только данные CMS: каналы и ниши хаба, без придуманных пунктов.
 const channelChoices = channels.map((card) => ({ value: card.slug, label: card.title }));
@@ -67,6 +84,12 @@ const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title
 <ScenariosSection locale={locale} items={combos} niches={niches} />
 
 <NichesSection locale={locale} items={niches} ctaText={content.ctaText} />
+
+<ComparisonSection locale={locale} sourceHref={comparisonHref} />
+
+<SecuritySection locale={locale} />
+
+<GuidesSection locale={locale} items={guides} />
 
 <Prose markdown={content.body} />
 

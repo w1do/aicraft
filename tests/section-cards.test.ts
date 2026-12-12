@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { entry } from './seo-fixtures';
 import { channelCards, comboCards, featureCards, nicheCards } from '../src/lib/slots';
 import { channelBadge, channelSpan } from '../src/widgets/channels-section/cards';
+import { comparisonColumns, comparisonRows } from '../src/widgets/comparison-section/rows';
 import { featureIcon } from '../src/widgets/features-section/icons';
 import { nicheIcon } from '../src/widgets/niches-section/icons';
+import { securityItems } from '../src/widgets/security-section/items';
 import { comboTabs } from '../src/widgets/scenarios-section/groups';
 import { stepCards } from '../src/widgets/steps-section/steps';
 
@@ -234,5 +236,50 @@ describe('карточки ниш', () => {
     expect(nicheIcon('new-niche', 'law')).toBe('scales');
     expect(nicheIcon('new-niche', 'unknown')).toBe('channel');
     expect(nicheIcon('new-niche', null)).toBe('channel');
+  });
+});
+
+describe('сравнение подходов', () => {
+  it('четыре колонки и столько же значений в каждой строке', () => {
+    for (const locale of ['ru', 'en'] as const) {
+      const columns = comparisonColumns(locale);
+
+      expect(columns).toHaveLength(4);
+      for (const row of comparisonRows(locale)) {
+        expect(row.values, row.criterion).toHaveLength(columns.length);
+        expect(row.criterion.trim()).not.toBe('');
+      }
+    }
+  });
+
+  it('ни одной цифры без источника', () => {
+    for (const locale of ['ru', 'en'] as const) {
+      for (const row of comparisonRows(locale)) {
+        for (const value of row.values) {
+          expect(value, `${locale} ${row.criterion}`).not.toMatch(/\d/);
+        }
+      }
+    }
+  });
+});
+
+describe('правила безопасности', () => {
+  it('четыре правила с иконками из набора', () => {
+    for (const locale of ['ru', 'en'] as const) {
+      const items = securityItems(locale);
+
+      expect(items).toHaveLength(4);
+      expect(new Set(items.map((item) => item.icon)).size).toBe(4);
+      for (const item of items) {
+        expect(item.title.trim()).not.toBe('');
+        expect(item.text.trim()).not.toBe('');
+      }
+    }
+  });
+
+  it('не обещает сертификаций, аудитов и хранения персональных данных', () => {
+    for (const item of securityItems('ru')) {
+      expect(item.text).not.toMatch(/сертифик|аудит|152-ФЗ|шифр/i);
+    }
   });
 });

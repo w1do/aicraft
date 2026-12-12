@@ -546,6 +546,9 @@ export type SectionName =
   | 'features'
   | 'demo'
   | 'scenarios'
+  | 'comparison'
+  | 'security'
+  | 'guides'
   | 'steps'
   | 'pricing'
   | 'faq'
@@ -598,6 +601,9 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
       fields: ['collection:combos', 'collection:niches'],
     },
     { section: 'niches', component: 'widgets/niches-section/NichesSection', fields: ['collection:niches'] },
+    { section: 'comparison', component: 'widgets/comparison-section/ComparisonSection', fields: [] },
+    { section: 'security', component: 'widgets/security-section/SecuritySection', fields: [] },
+    { section: 'guides', component: 'widgets/guides-section/GuidesSection', fields: ['posts'] },
     { section: 'body', component: 'shared/ui/prose/Prose', fields: ['body'] },
     { section: 'faq', component: 'widgets/faq-section/Faq', fields: ['body#faq'] },
     { section: 'cta', component: 'widgets/cta-section/CtaStrip', fields: ['body#cta_text'] },

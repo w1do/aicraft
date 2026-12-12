@@ -169,6 +169,38 @@ describe('analytics', () => {
     stop();
   });
 
+  it('клик по карточке гайда считается как card_click секции guides', () => {
+    document.body.innerHTML =
+      '<section id="guides"><ul><li><a data-cta="guide-card-skolko-stoit-ii-assistent" href="/blog/guides/skolko-stoit-ii-assistent">Стоимость</a></li></ul></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    const link = document.querySelector('a') as HTMLAnchorElement;
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+    const clicked = byName(send, ANALYTICS_GOALS.cardClick);
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0]?.props).toMatchObject({ section: 'guides', slug: 'skolko-stoit-ii-assistent' });
+    stop();
+  });
+
+  it('ссылка из сравнения уходит как cta_click_section с секцией comparison', () => {
+    document.body.innerHTML =
+      '<section id="comparison"><p>Сравнение</p><a data-cta="comparison-cta" href="/blog/guides/bot-avtootvetchik-ili-ii-assistent">Разбор</a></section>';
+    const send = vi.fn<(events: CollectEvent[]) => void>();
+    const stop = initAnalytics({ document, send, sessionId: 's-test', location: { pathname: '/assistant' } });
+
+    const link = document.querySelector('a') as HTMLAnchorElement;
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+    const clicked = byName(send, ANALYTICS_GOALS.ctaClickSection);
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0]?.props).toMatchObject({ section: 'comparison' });
+    stop();
+  });
+
   it('открытие вопроса FAQ считается по toggle', () => {
     document.body.innerHTML = '<details><summary>Сколько стоит?</summary><p>Отвечаем после брифа</p></details>';
     const send = vi.fn<(events: CollectEvent[]) => void>();
