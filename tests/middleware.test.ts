@@ -1,17 +1,26 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../src/lib/api/errors';
 
 vi.mock('astro:middleware', () => ({ defineMiddleware: (handler: unknown) => handler }));
 
 const { onRequest } = await import('../src/middleware');
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 type Context = Parameters<typeof onRequest>[0];
 type Next = Parameters<typeof onRequest>[1];
 
-function context(path: string, method = 'GET', origin = 'https://landing.test'): Context {
+function context(
+  path: string,
+  method = 'GET',
+  origin = 'https://landing.test',
+  headers: Record<string, string> = {},
+): Context {
   return {
     url: new URL(`${origin}${path}`),
-    request: new Request(`${origin}${path}`, { method }),
+    request: new Request(`${origin}${path}`, { method, headers }),
     rewrite: vi.fn(async () => new Response('<html>503 page</html>', { headers: { 'Content-Type': 'text/html' } })),
   } as unknown as Context;
 }
@@ -72,7 +81,9 @@ describe('middleware: HTML-кеш', () => {
   it('на http cookie атрибуции ставится без Secure', async () => {
     const response = httpResponse(
       await onRequest(
-        context('/assistant-utm-http?utm_source=site', 'GET', 'http://127.0.0.1:4630'),
+        context('/assistant-utm-http?utm_source=site', 'GET', 'http://127.0.0.1:4630', {
+          host: '127.0.0.1:4630',
+        }),
         nextReturning(htmlResponse()),
       ),
     );
@@ -80,6 +91,39 @@ describe('middleware: HTML-кеш', () => {
 
     expect(cookie).toContain('aicraft_attribution=');
     expect(cookie).not.toContain('Secure');
+  });
+
+  it('за TLS-прокси Secure ставится по x-forwarded-proto', async () => {
+    const response = httpResponse(
+      await onRequest(
+        context('/assistant-utm-proxy?utm_source=site', 'GET', 'http://127.0.0.1:4630', {
+          host: 'aicraft.agency',
+          'x-forwarded-proto': 'https',
+        }),
+        nextReturning(htmlResponse()),
+      ),
+    );
+
+    expect(response.headers.get('Set-Cookie') ?? '').toContain('Secure');
+  });
+
+  it('публичный SITE по https уводит Secure и без заголовка прокси', async () => {
+    vi.stubEnv('SITE', 'https://aicraft.agency');
+    const response = httpResponse(
+      await onRequest(
+        context('/assistant-utm-site?utm_source=site', 'GET', 'http://127.0.0.1:4630', { host: 'aicraft.agency' }),
+        nextReturning(htmlResponse()),
+      ),
+    );
+    const localhost = httpResponse(
+      await onRequest(
+        context('/assistant-utm-local?utm_source=site', 'GET', 'http://127.0.0.1:4630', { host: '127.0.0.1:4630' }),
+        nextReturning(htmlResponse()),
+      ),
+    );
+
+    expect(response.headers.get('Set-Cookie') ?? '').toContain('Secure');
+    expect(localhost.headers.get('Set-Cookie') ?? '').not.toContain('Secure');
   });
 });
 

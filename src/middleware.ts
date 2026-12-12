@@ -8,6 +8,7 @@ const ATTRIBUTION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 const ERROR_PAGE_PATH = '/503';
 const HEALTH_PATH = '/healthz';
 const DEFAULT_RETRY_AFTER_SECONDS = 30;
+const LOOPBACK_HOST = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/i;
 
 function isNoStore(response: Response): boolean {
   return /(?:^|[\s,])no-store(?:[\s,]|$)/i.test(response.headers.get('cache-control') ?? '');
@@ -26,10 +27,20 @@ function htmlHeaders(source?: Headers): Headers {
 function captureAttribution(context: APIContext, response: Response): Response {
   const value = attributionFromUrl(context.url);
   if (!value) return response;
-  const secure = context.url.protocol === 'https:' ? '; Secure' : '';
+  const secure = secureCookie(context);
   const cookie = `${ATTRIBUTION_COOKIE}=${encodeURIComponent(value)}; Path=/; Max-Age=${ATTRIBUTION_MAX_AGE_SECONDS}; HttpOnly; SameSite=Lax${secure}`;
   response.headers.append('Set-Cookie', cookie);
   return response;
+}
+
+function secureCookie(context: APIContext): string {
+  if (context.url.protocol === 'https:') return '; Secure';
+  const forwarded = context.request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  if (forwarded?.startsWith('https')) return '; Secure';
+  const site: unknown = import.meta.env.SITE;
+  const host = context.request.headers.get('host')?.trim() ?? '';
+  const publicSite = typeof site === 'string' && site.startsWith('https:');
+  return publicSite && !LOOPBACK_HOST.test(host) ? '; Secure' : '';
 }
 
 /** 503 без stale-кеша: отдаём собственную страницу, Retry-After и no-store, trace_id не показываем. */
