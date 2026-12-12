@@ -28,21 +28,16 @@ rag project_id:08121377-84f4-4b17-8b41-ba33574059e7 — база знаний п
 | Программирование/backend/cms | 3 | обязательно: наполнение через MCP CMS |
 | Программирование/backend/cms/Люблю | 3 | обязательно: наполнение через MCP CMS |
 | Программирование/backend/python | 7 | когда нужен микросервис или MCP проекта |
-| Программирование/backend/python/Люблю | 6 | когда нужен микросервис или MCP проекта |
-| Программирование/backend/python/Не люблю | 1 | когда нужен микросервис или MCP проекта |
 | Проекты | 59 | по проекту задачи |
 | Проекты/research-panel | 2 | обязательно: семантика лендинга |
 | Проекты/research-panel/Люблю | 2 | обязательно: семантика лендинга |
 | Проекты/SaaS | 57 | только для кабинета/SaaS, не для лендинга |
-| Проекты/SaaS/Люблю | 41 | только для кабинета/SaaS, не для лендинга |
-| Проекты/SaaS/Не люблю | 16 | только для кабинета/SaaS, не для лендинга |
 | Агенты | 11 | как работает сам агент |
 | Агенты/Люблю | 6 | как работает сам агент |
 | Агенты/Не люблю | 5 | как работает сам агент |
 | Разное | 1 | обязательно: тексты README, docs, коммитов, UI |
 | Разное/Не люблю | 1 | то же |
 | Деплой и CI | 12 | выкат и CI |
-| Деплой и CI/Люблю | 12 | выкат и CI |
 
 Вызовы:
 
@@ -64,14 +59,29 @@ rag project_id:08121377-84f4-4b17-8b41-ba33574059e7 — база знаний п
 - Проверки из корня: `pnpm build` (нужен `SITE_URL`), `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm test:visual` / `pnpm test:visual:update`, `pnpm check:islands`, `pnpm lhci`; сборки и браузерные проверки — только последовательно под `flock /tmp/aicraft-e2e.lock` (общий `dist`).
 - Порты `127.0.0.1:4321` и `127.0.0.1:4380` чужие — не трогать. Env: `.env` / `.env.example` (`BACKEND_API`, `BACKEND_API_KEY`, `SITE_URL`, `PANEL_URL`).
 
+## Расхождения правил с текущим кодом
+
+Проверено 2026-12-12 по рабочему дереву; код не менялся.
+
+- Корневые документы: `README.md` есть, `ARCHITECTURE.md` есть; `STRUCTURE.md`, `MAP.md` — нет; папки `docs/` нет, значит нет `docs/sitemap.md`, `docs/seo/`, `docs/landing/assets-manifest.md`. Расходится с 495025a6, beb61af6, c33906e3, 40e36032, a62905eb.
+- Ассеты: папки `public/assets/` нет (в `public/` только `e2e/`, `fonts/`, `favicon.svg`, `apple-touch-icon.png`) — правило a62905eb/c778af2a о локальных ассетах и манифесте сейчас не выполняется.
+- Lighthouse: в `scripts/lighthouse.mjs` фактические пороги `performance ≥0.85`, `accessibility ≥0.95`, `seo ≥0.95`, `CLS ≤0.05`; категории только performance/accessibility/seo — best-practices не меряется; проверяются 3 URL (`/assistant`, `/assistant/telegram`, пост) по одному прогону, не 3 прогона; LCP и TBT не ассертятся. Расходится с 91fed30b (perf ≥0.9, bp ≥0.95, seo = 1, LCP ≤2.5 с, CLS ≤0.1, TBT ≤200 мс, 3 прогона) и мягче 43764456.
+- Зависимости: `@tanstack/react-query ^5.108.7` есть; shadcn/ui нет (нет radix-ui, class-variance-authority, components.json); eslint/prettier/biome нет. Расходится с dd72fd04 (shadcn/ui + Tailwind) и 43764456 (lint-гейт).
+- Структура `src/`: `components/{ui,blocks,islands,templates,seo}`, `lib/{api,client,content,seo,server}`, `layouts`, `pages`; FSD-папок `shared/entities/features/widgets` нет. Расходится с 8b847b54 и 867aa0ff (FSD, ≥50 компонентов по FSD).
+- Визуальный язык: правило 9e29dbe0 требует premium dark technology, а действует светлый corporate-product по change `openspec/redesign-salebot-chatbot` (задача #60): поле #F1F5F9, белые панели, акцент #1A53C6, тёплый #FDB954 — только микроакцент. До решения владельца действует #60.
+- Заголовки секций: в `src/lib/slots.ts` подписи интерфейса и заголовки по умолчанию лежат в словаре `UI` (`uiText`, строка 208) и `CTA_FALLBACK` (строка 61) — часть текстов захардкожена вопреки ef18505e (контент только из CMS).
+- Секции главной: на странице сейчас 8 секций, в реестре `TEMPLATE_SECTIONS.hub` — 9 позиций (секция без данных не рендерится); запрос владельца — минимум 15 SEO-секций, план не утверждён. Тест `tests/templates-slots.test.ts` фиксирует порядок реестра, но не сверяет его с разметкой `LandingHub.astro` — паритет держится руками.
+- research-panel: ключ SerpAPI невалиден (мониторинговый прогон 448 — partial), новых прогонов не запускаем, работаем по кешу прошлых прогонов и брифов (правило 88071ad6).
+- Комментарии и следы агента: правила d80d605a, 64eef12c, 382339f0 обязательны для новых проектов, в этом репозитории — для нового и изменённого кода. Сейчас в 139 из 173 отслеживаемых файлов `src/`, `scripts/`, `tests/` около 1338 строк-комментариев; сообщения коммитов ветки ссылаются на «этап N openspec redesign-salebot-chatbot» (расходится с c48e30b2); в git лежат `openspec/`, `AGENTS.md`, `.memory/.gitignore`, `.memory/mcp.example.json`, `.memory/annotations.json` (расходится с f5a337b5). Трейлеров `Co-Authored-By` и упоминаний ИИ в сообщениях коммитов нет, автор всех коммитов — владелец. Чистка кода, переписывание истории и вынос служебных файлов — только по решению владельца.
+
 ## Правила
 
 ### Frontends/Люблю (4)
 
-- **[жёстко]** Кабинет и приложение за логином — Next.js (App Router) + React + TypeScript strict + TanStack Query для серверного состояния + shadcn/ui; авторизация посетителя — через `/api/v1/auth` ядра backend.w1do.ru; Astro для кабинета не берём; так: `apps/cabinet` на Next.js с `useQuery(['subscriptions'])` через `@cms/api-client.withVisitor(token)`; не так: кабинет на Astro с самописным fetch в useEffect и состоянием в useState (id: 7154999b-c48c-42a3-bba2-f484827bd2f6)
+- **[жёстко]** Кабинет за логином — Next.js App Router, React, TS strict, TanStack Query, shadcn/ui, авторизация через `/api/v1/auth` ядра; не для лендинга (id: 7154999b-c48c-42a3-bba2-f484827bd2f6)
 - **[по умолчанию]** Проверка проекта — каждый проект проверяется на ошибки и code style; FSD обязательна; компоненты лежат по своим папкам и постоянно переиспользуются; все конфиги — в настройках ts (id: 8b847b54-9f36-4af8-ad88-c1e9c43891f4)
 - **[по умолчанию]** Единый визуальный язык — каждый кадр поддерживает единый premium dark technology visual language (id: 9e29dbe0-c3b3-4200-8d9e-1f4dd59af84f)
-- **[по умолчанию]** Навигация панели (project: assistent) — подписанные сворачиваемые группы: у каждого модуля свой раскрывающийся пункт в сайдбаре; не узкий плоский список и не длинная полоса вкладок с горизонтальным скроллом; почему: «ты просто натыкал все в узкое меню, что вообще не удобно» (id: c2f8b39d-fa85-4b2d-b9f6-1b8b34533489)
+- **[по умолчанию]** Навигация панели (project: assistent) — подписанные сворачиваемые группы модулей в сайдбаре; не для лендинга (id: c2f8b39d-fa85-4b2d-b9f6-1b8b34533489)
 
 ### Frontends/Landing/Люблю (46)
 
@@ -142,7 +152,7 @@ rag project_id:08121377-84f4-4b17-8b41-ba33574059e7 — база знаний п
 - **[жёстко]** Обязательный набор в корне — README.md, ARCHITECTURE.md, STRUCTURE.md, MAP.md и docs/ с тематическими файлами; создаётся первым коммитом и ведётся всю жизнь проекта; почему: агент и человек ориентируются по одним и тем же файлам; так: новый лендинг — README.md, ARCHITECTURE.md, STRUCTURE.md, MAP.md, `docs/seo/`, `docs/landing/`, `docs/sitemap.md` в первом коммите; не так: в корне только README от create-astro (id: 495025a6-afd2-48f0-8310-ce2d70e36fec)
 - **[по умолчанию]** docs/ по темам, а не одним файлом — каждый файл — одна тема, README и MAP ссылаются на каждый файл docs/; так: `docs/sitemap.md`, `docs/seo/` (карта ключей, run_id, брифы), `docs/mcp.md`, `docs/api.md`, `docs/deploy.md`, `docs/env.md`, `docs/landing/` (компоненты, `assets-manifest.md`); не так: один `docs/NOTES.md` на 3000 строк (id: beb61af6-24d0-480b-8c9d-66953d1e8d66)
 - **[жёстко]** Чёткие роли корневых документов — README: что это, быстрый старт, команды; ARCHITECTURE: сервисы, потоки данных, БД, переменные окружения, деплой; STRUCTURE: дерево папок с назначением; MAP: фича → модуль → файлы, точки входа, MCP-инструменты; так: MAP.md «Заявки → src/features/lead-form/ → POST /api/v1/leads; MCP leads_list»; не так: документы пересказывают одно и то же (id: c33906e3-b234-4f08-ba18-3d80bf45f854)
-- **[жёстко]** Функционал, которого нет в ядре backend.w1do.ru, — отдельный микросервис в монорепе: Python 3.12+, FastAPI, SQLAlchemy 2.0 async + asyncpg, Pydantic v2 + pydantic-settings, PostgreSQL (своя база на сервис), Alembic, asyncio без блокирующих вызовов; так: `services/price-parser` на FastAPI публикует результат в коллекцию CMS через API ядра; не так: своя таблица users и логин в микросервисе вместо `/api/v1/auth` ядра (id: d1acdb23-64c5-4e2a-8417-d81ca43ef99c)
+- **[жёстко]** Микросервис на Python — функционал вне ядра backend.w1do.ru живёт отдельным сервисом в монорепе: FastAPI, SQLAlchemy 2.0 async, Pydantic v2, PostgreSQL, Alembic (id: d1acdb23-64c5-4e2a-8417-d81ca43ef99c)
 
 ### Программирование/Код/Люблю (4)
 
@@ -164,20 +174,20 @@ rag project_id:08121377-84f4-4b17-8b41-ba33574059e7 — база знаний п
 
 ### Программирование/backend/python/Люблю (6)
 
-- **[по умолчанию]** Обвязка Python-микросервиса (applies_to: docker) — uv с lock-файлом, ruff, mypy --strict, pytest + pytest-asyncio + `httpx.AsyncClient`, structlog (JSON-логи), httpx и tenacity для вызовов ядра, arq или taskiq на Redis для фоновых задач, `/health` и `/ready`, multi-stage Dockerfile на slim, конфиг только из env; так: `uv sync && ruff check && mypy --strict && pytest -q` зелёные в CI до сборки образа; не так: requirements.txt без версий, print вместо логов, requests в async-коде (id: 3176fb27-673c-4f47-a90f-21f137815d41)
-- **[жёстко]** MCP-first (applies_to: astro) — каждый новый проект с первого коммита закладывает Python MCP-сервер как главную часть; доменная логика в сервисном слое, MCP-инструменты и REST — два тонких адаптера над ним; каждая функция доступна агенту инструментом MCP; так: `services/orders.py` → `tools/orders.py` (`orders_list`, `orders_show`, `orders_create`, `orders_update`, `orders_cancel`) и `api/orders.py` вызывают один OrderService; не так: MCP прикручен в конце и умеет только читать (id: 38c0c38b-dc28-4b7d-bd3c-fe1f873a7895)
-- **[жёстко]** Безопасность MCP-сервера проекта — Streamable HTTP за `/mcp`, ключ агента с правами по scope, каждое изменение — в audit_log (actor=agent), удаление и опасные действия только с `confirm: true`, создание с `idempotency_key`, списки с курсорной пагинацией, на каждый инструмент — pytest-тест через MCP-клиент; так: ключ со scope `orders.view` видит `orders_list`, `orders_update` скрыт; не так: MCP без авторизации на открытом порту (id: 663f0733-b236-4dc5-8a7c-8c6f1724816f)
-- **[жёстко]** Контракт MCP-инструментов — первый инструмент `capabilities` (что доступно ключу, что скрыто и почему); аргументы — Pydantic-схемы с описаниями на русском; ошибки code+message+details (`validation_failed`, `not_found`, `confirmation_required`); так: `orders_cancel` без confirm → `confirmation_required`, повтор `orders_create` с тем же `idempotency_key` не создаёт дубль; не так: `delete_all` без подтверждения, ошибка строкой Traceback (id: 756fc916-8946-4c13-86c8-9566b218113d)
-- **[жёстко]** Фича готова, только когда у неё есть MCP-инструмент, тест `tools/call` и строка в MCP.md; так: «экспорт отчёта» закрыт — ReportService, `reports_export` в MCP, тест, MCP.md; не так: экспорт только кнопкой в кабинете (id: 99197c82-5ada-424b-8ec1-a1f98ae8a82f)
-- **[жёстко]** Связь микросервиса с ядром backend.w1do.ru — вызовы ядра через `@cms/api-client` или httpx с ключом secret только с сервера; межсервисные ручки `/internal/*` под `SERVICE_TOKEN`; так: ответ ошибки `{"error":{"code":"validation_failed",…,"trace_id":…}}`; не так: secret-ключ в браузерном бандле, `/internal/*` без токена, свой формат `{"msg": "…"}` (id: f8689623-1ddd-4048-a433-f92923f4acb1)
+- **[по умолчанию]** Обвязка Python-микросервиса — uv с lock-файлом, ruff, mypy --strict, pytest + pytest-asyncio, structlog, httpx + tenacity, arq или taskiq на Redis, `/health` и `/ready`, multi-stage Dockerfile, конфиг из env (id: 3176fb27-673c-4f47-a90f-21f137815d41)
+- **[жёстко]** MCP-first — Python MCP-сервер с первого коммита: доменная логика в сервисном слое, MCP-инструменты и REST — тонкие адаптеры над ней (id: 38c0c38b-dc28-4b7d-bd3c-fe1f873a7895)
+- **[жёстко]** Безопасность MCP-сервера проекта — Streamable HTTP за `/mcp`, ключ агента со scope, audit_log, `confirm` на опасное, `idempotency_key`, пагинация, pytest на каждый инструмент (id: 663f0733-b236-4dc5-8a7c-8c6f1724816f)
+- **[жёстко]** Контракт MCP-инструментов — первый `capabilities`; аргументы — Pydantic-схемы с русскими описаниями; ошибки code+message+details (id: 756fc916-8946-4c13-86c8-9566b218113d)
+- **[жёстко]** Фича готова — когда у неё есть MCP-инструмент, тест `tools/call` и строка в MCP.md (id: 99197c82-5ada-424b-8ec1-a1f98ae8a82f)
+- **[жёстко]** Связь микросервиса с ядром — вызовы через `@cms/api-client` или httpx с secret только с сервера, `/internal/*` под `SERVICE_TOKEN` (id: f8689623-1ddd-4048-a433-f92923f4acb1)
 
 ### Программирование/backend/python/Не люблю (1)
 
-- **[жёстко]** MCP проекта — второсортная обёртка: инструменты дублируют логику мимо сервисного слоя, покрывают только чтение, отстают от REST, без описаний и подсказок; так: PR «скидки» = DiscountService + `tools/discounts.py` + тест `tools/call` + строка в MCP.md; не так: скидки есть в REST и админке, агент о них не знает (id: b5ae9d79-60fe-4940-93eb-ea09136ab527)
+- **[жёстко]** MCP проекта — второсортная обёртка: инструменты дублируют сервисный слой, умеют только чтение, отстают от REST, без описаний (id: b5ae9d79-60fe-4940-93eb-ea09136ab527)
 
 ### Проекты/research-panel/Люблю (2)
 
-- **[жёстко]** Каждый лендинг под семантику из research-panel — до дизайна и вёрстки проект в панели, затем функции анализа и подготовки контента; так: прогон → кластер 40 ключей → бриф landing → H2 под подкластеры, FAQ из related; не так: сверстать по ощущениям и потом «добавить SEO» (id: 3bca5f74-d60a-4f6a-ba05-8e1fd4888543)
+- **[жёстко]** Каждый лендинг под семантику из research-panel — то же, что f8395a8e, плюс `list_keyword_clusters`, `list_keyword_gaps` и бриф `page_type=landing` (id: 3bca5f74-d60a-4f6a-ba05-8e1fd4888543)
 - **[жёстко]** Проверять работу прогонов и автопоиска конкурентов — работа не останавливается из-за отказа одного провайдера, ищем альтернативу в Keys.so и SerpAPI; почему: «если semrush не работает нужно чтобы продолжало работать на keyso» (id: 4a39e611-0d74-493c-b80a-8d41e8e57515)
 
 ### Агенты/Не люблю — авторство кода (2 из 5)
@@ -188,18 +198,3 @@ rag project_id:08121377-84f4-4b17-8b41-ba33574059e7 — база знаний п
 ### Разное/Не люблю (1)
 
 - **[жёстко]** Нейрослоп в текстах проекта — README, docs, коммиты, PR, подписи UI, тексты ошибок и логов: без эмодзи-заголовков и списков, стены бейджей, оглавления у файла на 30 строк, разделов «Overview»/«Conclusion»/«Summary» ради формы, жирного через слово; без оборотов «Конечно!», «Отличный вопрос», «Давайте разберёмся», «Важно отметить», «В современном мире», «Надеюсь, это поможет», «Let's dive in»; без слов comprehensive, robust, seamless, leverage, delve, elevate, unlock, «бесшовный», «раскройте потенциал», «революционный», «инновационный», «идеальное решение»; без конструкций «не просто X, а Y», троек однородных подряд, одинаковых зачинов и итогового абзаца-повтора; коротко, конкретно, голосом команды, с фактами, командами и путями; так: «Лендинг AiCraft на Astro 6. Запуск: `pnpm i && pnpm dev`. Переменные — в `.env.example`.»; не так: «## Overview. Добро пожаловать! Этот comprehensive проект — не просто лендинг, а мощное и бесшовное решение…» (id: 7231f522-4963-4866-8631-acf06f83afea)
-
-## Расхождения правил с текущим кодом
-
-Проверено 2026-12-12 по рабочему дереву; код не менялся.
-
-- Корневые документы: `README.md` есть, `ARCHITECTURE.md` есть; `STRUCTURE.md`, `MAP.md` — нет; папки `docs/` нет, значит нет `docs/sitemap.md`, `docs/seo/`, `docs/landing/assets-manifest.md`. Расходится с 495025a6, beb61af6, c33906e3, 40e36032, a62905eb.
-- Ассеты: папки `public/assets/` нет (в `public/` только `e2e/`, `fonts/`, `favicon.svg`, `apple-touch-icon.png`) — правило a62905eb/c778af2a о локальных ассетах и манифесте сейчас не выполняется.
-- Lighthouse: в `scripts/lighthouse.mjs` фактические пороги `performance ≥0.85`, `accessibility ≥0.95`, `seo ≥0.95`, `CLS ≤0.05`; категории только performance/accessibility/seo — best-practices не меряется; проверяются 3 URL (`/assistant`, `/assistant/telegram`, пост) по одному прогону, не 3 прогона; LCP и TBT не ассертятся. Расходится с 91fed30b (perf ≥0.9, bp ≥0.95, seo = 1, LCP ≤2.5 с, CLS ≤0.1, TBT ≤200 мс, 3 прогона) и мягче 43764456.
-- Зависимости: `@tanstack/react-query ^5.108.7` есть; shadcn/ui нет (нет radix-ui, class-variance-authority, components.json); eslint/prettier/biome нет. Расходится с dd72fd04 (shadcn/ui + Tailwind) и 43764456 (lint-гейт).
-- Структура `src/`: `components/{ui,blocks,islands,templates,seo}`, `lib/{api,client,content,seo,server}`, `layouts`, `pages`; FSD-папок `shared/entities/features/widgets` нет. Расходится с 8b847b54 и 867aa0ff (FSD, ≥50 компонентов по FSD).
-- Визуальный язык: правило 9e29dbe0 требует premium dark technology, а действует светлый corporate-product по change `openspec/redesign-salebot-chatbot` (задача #60): поле #F1F5F9, белые панели, акцент #1A53C6, тёплый #FDB954 — только микроакцент. До решения владельца действует #60.
-- Заголовки секций: в `src/lib/slots.ts` подписи интерфейса и заголовки по умолчанию лежат в словаре `UI` (`uiText`, строка 208) и `CTA_FALLBACK` (строка 61) — часть текстов захардкожена вопреки ef18505e (контент только из CMS).
-- Секции главной: на странице сейчас 8 секций, в реестре `TEMPLATE_SECTIONS.hub` — 9 позиций (секция без данных не рендерится); запрос владельца — минимум 15 SEO-секций, план не утверждён. Тест `tests/templates-slots.test.ts` фиксирует порядок реестра, но не сверяет его с разметкой `LandingHub.astro` — паритет держится руками.
-- research-panel: ключ SerpAPI невалиден (мониторинговый прогон 448 — partial), новых прогонов не запускаем, работаем по кешу прошлых прогонов и брифов (правило 88071ad6).
-- Комментарии и следы агента: правила d80d605a, 64eef12c, 382339f0 обязательны для новых проектов, в этом репозитории — для нового и изменённого кода. Сейчас в 139 из 173 отслеживаемых файлов `src/`, `scripts/`, `tests/` около 1338 строк-комментариев; сообщения коммитов ветки ссылаются на «этап N openspec redesign-salebot-chatbot» (расходится с c48e30b2); в git лежат `openspec/`, `AGENTS.md`, `.memory/.gitignore`, `.memory/mcp.example.json`, `.memory/annotations.json` (расходится с f5a337b5). Трейлеров `Co-Authored-By` и упоминаний ИИ в сообщениях коммитов нет, автор всех коммитов — владелец. Чистка кода, переписывание истории и вынос служебных файлов — только по решению владельца.
