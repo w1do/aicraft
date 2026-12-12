@@ -205,18 +205,44 @@
 
 ## 7. Наполнение CMS
 
-- [ ] 7.1 Наполнить ключи словаря по секциям: заголовки, кикеры, подписи кнопок, подсказки форм,
+- [x] 7.1 Наполнить ключи словаря по секциям: заголовки, кикеры, подписи кнопок, подсказки форм,
       тексты cookie и подвала. Одна запись на вызов, черновик, публикация отдельно (88648362).
       Результат: на странице нет ни одной строки секции из кода.
-- [ ] 7.2 Расширить тело страницы `assistant`: раздел «Как работает» — 5 шагов, FAQ — 8–12 пар,
+      Итог: 36 новых ключей (id 78–113) в `ru` и `en`, всего 113, пустых 0.
+      Новые группы: `hub.hero.prompt.*` (channel, niche, goal, goals, placeholder, submit),
+      `hub.demo.*` (subtitle, palette, mobile_hint, legend.wait, legend.continue, loading,
+      node.*, node_hint.*), `hub.benefits.title`, `hub.lead.*` (form_title, form_text,
+      waitlist_title, waitlist_text, popup_cta, contacts_hint, sending, again),
+      `hub.register.*` (title, description, submit, sending, password_hint).
+      Без ключей оставлены служебные строки интерфейса: переключатель языка,
+      крошки, стрелки карусели, `blog.*`, ошибки `passwordLength`, `nameLength`,
+      `rateLimitedButton`, `register.failed`. Переход кода на ключи — пункт 7.5.
+- [x] 7.2 Расширить тело страницы `assistant`: раздел «Как работает» — 5 шагов, FAQ — 8–12 пар,
       «Что мы не обещаем» — без изменений по смыслу. Результат: `pages_show(28)` отдаёт новые
       разделы, существующие тексты не переписаны.
-- [ ] 7.3 Проверить коллекции под секции: `features` (6), `channels` (3, `channel_status`),
+      Итог: страницы 28 и 29: «Как работает» — 5 шагов (было и осталось);
+      FAQ дописан до 12 пар на каждой, ответы только из тела страницы;
+      объём 28: 597 → 730 слов, 29: 764 → 931. Статус `published`, `is_index` сохранён.
+- [x] 7.3 Проверить коллекции под секции: `features` (6), `channels` (3, `channel_status`),
       `niches` (8, `scenarios`), `combos` (8, `channel`/`niche`). Результат: у каждой карточки есть
       иконка или обложка, пустых `lead` нет.
-- [ ] 7.4 SEO страницы `assistant`: `seo_show` → `seo_update` со всеми полями (title 50–60,
+      Итог: `features` 12 записей (icon 10, cover 12, lead 12), `channels` 6
+      (icon 6, cover 6, lead 6), `niches` 16 (icon 0, cover 16, lead 16),
+      `combos` 16 (поля icon нет, cover 16, lead 16): у каждой записи есть
+      иконка или обложка и непустой lead. Открыто: `niches.icon` не заполнен —
+      склад media-assets недоступен (`Session not found`); значения ключей
+      задаются вместе с набором иконок виджета ниш на стадии 8.
+- [x] 7.4 SEO страницы `assistant`: `seo_show` → `seo_update` со всеми полями (title 50–60,
       description 140–160, og_image 1200×630, twitter card, canonical, robots) → `sitemap_rebuild`.
       Результат: ответ `seo_update` содержит все поля, `sitemap-ru.xml` отдаёт `/assistant`.
+      Итог: SEO 28: title 56 знаков, description 154, canonical
+      `https://aicraft.agency/assistant`; 29: title 59, description 157,
+      canonical `https://aicraft.agency/en/assistant`; robots `index,follow`,
+      `summary_large_image`, keywords из карты ключей. `sitemap_rebuild` — задача
+      983 succeeded; `/assistant` и `/en/assistant` по одному разу в `sitemap-ru.xml`
+      и `sitemap-en.xml`. Открыто: og-картинка 1200×630 отсутствует (сейчас
+      фото 4000×3114, 7,3 МБ) — переносится на стадию 9.
+
 - [ ] 7.5 Переключить код на ключи: `hub.<секция>.<поле>` вместо строк, `uiText` сокращается до
       навигации, подписей полей и ошибок, `CTA_FALLBACK` уходит в `hub.cta.button`. Результат:
       `grep -n "Возможности\|Частые вопросы\|Создать своего бота" src/lib/slots.ts` пуст, страница
