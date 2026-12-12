@@ -1,10 +1,4 @@
 ---
-/**
- * Перелинковка (design.md D8, задачи 6.3 и 7.4): белая панель radius 60 стоит на поле
- * --page с тем же зазором, что и панели главной, поэтому в посте её полоса не липнет
- * к FAQ. Карточки — примитив ui/Card варианта tint: radius 20, hover на -2px и
- * --line-strong, без тени. data-cta="related-*" сохранён для аналитики.
- */
 import Card from '../../shared/ui/card/Card.astro';
 import Icon from '../../shared/ui/icon/Icon.astro';
 import Panel from '../../shared/ui/panel/Panel.astro';
@@ -81,7 +75,6 @@ const { title = null, items, id = 'related' } = Astro.props;
     display: flex;
   }
 
-  /* Карточка-ссылка: заливку, радиус и hover даёт .card--tint, здесь — раскладка. */
   .related__card {
     display: flex;
     flex: 1;
@@ -106,7 +99,6 @@ const { title = null, items, id = 'related' } = Astro.props;
     text-wrap: pretty;
   }
 
-  /* Стрелка-шеврон: акцентная, темнеет и сдвигается на hover и focus-visible. */
   .related__arrow {
     display: inline-flex;
     flex: none;

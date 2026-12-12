@@ -1,10 +1,4 @@
 ---
-/**
- * Ниши (#niches, design.md D7): белая панель radius 60 — H2 слева, нота и primary-CTA
- * справа. Сетка auto-fit сама даёт 4/2/1 колонки; при четырёх и более нишах справа
- * идёт декоративная лента названий (Marquee, aria-hidden). Карточки светлые, с иконкой
- * 48×48 в --tint-2. Одна ниша не растягивается: карточка держит 320px.
- */
 import { uiText, type Locale, type NicheCard } from '../../lib/slots';
 import Button from '../../shared/ui/button/Button.astro';
 import Icon from '../../shared/ui/icon/Icon.astro';
@@ -20,14 +14,12 @@ interface Props {
   title?: string | null;
   items: Item[];
   id?: string;
-  /** Подпись primary-кнопки: ctaText записи, иначе uiText.cta. */
   ctaText?: string | null;
 }
 
 const { locale, title = null, items, id = 'niches', ctaText = null } = Astro.props;
 const text = uiText(locale);
 const buttonLabel = ctaText?.trim() || text.cta;
-// Кикер не дублирует H2: он появляется только если заголовок пришёл из CMS другим текстом.
 const kicker = title && title.trim() !== text.sections.niches ? text.sections.niches : null;
 ---
 
@@ -122,7 +114,6 @@ const kicker = title && title.trim() !== text.sections.niches ? text.sections.ni
     list-style: none;
   }
 
-  /* Разреженные данные не растягивают карточку на всю строку: держим ширину колонки 320px. */
   .niches__grid > :only-child {
     width: 100%;
     max-width: 20rem;

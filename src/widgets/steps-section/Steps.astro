@@ -1,10 +1,4 @@
 ---
-/**
- * Шаги запуска (#steps, design.md D7): над сеткой — широкий кадр 16:9 из обложки CMS
- * (обложка живёт только здесь и не обрезается), ниже четыре карточки radius 20
- * с бейджем «#1…#4»; сетка 4/2/1 собирается auto-fit, на 390 — одна колонка.
- * Своих теней у карточек нет: заливка --paper и граница --line.
- */
 import Section from '../../shared/ui/section/Section.astro';
 import type { MediaAsset } from '../../lib/api/types';
 import type { StepItem } from '../../lib/slots';
@@ -13,7 +7,6 @@ interface Props {
   title?: string | null;
   items: StepItem[];
   id?: string;
-  /** Обложка записи CMS: 1200×630, как в контракте платформы. */
   cover?: MediaAsset | null;
 }
 
@@ -65,7 +58,6 @@ const { title = null, items, id = 'steps', cover = null } = Astro.props;
     text-wrap: balance;
   }
 
-  /* Широкий кадр обложки: пропорции держит aspect-ratio, рамка не режет края. */
   .steps__cover {
     overflow: hidden;
     margin: clamp(2rem, 4vw, 3rem) 0 0;
@@ -99,7 +91,6 @@ const { title = null, items, id = 'steps', cover = null } = Astro.props;
     min-height: 9rem;
   }
 
-  /* Карточка шага не кликабельна: hover-подъём общей .card здесь не нужен. */
   @media (hover: hover) {
     .steps__step:hover {
       border-color: var(--line);
@@ -114,14 +105,12 @@ const { title = null, items, id = 'steps', cover = null } = Astro.props;
     text-wrap: pretty;
   }
 
-  /* В ряд карточки выравниваются по высоте ориентира (397px на 1440). */
   @media (min-width: 64rem) {
     .steps__step {
       min-height: 15rem;
     }
   }
 
-  /* Бейдж шага: 16/600, tabular-nums, --tint-2, радиус 10 (design.md D3). */
   .steps__badge {
     display: inline-flex;
     align-items: center;

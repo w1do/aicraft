@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-/**
- * Модалка островов: портал в body, focus trap, Esc, aria-modal.
- * Фокус возвращается на элемент, который её открыл.
- */
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export interface ModalProps {
   open: boolean;
   onClose: () => void;
-  /** id заголовка внутри модалки: aria-labelledby. */
   labelledBy: string;
   describedBy?: string;
   children: ReactNode;
@@ -21,7 +16,6 @@ export function Modal({ open, onClose, labelledBy, describedBy, children }: Moda
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Портал создаётся только на клиенте: SSR отдаёт разметку без модалки.
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {

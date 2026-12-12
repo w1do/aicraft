@@ -1,27 +1,17 @@
 import type { CollectionEntry, ContentPage, Post } from '../../../lib/api/types';
 import { entryMedia, entryString } from '../../../lib/content/entry';
 
-/**
- * Нормализованная запись для SEO: метатеги, JSON-LD, валидатор и sitemap
- * работают с одним типом, а CMS-формы страниц, постов и записей коллекций
- * приводятся к нему адаптерами ниже.
- */
 export type SeoRecordType = 'page' | 'post' | 'entry';
 
 export interface SeoRecord {
   type: SeoRecordType;
   slug: string;
-  /** Заголовок CMS: основа title, если SEO-заголовок не задан. */
   title: string;
-  /** Явный SEO-заголовок (seo.title или seo_title записи). */
   seoTitle: string | null;
-  /** Описание из SEO-полей; контентный лид сюда не подставляется. */
   description: string | null;
-  /** Лид записи: запасное описание для метатегов. */
   lead: string | null;
   ogTitle: string | null;
   ogDescription: string | null;
-  /** Обложка из CMS: og_image или cover записи. */
   ogImage: string | null;
   ogImageAlt: string | null;
   canonical: string | null;

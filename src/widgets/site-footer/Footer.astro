@@ -1,10 +1,4 @@
 ---
-/**
- * Подвал (design.md D5, D7): светлый --page, четыре колонки — бренд с описанием,
- * навигация, компактная форма заявки и юр-блок. Ссылки 15/400 --ink-soft, hover --primary.
- * Форма-остров LeadForm остаётся: контракт e2e (footer form, input[name="phone"],
- * кнопка «Отправить») не меняется, сжимаются только отступы и геометрия колонки.
- */
 import LeadForm from '../../features/lead-form/LeadForm';
 import { uiText, type Locale } from '../../lib/slots';
 import { hubPath } from '../../components/templates/links';
@@ -39,7 +33,6 @@ const text = uiText(locale);
       </div>
 
       <nav class="site-footer__nav" aria-label="footer">
-        <!-- nav уже содержит блог из BaseLayout: отдельная ссылка давала дубль «Блог». -->
         {
           nav.map((item) => (
             <a href={item.href} class="site-footer__link">
@@ -49,8 +42,6 @@ const text = uiText(locale);
         }
       </nav>
 
-      {/* Заголовок и текст формы уже рисует LeadForm: своя копия «Обсудим вашего
-          ассистента» дублировала секцию #lead прямо над подвалом. */}
       <div class="site-footer__form">
         <LeadForm client:visible variant="footer" layout="compact" locale={locale} source="footer" />
       </div>
@@ -107,7 +98,6 @@ const text = uiText(locale);
     align-items: flex-start;
   }
 
-  /* Ссылка подвала: строка не ниже 44px (D10), 15/400 --ink-soft. */
   .site-footer__link {
     display: flex;
     align-items: center;
@@ -160,9 +150,6 @@ const text = uiText(locale);
 </style>
 
 <style is:global>
-  /* Форма подвала — остров LeadForm со своей геометрией: уплотняем её только внутри
-     .site-footer, сам остров и его контракт не трогаем. Подписи полей — 14/500 без
-     uppercase (design.md D3), кнопка отправки — радиус кнопок темы. */
   .site-footer form {
     display: grid;
     gap: 0.5rem;

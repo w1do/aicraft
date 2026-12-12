@@ -1,22 +1,10 @@
 ---
-/**
- * Лента карточек на CSS scroll-snap (design.md D5, D8.5): свайп и трекпад работают
- * без JS, стрелки и пересчёт disabled на краях добавляет клиентский скрипт ниже.
- * Слайды передаются в слот обычной разметкой — каждый прямой потомок трека
- * получает snap-поведение из .carousel-track (src/styles/global.css).
- *
- * Каждый слайд должен нести role="group" aria-roledescription="slide" и подпись
- * «N из M» — роли слайдов задаёт вызывающий код, у примитива роль контейнера.
- * Без JS стрелки скрыты (атрибут hidden), лента прокручивается руками.
- */
 import IconButton from '../icon-button/IconButton.astro';
 
 interface Props {
-  /** Подпись карусели для скринридера. */
   label: string;
   prevLabel?: string;
   nextLabel?: string;
-  /** Если задан, трек получает id, а кнопки — aria-controls. */
   id?: string;
   class?: string;
 }
@@ -79,11 +67,6 @@ const trackId = id ? `${id}-track` : undefined;
 </div>
 
 <script>
-  /**
-   * Стрелки карусели: шаг — ширина первой карточки плюс gap, disabled на краях.
-   * Скрипт идемпотентен на страницу: Astro собирает его в один обычный чанк
-   * (не React-остров), поэтому поиск идёт по всем лентам документа.
-   */
   function initCarousel(root: HTMLElement): void {
     const track = root.querySelector<HTMLElement>('[data-carousel-track]');
     const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
@@ -112,7 +95,6 @@ const trackId = id ? `${id}-track` : undefined;
     prev.addEventListener('click', () => move(-1));
     next.addEventListener('click', () => move(1));
     track.addEventListener('scroll', sync, { passive: true });
-    // Стрелки листают ленту, пока фокус внутри неё: трек в tab-порядке (tabindex="0").
     track.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();

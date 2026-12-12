@@ -1,25 +1,16 @@
 import { parseRetryAfter } from '../../lib/api/client';
 
-/**
- * Отправка формы острова на серверный прокси лендинга.
- * Прокси возвращает отказы платформы как есть (422 с details, 429 с Retry-After, 503 мягким текстом),
- * поэтому здесь только разбор конверта и приведение к одному виду для формы.
- */
 export const LEAD_ENDPOINT = '/api/lead';
 export const REGISTER_ENDPOINT = '/api/register';
 
-/** Ключ details, под которым платформа отдаёт ошибки «в целом по форме». */
 export const FORM_ERROR_KEY = '_';
 
 export type SubmitErrorKind = 'validation' | 'rate_limited' | 'unavailable' | 'failed';
 
 export interface SubmitError {
   kind: SubmitErrorKind;
-  /** Сообщение от платформы или прокси; пусто — форма покажет свой текст. */
   message: string;
-  /** Ошибки по полям: имя поля → первое сообщение. */
   fields: Record<string, string>;
-  /** Секунды ожидания для 429. */
   retryAfter?: number;
 }
 
@@ -56,10 +47,6 @@ async function readPayload(response: Response): Promise<{ data?: unknown; error?
   }
 }
 
-/**
- * Ошибки по полям из details: `{email:["…"]}`, `{email:"…"}`, `["…"]`.
- * Значение-массив берёт первое сообщение, прочее игнорируется.
- */
 export function fieldErrors(details: unknown): Record<string, string> {
   const fields: Record<string, string> = {};
   if (!details || typeof details !== 'object') return fields;

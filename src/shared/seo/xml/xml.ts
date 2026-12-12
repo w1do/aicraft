@@ -1,6 +1,5 @@
 import { ApiError } from '../../../lib/api/errors';
 
-/** XML-фиды: экранирование и ответы с понятным кешем и Retry-After. */
 export const XML_CACHE_CONTROL = 'public, max-age=3600';
 export const DEFAULT_RETRY_AFTER_SECONDS = 30;
 
@@ -20,10 +19,6 @@ export function xmlResponse(body: string, contentType = 'application/xml; charse
   });
 }
 
-/**
- * Отказ платформы на sitemap и RSS: 503 с Retry-After вместо частичного ответа.
- * Не-ApiError пробрасывается: это наша ошибка кода, её должен увидеть process.
- */
 export function feedErrorResponse(error: unknown): Response {
   if (!(error instanceof ApiError)) throw error;
   return new Response('Service Unavailable', {

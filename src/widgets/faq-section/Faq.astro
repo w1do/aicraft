@@ -1,12 +1,4 @@
 ---
-/**
- * FAQ страницы (#section-faq, design.md D5, D7): аккордеон на всю ширину контейнера
- * 1296 — белые карточки radius 20 с паддингом 28/32, вопрос 20/400 (design.md:39),
- * «+» 24 → 45°.
- * Внутри нативный <details>: клавиатура (Enter/Space), Esc и поиск работают без JS.
- * Высота строки — не ниже 72px. JSON-LD FAQPage собирает SEO-слой шаблона:
- * здесь разметка только визуальная.
- */
 import { renderMarkdown } from '../../lib/content/markdown';
 import Section from '../../shared/ui/section/Section.astro';
 import type { FaqItem } from '../../lib/slots';
@@ -60,7 +52,6 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
     margin-top: clamp(2rem, 4vw, 3rem);
   }
 
-  /* Карточка вопроса: radius 20, граница --line; на открытом — граница --line-strong. */
   .faq__item {
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
@@ -78,7 +69,6 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
     }
   }
 
-  /* Родной треугольник заменён плюсом; строка держит высоту 72px и цель нажатия ≥ 44px. */
   .faq__summary {
     display: flex;
     gap: 1.5rem;
@@ -96,7 +86,6 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
 
   .faq__question {
     color: var(--ink);
-    /* Вопрос — 20/400 по ориентиру: font-size фиксирован, кегль не растёт с вьюпортом. */
     font-size: 1.25rem;
     font-weight: 500;
     line-height: 1.35;
@@ -116,7 +105,6 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
     border-radius: var(--radius-card);
   }
 
-  /* Плюс 24: две полоски; у открытого пункта вертикальная поворачивается на 45°. */
   .faq__plus {
     position: relative;
     flex: none;

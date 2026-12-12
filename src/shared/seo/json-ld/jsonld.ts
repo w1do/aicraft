@@ -4,10 +4,6 @@ import { absoluteUrl, DEFAULT_LOCALE, type Locale } from '../../../lib/routes';
 import type { SeoRecord } from '../record/record';
 import { DEFAULT_SITE_NAME } from '../meta/meta';
 
-/**
- * JSON-LD страницы. Никаких выдуманных рейтингов, отзывов и цен: только факты
- * из записи CMS и реквизитов проекта; чего в CMS нет — того нет и в разметке.
- */
 export interface JsonLdContext {
   siteUrl: string;
   siteName?: string | undefined;
@@ -82,7 +78,6 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[], ctx: JsonLdContext): J
   };
 }
 
-/** FAQPage — только при двух и более вопросах с ответами. */
 export function faqJsonLd(items: FaqItem[]): JsonLd | null {
   const pairs = items
     .map((item) => ({ question: item.q.trim(), answer: markdownToPlainText(item.a) }))
@@ -100,7 +95,6 @@ export function faqJsonLd(items: FaqItem[]): JsonLd | null {
 }
 
 export interface ArticleContext extends JsonLdContext {
-  /** Путь статьи по схеме routes.ts: он же mainEntityOfPage и url. */
   path: string;
 }
 
@@ -124,7 +118,6 @@ export function articleJsonLd(record: SeoRecord, ctx: ArticleContext): JsonLd {
   return data;
 }
 
-/** Разметка хаба: продукт-конструктор без цен и оценок. */
 export function softwareApplicationJsonLd(record: SeoRecord, ctx: ArticleContext): JsonLd {
   const data: JsonLd = {
     '@context': 'https://schema.org',
@@ -140,7 +133,6 @@ export function softwareApplicationJsonLd(record: SeoRecord, ctx: ArticleContext
   return data;
 }
 
-/** Экранирование для <script>: закрывающий тег и HTML-сущности не должны ломать разметку. */
 export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value)
     .replace(/</g, '\\u003c')

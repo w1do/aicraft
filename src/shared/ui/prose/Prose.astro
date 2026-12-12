@@ -1,15 +1,8 @@
 ---
-/**
- * Проза страницы (design.md D7): markdown-тело записи типографской колонкой ≤ 68ch —
- * без панели и больших секционных паддингов, поэтому «мёртвой полосы» под разделом нет.
- * Стили колонки и H2 28/600 — в блоке `этап 5: секции` файла global.css.
- * HTML санитизируется в renderMarkdown.
- */
 import { renderMarkdown } from '../../../lib/content/markdown';
 import Container from '../container/Container.astro';
 
 interface Props {
-  /** Markdown-раздел тела страницы: HTML санитизируется в renderMarkdown. */
   markdown: string;
   id?: string;
   class?: string;

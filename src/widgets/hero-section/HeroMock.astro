@@ -1,11 +1,4 @@
 ---
-/**
- * Продуктовый мокап hero (design.md D6): «окно продукта» в CSS-рамке — превью чата
- * AiCraft и мини-карточка сценария нодами «Ответ» → «Сбор заявки». Оба рисунка —
- * inline SVG на токенах, растра и чужих скриншотов нет. На < 48rem карточка сценария
- * убирается, остаётся только чат. Мокап декоративный: aria-hidden, LCP — текст H1,
- * пропорцию держит aspect-ratio 16:10, поэтому CLS = 0.
- */
 interface Props {
   class?: string;
 }
@@ -21,17 +14,14 @@ const { class: className } = Astro.props;
     focusable="false"
     aria-hidden="true"
   >
-    <!-- Рабочая область конструктора под карточкой сценария. -->
     <rect class="mock__area" x="620" y="24" width="356" height="577" rx="20" />
 
-    <!-- Шапка чата: знак, имя ассистента и статус. -->
     <circle class="mock__avatar" cx="60" cy="56" r="22" />
     <text class="mock__avatar-mark" x="60" y="63">A</text>
     <text class="mock__name" x="96" y="50">AiCraft</text>
     <text class="mock__meta" x="96" y="72">ассистент · онлайн</text>
     <line class="mock__line" x1="28" x2="592" y1="96" y2="96" />
 
-    <!-- Реплики клиента и ассистента. -->
     <rect class="mock__bubble" x="28" y="120" width="380" height="74" rx="16" />
     <text class="mock__text" x="52" y="152">Здравствуйте! Сколько стоит</text>
     <text class="mock__text" x="52" y="174">ассистент для кофейни?</text>
@@ -43,13 +33,11 @@ const { class: className } = Astro.props;
     <rect class="mock__bubble" x="28" y="296" width="300" height="52" rx="16" />
     <text class="mock__text" x="52" y="328">Заявки придут в Telegram?</text>
 
-    <!-- Ассистент печатает. -->
     <rect class="mock__bubble" x="28" y="366" width="104" height="44" rx="22" />
     <circle class="mock__dot" cx="56" cy="388" r="5" />
     <circle class="mock__dot" cx="76" cy="388" r="5" />
     <circle class="mock__dot" cx="96" cy="388" r="5" />
 
-    <!-- Быстрые ответы сценария. -->
     <rect class="mock__pill" x="28" y="430" width="176" height="40" rx="12" />
     <text class="mock__text-strong" x="48" y="455">Показать меню</text>
     <rect class="mock__pill" x="216" y="430" width="196" height="40" rx="12" />
@@ -57,7 +45,6 @@ const { class: className } = Astro.props;
     <rect class="mock__pill" x="424" y="430" width="160" height="40" rx="12" />
     <text class="mock__text-strong" x="444" y="455">Позвать оператора</text>
 
-    <!-- Поле ввода чата. -->
     <rect class="mock__input" x="28" y="516" width="564" height="60" rx="30" />
     <text class="mock__meta" x="64" y="552">Напишите сообщение…</text>
     <circle class="mock__send" cx="552" cy="546" r="22" />
@@ -121,7 +108,6 @@ const { class: className } = Astro.props;
     overflow: visible;
   }
 
-  /* ── Цвета и кегли мокапа: только токены, hex живёт в global.css. ── */
   .mock__area {
     fill: var(--tint);
   }
@@ -255,8 +241,6 @@ const { class: className } = Astro.props;
     stroke-linecap: round;
   }
 
-  /* На узком экране остаётся только чат: сценарий не влезает, а кадр обрезается
-     по колонке чата (slice + xMin), поэтому панель рабочей области не видна. */
   @media (max-width: 47.99rem) {
     .mock {
       aspect-ratio: 1 / 1;

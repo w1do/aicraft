@@ -1,6 +1,5 @@
 import type { ChangeEvent } from 'react';
 
-/** Поле формы острова: подпись, ошибка с aria-describedby и единый стиль из токенов темы. */
 export interface FieldProps {
   id: string;
   name: string;
@@ -16,8 +15,6 @@ export interface FieldProps {
   rows?: number;
 }
 
-// Поле светлой темы (design.md D2, D4): бумага, граница --line-strong, высота 44px,
-// подпись 14/500 без uppercase, ошибка — --destructive, фокус — кольцо из :focus-visible.
 const inputClass =
   'mt-1.5 min-h-11 w-full rounded-sm border border-line-strong bg-paper px-3 py-2.5 text-sm text-ink transition duration-[var(--duration-fast)] ease-out placeholder:text-ink-muted aria-invalid:border-destructive focus-visible:border-ring';
 

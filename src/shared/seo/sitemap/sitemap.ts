@@ -7,11 +7,6 @@ import { recordFromEntry, recordFromPost, type SeoRecord } from '../record/recor
 import { validateSeo } from '../validate/validate';
 import { escapeXml } from '../xml/xml';
 
-/**
- * Сборка sitemap из опубликованных записей, прошедших валидацию SEO.
- * Набор данных общий для обеих локалей: alternates собираются по translation_group,
- * а ответ sitemap-ru.xml берёт только свою часть.
- */
 export const SITEMAP_COLLECTIONS = ['channels', 'niches', 'combos', 'features'] as const;
 export type SitemapCollection = (typeof SITEMAP_COLLECTIONS)[number];
 
@@ -19,7 +14,6 @@ export interface SitemapSources {
   entries(collection: SitemapCollection, locale: Locale): Promise<CollectionEntry[]>;
   posts(locale: Locale): Promise<Post[]>;
   categories(): Promise<Category[]>;
-  /** Опубликованные страницы хаба (RU и EN — разные страницы CMS); пусто — их ещё нет. */
   hubs?(): Promise<SeoRecord[]>;
 }
 
@@ -32,14 +26,12 @@ export interface SitemapUrl {
 interface Draft {
   locale: Locale;
   path: string;
-  /** Ключ пары переводов: совпадает у ru и en версий одной страницы. */
   key: string;
   lastmod: string | undefined;
 }
 
 interface PostDrafts {
   items: Draft[];
-  /** Слаг рубрики → самый свежий lastmod её постов. */
   categories: Map<string, string | undefined>;
 }
 
@@ -133,10 +125,6 @@ async function postDrafts(
   return { items, categories: postCategories };
 }
 
-/**
- * Индекс блога и рубрики: страница попадает в sitemap, только если под неё есть
- * хотя бы один опубликованный и валидный пост, иначе это пустая страница.
- */
 function blogDrafts(posts: PostDrafts, locale: Locale): Draft[] {
   if (posts.items.length === 0) return [];
   const latest = posts.items
@@ -157,10 +145,6 @@ function blogDrafts(posts: PostDrafts, locale: Locale): Draft[] {
   return drafts;
 }
 
-/**
- * Хабы: каждый идёт своим адресом локали (/assistant, /en/assistant), а общий ключ
- * связывает их в hreflang-пару; второй раз в своей карте адрес не появляется.
- */
 function hubDrafts(hubs: SeoRecord[]): Draft[] {
   const drafts: Draft[] = [];
   for (const hub of hubs) {
@@ -198,7 +182,6 @@ function withAlternates(drafts: Draft[], siteUrl: string): SitemapUrl[] {
     .sort((left, right) => left.loc.localeCompare(right.loc));
 }
 
-/** Sitemap обеих локалей: один набор источников — общие alternates. */
 export async function collectSitemap(
   sources: SitemapSources,
   siteUrl: string,

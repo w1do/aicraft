@@ -1,9 +1,5 @@
 import type { ScenarioNodeKind } from '../../shared/lib/i18n';
 
-/**
- * Сценарная схема демо-холста: стартовое состояние, общее для интерактивной
- * (React Flow) и статичной мобильной версий. Координаты — в единицах холста.
- */
 export type ScenarioEdgeKind = 'wait' | 'continue';
 
 export interface ScenarioNodeSpec {
@@ -35,10 +31,8 @@ export const SCENARIO_EDGES: readonly ScenarioEdgeSpec[] = [
   { id: 'reply-fallback', source: 'reply', target: 'fallback', kind: 'continue' },
 ];
 
-/** Шаги, которые посетитель может добавить из мини-палитры. */
 export const PALETTE_KINDS: readonly ScenarioNodeKind[] = ['reply', 'capture', 'operator', 'fallback'];
 
-/** Цветовой акцент узла: держим в одном месте для холста и статичной схемы. */
 export const NODE_ACCENT: Record<ScenarioNodeKind, string> = {
   start: 'bg-emerald-400',
   reply: 'bg-sky-400',

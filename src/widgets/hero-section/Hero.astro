@@ -1,16 +1,4 @@
 ---
-/**
- * Hero (design.md D6): поле с радиальным бликом, кикер, H1 с акцентными словами,
- * лид, primary lg + outline lg, продуктовый мокап и AI-ввод внизу.
- *
- * Акцент H1 — последние 1–2 слова в `hero__accent` (градиент из токенов); текст
- * не меняется, `textContent` остаётся равным `content.h1`. Мокап — свой inline SVG
- * (HeroMock), без растра. AI-ввод (PromptCard) на ≥ 64rem fixed внизу, на узком
- * экране — в потоке в конце hero.
- *
- * Обложка CMS: у страницы с шагами она живёт в #steps, поэтому здесь показывается
- * только когда шагов нет — иначе кадр дублировался бы. Нет обложки — нет пустой рамки.
- */
 import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../../features/register-cta/RegisterCta';
 import LeadPopup from '../../features/lead-popup/LeadPopup';
@@ -27,19 +15,14 @@ interface Props {
   h1: string;
   lead?: string | null;
   ctaText?: string | null;
-  /** waitlist — канал в разработке: вместо регистрации лист ожидания. */
   ctaKind?: 'register' | 'waitlist';
   source: string;
   cover?: MediaAsset | null;
   eyebrow?: string | null;
-  /** Вторая ссылка рядом с CTA (например, «Каналы» на хабе). */
   secondary?: { href: string; label: string } | null;
   dataCta?: string;
-  /** Каналы из CMS для чипса prompt card. */
   channels?: PromptChoice[];
-  /** Ниши из CMS для чипса prompt card. */
   niches?: PromptChoice[];
-  /** У страницы есть шаги: обложка живёт в #steps, а не в hero. */
   hasSteps?: boolean;
 }
 
@@ -61,12 +44,10 @@ const {
 
 const text = uiText(locale);
 const buttonLabel = ctaText?.trim() || text.cta;
-// Обложка из API приходит без размеров: в CMS она 1200×630, из неё и берём пропорции.
 const COVER_WIDTH = 1200;
 const COVER_HEIGHT = 630;
 const showCover = cover !== null && !hasSteps;
 
-// Акцент H1: последние два слова, у короткого заголовка — одно; из одного слова — нет.
 const words = h1.trim().split(/\s+/).filter(Boolean);
 const accentCount = words.length > 2 ? 2 : words.length === 2 ? 1 : 0;
 const headText = words.slice(0, words.length - accentCount).join(' ');
@@ -158,30 +139,17 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     </div>
   </Container>
 
-  <!--
-    Скрытый триггер: форму открывает prompt card, поэтому штатной кнопки у острова нет.
-    Гидратация по client:idle, а не client:visible: видимая геометрия острова — полоска 1px,
-    и таргет пересечения пропускался при быстрой прокрутке (снимок считался до готовности
-    формы). Скрытому обработчику события видимость не нужна.
-  -->
   <div class="hero__popup" data-prompt-popup>
     <LeadPopup client:idle locale={locale} source="prompt" trigger="hidden" openOnEvent={PROMPT_EVENT} />
   </div>
 </section>
 
 <style>
-  /*
-   * Поле hero: фон страницы плюс радиальный блик 900×900. Верх совпадает с --page,
-   * потому что шапка фиксированная и прозрачная над первым экраном (этап 3): белая
-   * заливка сверху дала бы ступеньку под шапкой.
-   */
   .hero {
     position: relative;
     padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem);
     overflow: hidden;
     background-color: var(--page);
-    /* Блик 900×900 — эллипс 450×520 в середине поля: у верхней кромки hero он погашен,
-       иначе под прозрачной шапкой был бы виден шов между фоном страницы и полем. */
     background-image: radial-gradient(450px 520px at 50% 45%, var(--hero-glow), transparent 72%);
   }
 
@@ -207,7 +175,6 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     text-wrap: balance;
   }
 
-  /* Акцентная часть заголовка: градиент из двух синих токенов (design.md D2). */
   .hero__accent {
     color: var(--primary);
     background-image: linear-gradient(90deg, var(--accent-from) 0%, var(--primary) 100%);
@@ -217,13 +184,6 @@ const accentText = words.slice(words.length - accentCount).join(' ');
   }
 
   .hero__lead {
-    /*
-     * Ширина колонки в rem, а не в ch (этап 10.8): 1ch у Onest — 12px, у метрического
-     * `Onest Fallback` — 9px, поэтому 60ch давало 720px до подмены шрифта и 540px после
-     * (или наоборот), лид перестраивался с одной строки на две и сдвигал мокап с кнопками
-     * (CLS 0.0372). 45rem = 720px = 60ch при кегле 18px у Onest — раскладка на загруженном
-     * шрифте не меняется.
-     */
     max-width: 45rem;
     margin-top: 1.25rem;
     color: var(--ink-soft);
@@ -242,11 +202,6 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     margin-top: 2rem;
   }
 
-  /*
-   * CTA hero — остров (RegisterCta/LeadPopup): его кнопка ещё живёт на legacy-утилитах,
-   * поэтому здесь только размер lg 56 и радиус 12 из D5, без перекраски. Высота задана
-   * обеим кнопкам явно, чтобы primary и outline стояли в одну линию.
-   */
   .hero__actions :global(button[data-cta]) {
     height: 3.5rem;
     min-height: 3.5rem;
@@ -259,11 +214,6 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     height: 3.5rem;
   }
 
-  /*
-   * Канал в разработке (задача 6.4): кнопка «В лист ожидания» — вариант outline lg,
-   * потому что запуска ещё нет и primary обещал бы регистрацию. Цвета берутся
-   * у острова: его утилиты лежат в @layer и уступают scoped-правилам блока.
-   */
   .hero__waitlist {
     display: flex;
   }
@@ -303,7 +253,6 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     margin-top: 2rem;
   }
 
-  /* Обложка CMS без шагов: пропорции держит aspect-ratio, кадра нет — рамки нет. */
   .hero__cover {
     max-width: 46rem;
     margin: 2.5rem auto 0;
@@ -321,7 +270,6 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     object-fit: cover;
   }
 
-  /* ≤30rem: обе кнопки одной ширины — на всю колонку, высота 48. */
   @media (max-width: 30rem) {
     .hero__actions {
       flex-direction: column;
@@ -345,7 +293,6 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     }
   }
 
-  /* ≥ 64rem AI-ввод уходит в fixed-пилюлю и не занимает место в потоке hero. */
   @media (min-width: 64rem) {
     .hero__prompt {
       height: 0;

@@ -1,13 +1,4 @@
 ---
-/**
- * Шапка (design.md D5, D13): 80px (60px ≤ 48rem), контейнер 1296, меню по центру
- * 16/500, справа «Войти» на PANEL_URL, CTA md 48 и пилюля RU/EN. С JS шапка fixed
- * и на первом экране прозрачная; при scrollY > 8 класс is-scrolled даёт белую заливку,
- * тень --shadow-header и границу --line. Без JS она остаётся sticky в потоке и сразу
- * белой — меню доступно всегда, контент не уезжает под неё.
- * Ниже 64rem навигация живёт в полноэкранном drawer'е: бургер — единственная точка
- * входа, focus-trap/Esc/inert/scroll-lock/aria-expanded прежние.
- */
 import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../../features/register-cta/RegisterCta';
 import { uiText, type Locale } from '../../lib/slots';
@@ -24,7 +15,6 @@ interface NavItem {
 interface Props {
   locale: Locale;
   nav: NavItem[];
-  /** Ссылка на EN-версию текущей страницы; null — перевода нет, переключатель скрыт. */
   localeSwitch: { href: string; label: string; title: string } | null;
   brand?: string;
   ctaLabel?: string;
@@ -67,11 +57,6 @@ const text = uiText(locale);
           </ul>
 
           <div class="site-nav__meta">
-            {/*
-              Регистрация в drawer'е — обычная кнопка, а не второй остров: по клику она
-              нажимает кнопку острова в строке шапки, поэтому модалка и событие
-              register:header остаются те же, а аналитика не раздваивается.
-            */}
             <button type="button" class="site-nav__action site-nav__action--primary" data-menu-register>
               {ctaLabel}
             </button>
@@ -136,13 +121,10 @@ const text = uiText(locale);
 </header>
 
 <script is:inline>
-  // Шапка и меню без острова и без зависимостей: один инлайновый ванильный скрипт,
-  // поэтому бюджет островов не растёт. Без JS остаётся sticky-шапка со списком ссылок.
   (() => {
     const header = document.querySelector('[data-site-header]');
     if (!header) return;
 
-    // Фон и тень появляются после восьми пикселей скролла; rAF склеивает серию событий.
     let ticking = false;
     const syncHeader = () => {
       ticking = false;
@@ -169,11 +151,8 @@ const text = uiText(locale);
     const desktop = window.matchMedia('(min-width: 64rem)');
     let open = false;
 
-    /** Видимые цели внутри drawer'а — по ним замыкается Tab. */
     const targets = () => Array.from(panel.querySelectorAll(FOCUSABLE)).filter((node) => node.offsetParent !== null);
 
-    // Блокировка скролла: убираем полосу прокрутки и возвращаем её ширину отступом,
-    // иначе страница дёргается в бок на ширину скроллбара.
     const lock = () => {
       const gap = window.innerWidth - document.documentElement.clientWidth;
       document.documentElement.style.overflow = 'hidden';
@@ -191,8 +170,6 @@ const text = uiText(locale);
       panel.classList.add('is-open');
       toggle.setAttribute('aria-expanded', 'true');
       lock();
-      // Фокус переносим через два кадра: снятый inert применяется в обновлении
-      // рендеринга, и focus() в том же кадре браузер игнорирует.
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           const first = targets()[0];
@@ -201,16 +178,13 @@ const text = uiText(locale);
       });
     };
 
-    /** restoreFocus = false — закрытие перед открытием модалки: бургеру фокус не возвращаем. */
     const hide = (restoreFocus = true) => {
       if (!open) return;
       open = false;
       panel.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
-      // На десктопе эта же навигация стоит в строке шапки — inert ей не ставим.
       if (!desktop.matches) panel.setAttribute('inert', '');
       unlock();
-      // Возврат фокуса на бургер: на десктопе он скрыт, тогда фокус просто не переносится.
       if (restoreFocus && toggle.offsetParent !== null) toggle.focus();
     };
 
@@ -218,10 +192,6 @@ const text = uiText(locale);
     toggle.addEventListener('click', () => (open ? hide() : show()));
     closeButton?.addEventListener('click', () => hide());
 
-    // Регистрация из drawer'а: меню закрываем без возврата фокуса на бургер и нажимаем
-    // кнопку острова в строке шапки — открывается та же модалка, уходит то же событие.
-    // Пока остров не гидрирован (astro-island[ssr]), клик ушёл бы в пустоту: ждём снятия
-    // атрибута по MutationObserver и только потом нажимаем; не дождались — ведём в панель.
     const REGISTER = '.site-header__actions [data-cta^="register:"]';
     const HYDRATION_TIMEOUT = 3000;
     const panelHref = header.querySelector('.site-header__actions [data-cta="header-login"]')?.getAttribute('href');
@@ -244,7 +214,6 @@ const text = uiText(locale);
         done = true;
         observer.disconnect();
         window.clearTimeout(timer);
-        // Остров так и не гидрировался — кнопка не откроет модалку, ведём в панель.
         if (island.hasAttribute('ssr')) {
           if (panelHref) window.location.assign(panelHref);
           return;
@@ -258,7 +227,6 @@ const text = uiText(locale);
     };
     panel.querySelector('[data-menu-register]')?.addEventListener('click', openRegister);
 
-    // Переход по ссылке закрывает меню: якорь и переход на другую страницу — оба случая.
     panel.addEventListener('click', (event) => {
       const target = event.target;
       if (target instanceof Element && target.closest('a')) hide();
@@ -285,7 +253,6 @@ const text = uiText(locale);
       }
     });
 
-    // Клик мимо панели (например, по CTA) закрывает drawer.
     document.addEventListener('click', (event) => {
       const target = event.target;
       if (!open || !(target instanceof Node)) return;
@@ -293,8 +260,6 @@ const text = uiText(locale);
       hide();
     });
 
-    // На десктопе drawer не нужен: навигация возвращается в строку шапки.
-    // Смена брейкпоинта в открытом состоянии закрывает панель и снимает блокировку.
     const onBreakpoint = () => {
       if (desktop.matches) {
         hide();
@@ -309,7 +274,6 @@ const text = uiText(locale);
 </script>
 
 <style>
-  /* Высоту шапки держит --header-h: по ней считаются и отступ main, и scroll-margin-top. */
   .site-header {
     position: sticky;
     top: 0;
@@ -323,8 +287,6 @@ const text = uiText(locale);
       box-shadow var(--transition-base);
   }
 
-  /* С JS шапка висит над контентом: на первом экране прозрачная, после скролла белая.
-     Отступ контенту даёт html.js .site-main в global.css. */
   :global(html.js) .site-header {
     position: fixed;
     inset-inline: 0;
@@ -338,8 +300,6 @@ const text = uiText(locale);
     box-shadow: var(--shadow-header);
   }
 
-  /* Высота строки на 1px меньше header-h: нижняя граница рисуется на самой шапке,
-     и в border-box она входит в её min-height — так шапка ровно 80/60, без 81. */
   .site-header__bar {
     display: flex;
     flex-wrap: wrap;
@@ -368,7 +328,6 @@ const text = uiText(locale);
     outline-offset: 2px;
   }
 
-  /* Действия справа: RU/EN-пилюля, «Войти», CTA-остров и бургер. */
   .site-header__actions {
     display: flex;
     align-items: center;
@@ -426,7 +385,6 @@ const text = uiText(locale);
     }
   }
 
-  /* Без JS бургера нет: навигация ниже остаётся обычным списком ссылок. */
   .site-menu-toggle {
     display: none;
     place-items: center;
@@ -443,7 +401,6 @@ const text = uiText(locale);
     }
   }
 
-  /* Обёртка drawer'а: на десктопе растворяется, и nav становится ячейкой сетки шапки. */
   .site-nav-shell {
     display: contents;
   }
@@ -475,7 +432,6 @@ const text = uiText(locale);
     }
   }
 
-  /* Голова и низ панели нужны только мобильному меню. */
   .site-nav__head,
   .site-nav__meta {
     display: none;
@@ -504,7 +460,6 @@ const text = uiText(locale);
     }
   }
 
-  /* Две кнопки мобильного меню: 56px на всю ширину, как в ориентире. */
   .site-nav__action {
     display: flex;
     align-items: center;
@@ -545,7 +500,6 @@ const text = uiText(locale);
     }
   }
 
-  /* Языковой переключатель в drawer'е — компактная пилюля ≥ 44×44, а не третья кнопка 56. */
   .site-nav__lang {
     display: inline-flex;
     align-self: flex-start;
@@ -570,7 +524,6 @@ const text = uiText(locale);
     }
   }
 
-  /* Узкие экраны: полноэкранная белая панель — в потоке без JS, drawer'ом с JS. */
   @media (max-width: 63.9375rem) {
     .site-nav {
       order: 3;
@@ -581,8 +534,6 @@ const text = uiText(locale);
       display: grid;
     }
 
-    /* Оболочка держит панель в пределах вьюпорта: закрытый drawer за кадром
-       не увеличивает scrollWidth страницы. */
     :global(html.js) .site-nav-shell {
       position: fixed;
       inset: 0;
@@ -593,8 +544,6 @@ const text = uiText(locale);
     }
 
     :global(html.js) .site-nav {
-      /* visibility переключается без задержки при открытии (фокус должен сработать
-         сразу) и с задержкой при закрытии — чтобы панель успела уехать. */
       --drawer-hide-delay: 240ms;
       position: absolute;
       inset: 0;
@@ -615,7 +564,6 @@ const text = uiText(locale);
         visibility 0s linear var(--drawer-hide-delay);
     }
 
-    /* Закрытая панель не перехватывает клики и фокус — её держит ещё и inert. */
     :global(html.js) .site-nav:not(.is-open) {
       pointer-events: none;
     }
@@ -647,7 +595,6 @@ const text = uiText(locale);
     }
   }
 
-  /* Десктоп: та же навигация встаёт в строку шапки, по центру сетки. */
   @media (min-width: 64rem) {
     .site-header__bar {
       display: grid;
@@ -656,8 +603,6 @@ const text = uiText(locale);
       gap: 1.5rem;
     }
 
-    /* Ячейки 1fr не должны растягивать логотип и действия: кликабельной остаётся
-       только сама ссылка, а не вся колонка. */
     .site-header__brand {
       justify-self: start;
     }
@@ -677,8 +622,6 @@ const text = uiText(locale);
       gap: 0.5rem;
     }
 
-    /* Пункт 16/500 с полями по 16px: ширина меню как у ориентира, поэтому
-       центрированный блок не оставляет по краям пустых полос шире референса. */
     .site-nav__link {
       min-height: 2.75rem;
       padding-inline: 1rem;
@@ -688,8 +631,6 @@ const text = uiText(locale);
 </style>
 
 <style is:global>
-  /* Остров CTA рисует собственный <button> со старым радиусом и тенью: в шапке он —
-     primary md 48 по референсу. Правка живёт только внутри .site-header. */
   .site-header [data-cta^='register:'] {
     display: inline-flex;
     align-items: center;
@@ -716,7 +657,6 @@ const text = uiText(locale);
     background-color: var(--primary-active);
   }
 
-  /* На узком экране кнопка сжимается до 44 и sm-кегля: строка шапки 60px. */
   @media (max-width: 63.9375rem) {
     .site-header [data-cta^='register:'] {
       min-height: 2.75rem;

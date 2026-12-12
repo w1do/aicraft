@@ -5,7 +5,6 @@ import { recordFromPost } from '../record/record';
 import { validateSeo } from '../validate/validate';
 import { escapeXml } from '../xml/xml';
 
-/** RSS блога: последние посты локали, прошедшие публикацию и валидацию SEO. */
 export const RSS_LIMIT = 50;
 
 export interface RssItem {

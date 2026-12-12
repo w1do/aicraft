@@ -1,11 +1,6 @@
 import { strings, type Locale, type ScenarioNodeKind } from '../../shared/lib/i18n';
 import { NODE_ACCENT } from '../../entities/demo-node/scenario';
 
-/**
- * Упрощённый холст для мобильных (<768px): статичная вертикальная схема без
- * перетаскивания и соединений — та же логика сценария, но без React Flow.
- * Кадр тот же, что у десктопного холста: радиус 12, граница --line, заливка --tint.
- */
 export interface DemoCanvasStaticProps {
   locale: Locale;
 }

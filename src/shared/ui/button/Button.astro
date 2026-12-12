@@ -1,11 +1,4 @@
 ---
-/**
- * Кнопка (design.md D5): варианты primary / outline / ghost / on-dark, размеры
- * lg 56 / md 48 / sm 44, радиус 12, padding 32/24/16. Hover, active и focus-visible
- * у каждого варианта меняют фон, границу или цвет. С `href` корневой элемент — <a>,
- * иначе <button>. Иконки — слотами start/end; внешняя библиотека иконок не нужна.
- * Цвета, радиусы и переходы — только токены из global.css.
- */
 import type { HTMLAttributes } from 'astro/types';
 
 type Variant = 'primary' | 'outline' | 'ghost' | 'on-dark';
@@ -14,9 +7,7 @@ type Size = 'sm' | 'md' | 'lg';
 interface Props extends Omit<HTMLAttributes<'button'>, 'class' | 'aria-disabled'> {
   variant?: Variant;
   size?: Size;
-  /** Ссылка: тогда корневой элемент — <a href>. */
   href?: string;
-  /** Дополнительные классы на корневой элемент. */
   class?: string;
 }
 
@@ -30,7 +21,6 @@ const {
   ...attrs
 } = Astro.props;
 
-// disabled у HTML-типов бывает строкой («disabled») — приводим к boolean один раз.
 const isDisabled = Boolean(disabled);
 
 const base =
@@ -41,14 +31,12 @@ const variants: Record<Variant, string> = {
   outline:
     'border border-primary text-primary hover:bg-primary-soft active:bg-primary-soft-strong',
   ghost: 'text-ink hover:bg-tint active:bg-tint-2',
-  // Белая кнопка на тёмной панели: кольцо берёт жёлтый токен для тёмного фона.
   'on-dark': 'bg-paper text-ink hover:bg-tint active:bg-tint-2 focus-visible:outline-focus-dark',
 };
 
 const sizes: Record<Size, string> = {
   sm: 'h-11 px-4 text-sm',
   md: 'h-12 px-6 text-base',
-  // На узком экране lg сжимается до 48, чтобы не выходить за поле в 390.
   lg: 'h-14 px-8 text-base max-[30rem]:h-12',
 };
 
@@ -56,7 +44,6 @@ const classes = [base, variants[variant], sizes[size], className];
 ---
 
 {
-  // У ссылки нет disabled: неактивное состояние — aria-disabled и выход из tab-порядка.
   href ? (
     <a
       href={href}

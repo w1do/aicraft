@@ -1,10 +1,4 @@
 ---
-/**
- * Лента постов (design.md D8, задача 7.1): карточки radius 20 с обложкой 16:9,
- * дата 14/400 --ink-muted, заголовок 20/600, hover поднимает на 2px и обводит
- * --line-strong. Колонок ровно столько, сколько карточек (до трёх): при двух
- * постах ряд не оставляет пустой третьей колонки.
- */
 import Container from '../../shared/ui/container/Container.astro';
 import type { MediaAsset } from '../../lib/api/types';
 import type { PostCard } from '../../lib/slots';
@@ -36,7 +30,6 @@ const formatDate = (value: string | null): string => {
 
 const coverOf = (cover: MediaAsset | null): string => cover?.url ?? '';
 
-// Сетка 3/2/1 по design.md D8: третья колонка появляется только под третий пост.
 const columns = Math.min(items.length, 3);
 ---
 
@@ -51,8 +44,6 @@ const columns = Math.min(items.length, 3);
             <article class="post-card" data-reveal>
               <a class="post-card__link" href={item.href} data-cta={`post-${item.slug}`}>
                 {coverOf(item.cover) && (
-                  // Обложка 16:9 задаёт высоту заранее — картинка не двигает карточку (CLS).
-                  // Первая в списке выше сгиба: её грузим сразу, остальные — лениво.
                   <div class="post-card__cover">
                     <img
                       src={coverOf(item.cover)}

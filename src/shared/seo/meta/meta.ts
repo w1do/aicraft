@@ -1,10 +1,6 @@
 import { absoluteUrl, DEFAULT_LOCALE, isLocale, type Locale } from '../../../lib/routes';
 import type { SeoRecord } from '../record/record';
 
-/**
- * Метатеги страницы: title, description, canonical, robots, Open Graph, Twitter
- * и hreflang-альтернативы. Canonical всегда абсолютный от SITE_URL.
- */
 export const DEFAULT_SITE_NAME = 'AiCRAFT';
 const TITLE_WITH_BRAND_MAX = 60;
 
@@ -15,13 +11,11 @@ export interface MetaAlternate {
 
 export interface MetaContext {
   siteUrl: string;
-  /** Путь страницы по схеме routes.ts: из него строится canonical. */
   path: string;
   locale?: Locale | undefined;
   siteName?: string | undefined;
   type?: 'website' | 'article' | undefined;
   alternates?: MetaAlternate[] | undefined;
-  /** Принудительный noindex: запись не прошла валидацию SEO или снята с публикации. */
   noindex?: boolean | undefined;
 }
 
@@ -52,7 +46,6 @@ export interface BuiltMeta {
 
 const OG_LOCALES: Record<Locale, string> = { ru: 'ru_RU', en: 'en_US' };
 
-/** Бренд дописывается, только если его ещё нет и заголовок не выходит за 60 знаков. */
 export function composeTitle(base: string | null | undefined, siteName: string = DEFAULT_SITE_NAME): string {
   const title = base?.trim() ?? '';
   if (!title) return siteName;

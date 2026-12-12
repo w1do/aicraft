@@ -4,29 +4,12 @@ import { strings, type Locale } from '../../shared/lib/i18n';
 import { readPrompt } from '../../shared/lib/prompt';
 import { Field } from '../../shared/ui/field/Field';
 
-/**
- * Форма заявки для попапа и футера. Контакты уходят в /api/lead (прокси платформы),
- * honeypot `website` — всегда: заполненный, он даёт платформе сигнал спама,
- * а посетитель всё равно видит успех. Минимум один контакт проверяется на клиенте.
- */
 export interface LeadFormProps {
   locale: Locale;
-  /**
-   * Контракт аналитики и API: значение уходит в payload.variant и data-form
-   * (`lead:footer:<source>` для #lead и подвала, как до этапа 5).
-   */
   variant: 'popup' | 'footer';
-  /**
-   * Презентационная раскладка, на контракт не влияет.
-   * section — заголовок даёт панель секции (#lead), поля все;
-   * compact — подвал: контакты и одна подсказка. Без пропа — как в модалке.
-   */
   layout?: 'section' | 'compact';
-  /** Канал ещё не запущен: заголовок и текст меняются на «сообщим о запуске». */
   intent?: 'waitlist';
-  /** Шаблон или slug страницы: поле source заявки и метка формы для аналитики. */
   source: string;
-  /** id заголовка для aria-labelledby модалки; по умолчанию — свой. */
   titleId?: string;
 }
 
@@ -74,7 +57,6 @@ export default function LeadForm({
   const waitlist = intent === 'waitlist';
   const title = waitlist ? t.waitlistTitle : t.formTitle;
   const description = waitlist ? t.waitlistDescription : t.formDescription;
-  // В секции #lead заголовок уже стоит на панели: форма ссылается на него и не дублирует.
   const compact = layout === 'compact';
   const showHeading = layout !== 'section';
 
@@ -88,8 +70,6 @@ export default function LeadForm({
     if (blockedUntil !== null && blockedSeconds === 0) setBlockedUntil(null);
   }, [blockedUntil, blockedSeconds]);
 
-  // Описание из prompt card лежит в sessionStorage: подставляем его в «Сообщение» один раз,
-  // когда форма появляется (модалка монтируется по событию). Свой текст посетителя не трогаем.
   useEffect(() => {
     const preset = readPrompt();
     if (!preset) return;
@@ -248,7 +228,6 @@ export default function LeadForm({
           />
         )}
 
-        {/* Ловушка для ботов: скрыта визуально и от клавиатуры, автозаполнение выключено. */}
         <div style={HONEYPOT_STYLE} aria-hidden="true">
           <label htmlFor={`${formId}-website`}>Website</label>
           <input

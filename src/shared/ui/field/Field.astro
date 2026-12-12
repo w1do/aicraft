@@ -1,11 +1,4 @@
 ---
-/**
- * Поле Astro-формы (design.md D5): высота 48, радиус 12, граница --line-strong,
- * подпись 14/500 стоит на верхней рамке и не смещается — при фокусе меняется только
- * её цвет, вместе с границей и кольцом. Ошибка — --danger с текстом 14, подсказка —
- * --ink-muted. id/name/aria-describedby сохраняются: контракт форм не меняется.
- */
-
 type FieldType = 'text' | 'email' | 'tel' | 'url' | 'password' | 'search';
 
 interface Props {
@@ -18,7 +11,6 @@ interface Props {
   autocomplete?: string;
   required?: boolean;
   disabled?: boolean;
-  /** Поле в несколько строк: для «Сообщения» без правки API форм. */
   multiline?: boolean;
   rows?: number;
   hint?: string;

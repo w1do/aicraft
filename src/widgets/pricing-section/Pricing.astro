@@ -4,7 +4,6 @@ import type { Locale } from '../../lib/slots';
 interface PlanItem {
   code: string;
   name: string;
-  /** Цена в минорных единицах и валюта — как в контракте платформы. */
   priceMinor: number;
   currency: string;
   period: 'day' | 'month' | 'year';
@@ -16,7 +15,6 @@ interface Props {
   title?: string | null;
   lead?: string | null;
   locale: Locale;
-  /** Тарифы приходят из /api/v1/pay/plans; пусто — блок не рендерится. */
   plans: PlanItem[];
   id?: string;
 }

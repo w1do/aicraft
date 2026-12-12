@@ -1,7 +1,3 @@
-/**
- * Подписи островов на двух локалях лендинга.
- * Тексты интерфейса островов — здесь, контент страниц приходит из платформы.
- */
 export type Locale = 'ru' | 'en';
 
 export type ScenarioNodeKind = 'start' | 'reply' | 'capture' | 'operator' | 'fallback';
@@ -239,7 +235,6 @@ const en: IslandStrings = {
 
 const dictionaries: Record<Locale, IslandStrings> = { ru, en };
 
-/** Словарь островов по локали; неизвестная локаль падает на RU. */
 export function strings(locale: Locale): IslandStrings {
   return dictionaries[locale] ?? ru;
 }

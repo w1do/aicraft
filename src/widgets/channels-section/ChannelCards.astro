@@ -1,11 +1,4 @@
 ---
-/**
- * Каналы платформы (#channels, design.md D7): белая панель radius 60 и bento-сетка
- * шести колонок — две плитки по половине, третья на всю ширину, дальше по трети.
- * Заливки чередуются accent → tint → dark (Telegram, MAX, REST API), у каждой плитки
- * свой мини-мокап канала на inline SVG. Чужих логотипов и цифр нет: метка канала —
- * наши инициалы, остальной текст приходит из CMS.
- */
 import { uiText, type ChannelCard, type Locale } from '../../lib/slots';
 import Badge from '../../shared/ui/badge/Badge.astro';
 import Panel from '../../shared/ui/panel/Panel.astro';
@@ -19,14 +12,12 @@ interface Props {
   title?: string | null;
   items: Item[];
   id?: string;
-  /** Показывать подпись «Работает» у живых каналов. */
   showLiveBadge?: boolean;
 }
 
 const { locale, title = null, items, id = 'channels', showLiveBadge = false } = Astro.props;
 const text = uiText(locale);
 
-// Инициалы вместо брендовых логотипов: чужие ассеты не копируются (design.md D11).
 const initials: Record<string, string> = {
   telegram: 'TG',
   max: 'MAX',
@@ -34,13 +25,11 @@ const initials: Record<string, string> = {
   api: 'API',
 };
 
-// Ритм bento из ориентира: две крупные плитки, широкая, дальше по трети.
 const toneOf = (index: number): string =>
   index % 3 === 0 ? 'card card--accent' : index % 3 === 1 ? 'card card--tint' : 'card card--dark';
 const spanOf = (index: number): string =>
   index < 2 ? 'channels__tile--half' : index === 2 ? 'channels__tile--wide' : 'channels__tile--third';
 
-// Мини-мокап канала: та же форма окна, меняется только содержимое (SVG, без растра).
 type Mock = 'chat' | 'group' | 'api';
 const mockOf = (icon: string | null): Mock => (icon === 'api' ? 'api' : icon === 'max' ? 'group' : 'chat');
 ---
@@ -150,7 +139,6 @@ const mockOf = (icon: string | null): Mock => (icon === 'api' ? 'api' : icon ===
     min-height: 15rem;
   }
 
-  /* Ссылка растянута на всю плитку (::after), а её собственный бокс — не ниже 44px. */
   .channels__link {
     display: inline-flex;
     align-items: center;
@@ -173,7 +161,6 @@ const mockOf = (icon: string | null): Mock => (icon === 'api' ? 'api' : icon ===
     align-items: center;
   }
 
-  /* Метка канала: инициалы в квадрате 44×44 (design.md D7). */
   .channels__icon {
     display: grid;
     flex: none;
@@ -203,8 +190,6 @@ const mockOf = (icon: string | null): Mock => (icon === 'api' ? 'api' : icon ===
     letter-spacing: -0.01em;
   }
 
-  /* Лид: цвет по фону плитки — пары D2 (ink-soft на --tint 9.32:1, белый на --primary
-     6.78:1, белый на --night-800 14.76:1); прозрачность вместо цвета не используется. */
   .channels__lead {
     max-width: 46ch;
     color: var(--ink-soft);
@@ -225,7 +210,6 @@ const mockOf = (icon: string | null): Mock => (icon === 'api' ? 'api' : icon ===
     margin-top: auto;
   }
 
-  /* Широкая плитка: текст слева, мокап справа — пропорции ориентира. */
   @media (min-width: 64rem) {
     .channels__grid {
       grid-template-columns: repeat(6, minmax(0, 1fr));

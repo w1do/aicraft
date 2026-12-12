@@ -1,10 +1,4 @@
 ---
-/**
- * Финальный CTA (#cta, design.md D7): тёмная панель --night-950 radius 60 с паддингом
- * 120 (56 на узком), H2 34/600 белым и кнопка on-dark 56. Кнопка приходит островом
- * (RegisterCta или LeadPopup): её вид задан здесь, чтобы контраст не зависел от острова,
- * а data-cta и открытие модалки остались прежними (e2e leads.spec.ts).
- */
 import { PANEL_URL } from 'astro:env/server';
 import RegisterCta from '../../features/register-cta/RegisterCta';
 import LeadPopup from '../../features/lead-popup/LeadPopup';
@@ -74,7 +68,6 @@ const copy = uiText(locale);
     text-wrap: balance;
   }
 
-  /* Белый на --night-950 — пара D2 (20.44:1); прозрачность вместо цвета не используется. */
   .cta__text {
     max-width: 52ch;
     color: var(--paper);
@@ -87,7 +80,6 @@ const copy = uiText(locale);
     margin-top: 1rem;
   }
 
-  /* Кнопка on-dark: белая, 56, радиус 12; hover меняет фон на --tint (design.md D5). */
   .cta__action :global(button) {
     display: inline-flex;
     align-items: center;

@@ -19,12 +19,6 @@ import { useCallback, useMemo, useState, type CSSProperties } from 'react';
 import { strings, type DemoStrings, type Locale, type ScenarioNodeKind } from '../../shared/lib/i18n';
 import { NODE_ACCENT, SCENARIO_EDGES, SCENARIO_NODES, type ScenarioEdgeKind } from '../../entities/demo-node/scenario';
 
-/**
- * Тяжёлая часть демо-холста: React Flow с перетаскиванием нод и двумя типами связей.
- * Состояние целиком локальное, к API не обращаемся. Загружается только на десктопе
- * и только когда остров попал в кадр. Хром — «плеер сценария» снизу: подписи связей
- * и подсказка; отладочной палитры узлов нет (design.md D7, задача 5.4).
- */
 export interface DemoCanvasFlowProps {
   locale: Locale;
 }
@@ -37,12 +31,6 @@ interface ScenarioData extends Record<string, unknown> {
 
 type ScenarioNode = Node<ScenarioData>;
 
-/**
- * Стили React Flow приезжают строкой в этом же ленивом чанке и попадают в `<style>`,
- * а не отдельным `<link>`: 15 KB библиотечного CSS нужны только демо-холсту, и на первом
- * экране они зря блокировали рендер. Инжект идёт при вычислении модуля — до первого
- * рендера FlowInner, поэтому холст появляется уже в теме проекта: без вспышки и CLS.
- */
 function injectFlowStyles(): void {
   if (typeof document === 'undefined') return;
   if (document.querySelector('style[data-flow-styles]')) return;
@@ -52,12 +40,6 @@ function injectFlowStyles(): void {
   document.head.append(style);
 }
 
-/**
- * Правки библиотечных контролов после её CSS (design.md D4, D7):
- * кнопки зума — 44×44 с радиусом 12px; подпись React Flow — 12/400 --ink-muted в левом нижнем
- * углу холста, у самой нижней панели рамки (кнопки зума — справа, они не
- * пересекаются). Ссылка остаётся: атрибуция — требование лицензии.
- */
 const FLOW_OVERRIDES = `
 .react-flow__controls {
   overflow: hidden;
@@ -103,11 +85,6 @@ injectFlowStyles();
 const LINE = 'var(--line-strong)';
 const PRIMARY = 'var(--primary)';
 
-/**
- * Тема React Flow под светлую рамку (design.md D2): библиотека читает цвета из
- * `--xy-*`, поэтому подменяем их токенами проекта вместо дефолтной серо-стальной
- * палитры. Хексов в исходнике нет — только переменные темы.
- */
 const FLOW_THEME = [
   '[--xy-background-color:var(--paper)]',
   '[--xy-background-pattern-color:var(--line-strong)]',
@@ -218,7 +195,6 @@ function FlowInner({ locale }: DemoCanvasFlowProps) {
         </ReactFlow>
       </div>
 
-      {/* Плеер сценария: подписи связей и подсказка. Справа — место подписи React Flow. */}
       <div className="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 text-sm text-ink-muted">
         <div className="flex items-center gap-1" role="group" aria-label={t.hint}>
           {(['wait', 'continue'] as const).map((kind) => (

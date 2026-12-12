@@ -1,11 +1,4 @@
 ---
-/**
- * Форма заявки (#lead, design.md D5, D7): белая панель radius 60, слева — заголовок
- * и подсказка, справа — остров LeadForm в полном варианте. Заголовок панели он же
- * служит доступным именем формы (aria-labelledby), поэтому второго такого же текста
- * внутри формы нет — подсказка «Достаточно одного способа связи» остаётся одна.
- * На ≤30rem кнопка primary занимает всю ширину колонки.
- */
 import LeadForm from '../../features/lead-form/LeadForm';
 import Panel from '../../shared/ui/panel/Panel.astro';
 import { uiText, type Locale } from '../../lib/slots';
@@ -20,7 +13,6 @@ interface Props {
 
 const { locale, title = null, text = null, source, id = 'lead' } = Astro.props;
 const copy = uiText(locale);
-// id заголовка панели: на него ссылается форма острова (aria-labelledby).
 const titleId = 'lead-title';
 ---
 
@@ -61,7 +53,6 @@ const titleId = 'lead-title';
     text-wrap: pretty;
   }
 
-  /* Поля острова: граница --line-strong и радиус полей темы (design.md D5). */
   .lead__form :global(input),
   .lead__form :global(textarea) {
     min-height: 3rem;
@@ -75,7 +66,6 @@ const titleId = 'lead-title';
     border-color: var(--primary);
   }
 
-  /* Действие формы — primary lg: 56 в высоту, на всю ширину колонки. */
   .lead__form :global(button[type='submit']) {
     min-height: 3.5rem;
     color: var(--primary-fg);

@@ -2,12 +2,6 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { strings, type Locale } from '../../shared/lib/i18n';
 import { DemoSkeleton } from '../../shared/ui/skeleton/DemoSkeleton';
 
-/**
- * Ленивая обёртка холста: код демо грузится, только когда блок подходит к кадру
- * (IntersectionObserver с запасом 300px), до этого — заглушка той же высоты.
- * Подключать на страницах стоит именно её: `client:visible` на самой обёртке
- * уже не нужен.
- */
 const DemoCanvas = lazy(() => import('./DemoCanvas'));
 
 export interface DemoCanvasLazyProps {

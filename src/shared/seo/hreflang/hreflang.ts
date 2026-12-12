@@ -1,10 +1,6 @@
 import { absoluteUrl, DEFAULT_LOCALE, isLocale, pathFor, SITE_LOCALES, type Locale } from '../../../lib/routes';
 import type { MetaAlternate } from '../meta/meta';
 
-/**
- * hreflang строится только по реально существующим переводам: пары связаны
- * translation_group, одинокая запись альтернатив не получает.
- */
 export interface TranslationPair {
   locale: Locale;
   path: string;
@@ -16,16 +12,11 @@ export interface Translatable {
   path: string;
 }
 
-/** Что из хаба опубликовано: пара существует, только когда обе страницы в CMS живые. */
 export interface HubPages {
   ru: boolean;
   en: boolean;
 }
 
-/**
- * Пары хаба: RU и EN — разные страницы CMS (slug уникален глобально), поэтому
- * translation_group их не связывает и пару даёт наличие обеих публикаций.
- */
 export function hubTranslationPairs(pages: HubPages): TranslationPair[] {
   const pairs: TranslationPair[] = [];
   for (const locale of SITE_LOCALES) {
@@ -34,7 +25,6 @@ export function hubTranslationPairs(pages: HubPages): TranslationPair[] {
   return pairs;
 }
 
-/** Пары переводов одной записи: текущая запись и её группы в других локалях. */
 export function translationPairs(
   current: Translatable,
   siblings: Iterable<Translatable> = [],
@@ -52,10 +42,6 @@ export function translationPairs(
   return [...pairs].map(([locale, path]) => ({ locale, path }));
 }
 
-/**
- * link rel="alternate" для пар. Одна пара — не повод для hreflang: возвращается
- * пустой список. x-default указывает на локаль по умолчанию (ru).
- */
 export function hreflangAlternates(pairs: Iterable<TranslationPair>, siteUrl: string): MetaAlternate[] {
   const unique = new Map<Locale, string>();
   for (const pair of pairs) {

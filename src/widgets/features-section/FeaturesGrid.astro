@@ -1,11 +1,4 @@
 ---
-/**
- * Возможности и сценарии страниц ассистентов (design.md D7–D8, приём «Why»):
- * первая плитка — акцентная --primary, остальные — белые карточки 2×2 с иконкой
- * 48×48 в --tint-2. Карусель и медиа-фон из прежнего вида убраны: сетка стоит
- * на панели, карточки плоские (заливка + 1px --line, без тени). Без данных блок
- * не рендерится, поэтому пустого заголовка на странице не появляется.
- */
 import Icon from '../../shared/ui/icon/Icon.astro';
 import Section from '../../shared/ui/section/Section.astro';
 
@@ -21,19 +14,15 @@ interface Props {
   title?: string | null;
   items: FeatureItem[];
   id?: string;
-  /** Тон секции: панель чередуется с page-секциями страницы (design.md D8). */
   tone?: Tone;
 }
 
-// Иконки — из набора ui/Icon: вес штриха общий, легенда не зависит от CMS.
 type IconName = 'channel' | 'step' | 'send' | 'attach';
 const ICONS: IconName[] = ['step', 'send', 'attach', 'channel'];
-// Декор акцентной плитки: три плитки-иконки внизу, как кластер ориентира (aria-hidden).
 const DECO: IconName[] = ['channel', 'send', 'attach'];
 
 const { title = null, items, id, tone = 'panel' } = Astro.props;
 const iconOf = (index: number): IconName => ICONS[index % ICONS.length] ?? 'step';
-// Высокая акцентная плитка на две строки: при двух карточках она заняла бы лишнюю высоту.
 const tall = items.length > 2;
 ---
 
@@ -103,7 +92,6 @@ const tall = items.length > 2;
     list-style: none;
   }
 
-  /* Карточка: плоская, без тени; на узком — одна колонка, с 48rem — 2×2 (design.md D4). */
   .feature {
     position: relative;
     display: flex;
@@ -125,7 +113,6 @@ const tall = items.length > 2;
     background-color: var(--paper);
   }
 
-  /* Иконка 48×48 в квадрате с радиусом 12: на акцентной плитке — светлая заливка. */
   .feature__icon {
     display: grid;
     flex: none;
@@ -151,7 +138,6 @@ const tall = items.length > 2;
     text-wrap: balance;
   }
 
-  /* Цвет наследуется от плитки: белый на --primary (6.78:1), ink на --paper (17.83:1). */
   .feature__text {
     color: inherit;
     font-size: var(--text-small);
@@ -159,7 +145,6 @@ const tall = items.length > 2;
     text-wrap: pretty;
   }
 
-  /* Кластер иконок внизу акцентной плитки: декоративный приём ориентира. */
   .feature__deco {
     display: flex;
     flex-wrap: wrap;
@@ -178,7 +163,6 @@ const tall = items.length > 2;
     border-radius: var(--radius-sm);
   }
 
-  /* Ссылка-карточка поднимается на 2px, граница становится --line-strong (D4). */
   .feature__link {
     color: inherit;
     text-decoration: none;
@@ -213,7 +197,6 @@ const tall = items.length > 2;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    /* Акцентная плитка на две строки: справа от неё встают две белые карточки. */
     .features__grid--tall .features__cell--accent {
       grid-row: span 2;
     }

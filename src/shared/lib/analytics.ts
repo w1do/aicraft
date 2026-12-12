@@ -2,13 +2,6 @@ import type { AnalyticsConfig } from '../../lib/api/types';
 
 export type { AnalyticsConfig };
 
-/**
- * Клиентская аналитика лендинга: три события уходят на серверный прокси
- * `/api/collect`, оттуда — в `POST /api/v1/collect` платформы с X-Attribution.
- * Просмотры страницы, клики по CTA и старт формы собираются делегированием,
- * поэтому островам не нужно ничего импортировать: достаточно атрибутов
- * `data-cta` у ссылок и кнопок и `data-form` у формы.
- */
 export const COLLECT_ENDPOINT = '/api/collect';
 
 export const ANALYTICS_EVENTS = {
@@ -26,14 +19,11 @@ export interface CollectEvent {
 }
 
 export interface AnalyticsOptions {
-  /** Счётчики Метрики и GA из GET /api/v1/analytics/config; выключены — скрипты не ставятся. */
   config?: AnalyticsConfig | null;
   document?: Document;
-  /** Путь и query страницы; по умолчанию — из location окна. */
   location?: { pathname: string; search?: string };
   sessionId?: string;
   now?: () => Date;
-  /** Транспорт событий: по умолчанию POST на /api/collect. */
   send?: (events: CollectEvent[]) => void | Promise<void>;
 }
 
@@ -55,7 +45,6 @@ function readSessionId(doc: Document): string {
     doc.defaultView?.sessionStorage.setItem(SESSION_KEY, fresh);
     return fresh;
   } catch {
-    // Приватный режим или запрет хранилища: сессия живёт до перезагрузки страницы.
     return `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
 }
@@ -70,7 +59,6 @@ async function sendToCollect(events: CollectEvent[]): Promise<void> {
       keepalive: true,
     });
   } catch {
-    // Аналитика не должна ломать страницу и формы.
   }
 }
 
@@ -82,7 +70,6 @@ interface AnalyticsWindow extends Window {
   gtag?: (...args: unknown[]) => void;
 }
 
-/** Очередь Метрики до загрузки её скрипта: ym(...) складывает вызовы в ym.a. */
 function yandexQueue(win: AnalyticsWindow): YmQueue {
   if (win.ym) return win.ym;
   const queue = ((...args: unknown[]) => {
@@ -93,7 +80,6 @@ function yandexQueue(win: AnalyticsWindow): YmQueue {
   return queue;
 }
 
-/** Счётчики ставятся только когда платформа вернула включённый идентификатор. */
 function installCounters(doc: Document, config: AnalyticsConfig | null | undefined): void {
   if (!config) return;
   const win = doc.defaultView as AnalyticsWindow | null;
@@ -117,7 +103,6 @@ function installCounters(doc: Document, config: AnalyticsConfig | null | undefin
         webvisor: false,
       });
     } catch {
-      // Счётчик — необязательная часть страницы.
     }
   }
 
@@ -137,15 +122,10 @@ function installCounters(doc: Document, config: AnalyticsConfig | null | undefin
       win.gtag('js', new Date());
       win.gtag('config', googleId, { anonymize_ip: true });
     } catch {
-      // Счётчик — необязательная часть страницы.
     }
   }
 }
 
-/**
- * Подписывается на просмотр, клики по CTA и первый фокус в каждой форме.
- * Возвращает функцию отписки — её вызывает React-остров при размонтировании.
- */
 export function initAnalytics(options: AnalyticsOptions = {}): () => void {
   const doc = options.document ?? (typeof document === 'undefined' ? undefined : document);
   if (!doc) return () => {};
@@ -165,7 +145,6 @@ export function initAnalytics(options: AnalyticsOptions = {}): () => void {
     try {
       void send([event]);
     } catch {
-      // Транспорт событий не должен ломать взаимодействие.
     }
   };
 
@@ -186,7 +165,6 @@ export function initAnalytics(options: AnalyticsOptions = {}): () => void {
     });
   };
 
-  // Фокус не всплывает, поэтому ловим его на фазе перехвата и один раз на форму.
   const started = new WeakSet<Element>();
   const onFocus = (event: Event): void => {
     const target = event.target;

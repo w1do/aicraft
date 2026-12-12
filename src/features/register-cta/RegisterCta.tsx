@@ -5,21 +5,11 @@ import { DEFAULT_PANEL_URL, panelRedirectUrl } from '../../shared/lib/panel';
 import { Field } from '../../shared/ui/field/Field';
 import { Modal } from '../../shared/ui/modal/Modal';
 
-/**
- * CTA «Создать своего бота»: кнопка открывает доступную модалку с формой
- * регистрации. Запрос идёт в серверный прокси /api/register (ключ платформы
- * остаётся на сервере), после успеха посетитель уходит в панель с токеном
- * во фрагменте адреса.
- */
 export interface RegisterCtaProps {
   locale: Locale;
-  /** Текст кнопки; по умолчанию — из словаря. */
   label?: string;
-  /** Шаблон или slug страницы: уходит в клик по CTA и в атрибут формы для аналитики. */
   source: string;
-  /** Адрес панели assist, куда редиректим после регистрации; по умолчанию — PANEL_URL лендинга. */
   panelUrl?: string;
-  /** Метка клика для аналитики, если нужна своя вместо `register:{source}`. */
   'data-cta'?: string;
 }
 
@@ -209,7 +199,6 @@ export default function RegisterCta({
             </p>
           ) : null}
 
-          {/* Кнопки модалки — на всю ширину: на узком экране столбцом, от sm в ряд. */}
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row">
             <button
               type="submit"

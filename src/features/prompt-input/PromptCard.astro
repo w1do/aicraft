@@ -1,17 +1,4 @@
 ---
-/**
- * AI-ввод hero (design.md D6): пилюля 660×56 с полем описания, декоративными
- * скрепкой и микрофоном и круглой кнопкой отправки. По фокусу раскрывается вторая
- * строка с тремя чипсами (канал, ниша, «что нужно»), Escape сворачивает.
- *
- * На ≥ 64rem пилюля fixed внизу (`bottom 24px`, `z-index 60`) и видна, только пока
- * hero в кадре — наблюдение в prompt.ts по атрибуту `data-prompt-out`. На < 64rem
- * она в потоке в конце hero и не перекрывает CTA. Поле и чипсы — нативные контролы,
- * поэтому карточка работает без JS: нативная отправка уводит к якорю #lead, а
- * prompt.ts кладёт текст в sessionStorage и публикует событие для формы заявки.
- * Контракт `data-prompt-card` / `textarea` / «Собрать ассистента» сохранён; скрепка
- * и микрофон — иконки без кнопок (API загрузки и записи в продукте нет).
- */
 import Chip from '../../shared/ui/chip/Chip.astro';
 import Icon from '../../shared/ui/icon/Icon.astro';
 import SparkLogo from '../../shared/ui/spark-logo/SparkLogo.astro';
@@ -19,9 +6,7 @@ import { uiText, type Locale, type PromptChoice } from '../../lib/slots';
 
 interface Props {
   locale: Locale;
-  /** Каналы из CMS: чипс «Канал». */
   channels: PromptChoice[];
-  /** Ниши из CMS: чипс «Ниша». */
   niches: PromptChoice[];
   class?: string;
 }
@@ -78,22 +63,19 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
     position: relative;
     z-index: 60;
     width: 100%;
-    max-width: 41.25rem; /* 660px — ширина пилюли из ориентира */
+    max-width: 41.25rem;
     margin-inline: auto;
     padding: 0.25rem;
     background-color: var(--paper);
     border: 1px solid var(--line-strong);
-    /* Пилюля: радиус 28 в покое и 24 в раскрытом виде, как у ориентира. */
     border-radius: 1.75rem;
     box-shadow: var(--shadow-input);
   }
 
-  /* В раскрытом виде карточка становится выше: под чипсами верхний радиус меньше. */
   .prompt-card[data-prompt-open] {
     border-radius: 1.5rem;
   }
 
-  /* Фокус в поле: кольцо рисуется на пилюле, чтобы поле читалось как один контрол. */
   .prompt-card:has(.prompt-card__field:focus) {
     border-color: var(--primary);
     outline: 2px solid var(--focus);
@@ -109,7 +91,6 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
     flex-direction: column;
   }
 
-  /* Подпись скрыта визуально, но остаётся доступным именем поля. */
   .prompt-card__field-label {
     position: absolute;
     width: 1px;
@@ -153,7 +134,6 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
     opacity: 1;
   }
 
-  /* Скрепка и микрофон — только вид: API загрузки и записи в продукте нет. */
   .prompt-card__decor {
     display: inline-flex;
     flex: none;
@@ -200,7 +180,6 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
     padding: 0.75rem 0.5rem 0.5rem;
   }
 
-  /* ── Позиция в hero: fixed внизу на ≥ 64rem, в потоке hero — на узком экране. ── */
   @media (min-width: 64rem) {
     .prompt-card {
       position: fixed;
@@ -214,7 +193,6 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
         visibility var(--transition-base);
     }
 
-    /* Hero ушёл из кадра: карточка не висит над остальными секциями. */
     .prompt-card[data-prompt-out] {
       visibility: hidden;
       opacity: 0;
@@ -223,7 +201,6 @@ const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, la
   }
 
   @media (max-width: 39.99rem) {
-    /* Мобильная пилюля — ровно 48px: поле 44 + 2px рамки + по 1px паддинга. */
     .prompt-card {
       padding: 1px;
       border-radius: 1.5rem;

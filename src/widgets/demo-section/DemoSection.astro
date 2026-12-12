@@ -1,10 +1,4 @@
 ---
-/**
- * Демо конструктора (#demo, design.md D7): светлая секция с заголовком и белой рамкой
- * холста radius 20 (граница --line). Внутри — остров DemoCanvasLazy, его API не меняется,
- * DemoSkeleton держит 440px (CLS = 0). Хром холста — «плеер сценария» с подписями,
- * без отладочной палитры; на < 48rem ширина схемы статичная (без наложений).
- */
 import DemoCanvasLazy from '../../features/demo-canvas/DemoCanvasLazy';
 import Section from '../../shared/ui/section/Section.astro';
 import { uiText, type Locale } from '../../lib/slots';
@@ -58,7 +52,6 @@ const copy = uiText(locale);
     text-wrap: pretty;
   }
 
-  /* Белая рамка холста: radius 20, граница --line, без тени (design.md D4). */
   .demo__frame {
     margin-top: clamp(2rem, 4vw, 3rem);
     padding: clamp(0.5rem, 1.2vw, 0.75rem);

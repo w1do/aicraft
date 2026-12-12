@@ -1,9 +1,5 @@
 import type { SeoRecord } from '../record/record';
 
-/**
- * Строгая валидация записи перед публикацией: без title, description и OG-картинки
- * страница уходит в noindex и не попадает в sitemap/RSS, а агент получает отчёт.
- */
 export const TITLE_MAX_LENGTH = 60;
 export const DESCRIPTION_MIN_LENGTH = 70;
 export const DESCRIPTION_MAX_LENGTH = 160;
@@ -20,7 +16,6 @@ export interface SeoValidation {
   warnings: SeoIssue[];
 }
 
-/** Итоговый заголовок: SEO-заголовок важнее CMS-заголовка. */
 export function recordTitle(record: SeoRecord): string {
   return (record.seoTitle ?? record.title).trim();
 }
@@ -62,10 +57,6 @@ export function validateSeo(record: SeoRecord): SeoValidation {
   return { valid: errors.length === 0, errors, warnings };
 }
 
-/**
- * Пишет проблемы SEO в лог сборки/рантайма: тип, слаг и тексты ошибок.
- * Секретов и ключей в записи нет, поэтому в лог уходят только эти поля.
- */
 export function reportSeoIssues(
   record: SeoRecord,
   validation: SeoValidation = validateSeo(record),

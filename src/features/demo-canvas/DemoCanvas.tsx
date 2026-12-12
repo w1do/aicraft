@@ -3,11 +3,6 @@ import { strings, type Locale } from '../../shared/lib/i18n';
 import DemoCanvasStatic from './DemoCanvasStatic';
 import { DemoSkeleton } from '../../shared/ui/skeleton/DemoSkeleton';
 
-/**
- * Демо-холст конструктора. На десктопе лениво поднимает React Flow,
- * на узких экранах остаётся статичная схема: тяжёлая библиотека на мобильных
- * не загружается вовсе.
- */
 const DemoCanvasFlow = lazy(() => import('./DemoCanvasFlow'));
 
 export interface DemoCanvasProps {
@@ -18,7 +13,6 @@ type Mode = 'flow' | 'static' | null;
 
 export default function DemoCanvas({ locale }: DemoCanvasProps) {
   const t = strings(locale).demo;
-  // null — до первого эффекта: сервер и гидрирование показывают заглушку той же высоты.
   const [mode, setMode] = useState<Mode>(null);
 
   useEffect(() => {

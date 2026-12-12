@@ -1,24 +1,16 @@
 ---
-/**
- * Секция страницы (design.md D5): вертикальный ритм --section-py и три тона —
- * page (фон страницы), panel (белая полоса), night (тёмная). Какао-тона и флаг
- * frame с «листом» на подложке удалены: панели с радиусом собирает ui/Panel.
- * Контент держит Container, поэтому секции не задают собственных max-width.
- */
 import Container from '../container/Container.astro';
 
 type Tone = 'page' | 'panel' | 'night';
 
 interface Props {
   tone?: Tone;
-  /** Якорь секции (#channels, #lead…): цель навигации. */
   id?: string;
   class?: string;
 }
 
 const { tone = 'page', id, class: className } = Astro.props;
 
-// Фон, цвет текста и padding-block держат утилиты .section--* из global.css.
 const tones: Record<Tone, string> = {
   page: 'section--page',
   panel: 'section--panel',

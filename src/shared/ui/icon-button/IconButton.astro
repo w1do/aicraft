@@ -1,15 +1,9 @@
 ---
-/**
- * Кнопка-иконка 44×44 с радиусом 12 (design.md D5): стрелки карусели, закрытие меню
- * и модалки. Подпись обязательна и уходит в aria-label — иконка в слоте декоративная.
- * Hover меняет заливку на --tint, focus-visible рисует кольцо на светлом и тёмном.
- */
 import type { HTMLAttributes } from 'astro/types';
 
 type Variant = 'light' | 'on-dark';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'class' | 'aria-label' | 'aria-disabled'> {
-  /** Подпись кнопки для скринридера; текст в разметку не выводится. */
   label: string;
   href?: string;
   variant?: Variant;
@@ -26,7 +20,6 @@ const {
   ...attrs
 } = Astro.props;
 
-// disabled у HTML-типов бывает строкой («disabled») — приводим к boolean один раз.
 const isDisabled = Boolean(disabled);
 
 const base =
