@@ -158,9 +158,14 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     </div>
   </Container>
 
-  <!-- Скрытый триггер: форму открывает prompt card, поэтому штатной кнопки у острова нет. -->
+  <!--
+    Скрытый триггер: форму открывает prompt card, поэтому штатной кнопки у острова нет.
+    Гидратация по client:idle, а не client:visible: видимая геометрия острова — полоска 1px,
+    и таргет пересечения пропускался при быстрой прокрутке (снимок считался до готовности
+    формы). Скрытому обработчику события видимость не нужна.
+  -->
   <div class="hero__popup" data-prompt-popup>
-    <LeadPopup client:visible locale={locale} source="prompt" trigger="hidden" openOnEvent={PROMPT_EVENT} />
+    <LeadPopup client:idle locale={locale} source="prompt" trigger="hidden" openOnEvent={PROMPT_EVENT} />
   </div>
 </section>
 
