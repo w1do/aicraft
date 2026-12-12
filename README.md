@@ -1,18 +1,22 @@
 # AiCraft
 
-SEO-лендинг ассистентов на Astro 6: SSR через `server.mjs`, React-острова, Tailwind v4.
-Контент и SEO приходят из CMS-платформы; сайт публикуется на `aicraft.agency`.
+Лендинг ИИ-ассистентов для бизнеса на `aicraft.agency`: один хаб `/assistant` с секциями, страницы
+каналов, ниш, связок и возможностей, блог и правовые документы. Astro 6 в режиме SSR, React 19 для
+интерактивных островов, Tailwind v4. Тексты, SEO, медиа и тарифы приходят из платформы CMS — в
+репозитории вёрстка, компоненты и серверный слой.
 
 ## Стек
 
-- Astro 6 (`output: 'server'`, `@astrojs/node` в режиме middleware) — статику и кэш отдаёт
-  собственный `server.mjs`.
-- React 19 для островов, Tailwind CSS v4; токены темы — `src/styles/global.css`
-  (`:root` и `@theme inline`, без `tailwind.config.*`).
-- Светлая корпоративно-продуктовая тема: поле `#F1F5F9`, белые панели радиусом 60, акцент
-  `#1A53C6`; продуктовый мокап hero — inline SVG, doodle-слой удалён (остался знак `SparkLogo`).
-- Self-hosted Onest Variable, контент и медиа — из API платформы.
-- Node.js ≥ 22.12.0.
+- Astro 6, `output: 'server'`, адаптер `@astrojs/node` в режиме middleware; статику, сжатие и
+  заголовки отдаёт собственный `server.mjs`.
+- React 19 — только острова: формы, попапы, согласие на cookie, счётчики, холст демо. Страницы и
+  секции — `.astro`, гидрация `client:visible` / `client:idle` / `client:media`.
+- Tailwind v4 CSS-first: токены темы в `src/styles/global.css` (`:root` и `@theme inline`),
+  `tailwind.config.*` нет.
+- Светлый визуальный язык: поле `#F1F5F9`, белые панели, акцент `#1A53C6`, тёмные панели
+  `#0E172C` и `#010412`.
+- Шрифт Onest Variable (SIL OFL 1.1) двумя self-hosted woff2-сабсетами в `public/fonts`.
+- Node.js ≥ 22.12.0, pnpm.
 
 ## Быстрый старт
 
@@ -21,54 +25,76 @@ pnpm install
 pnpm dev          # http://localhost:4321
 ```
 
-Сборка требует `SITE_URL` — публичный origin сайта без пути и слэша на конце:
+Сборка требует `SITE_URL` — публичный origin без пути и слэша на конце:
 
 ```bash
 SITE_URL=https://aicraft.agency pnpm build
 pnpm start        # node ./server.mjs
 ```
 
-Переменные окружения, сервисы compose и деплой — в [ARCHITECTURE.md](ARCHITECTURE.md).
+Для работы с настоящей платформой положите в `.env` адрес API и публичный ключ проекта — полный
+список и значения по умолчанию в [ARCHITECTURE.md](ARCHITECTURE.md). Без `BACKEND_API_KEY` страницы
+отдают стилизованную 503-заглушку, а не ошибку сервера.
 
-## Проверки
+## Команды
 
-| Команда | Что проверяет |
+| Команда | Что делает |
 | --- | --- |
-| `pnpm test` | модульные тесты (vitest): 23 файла, 192 теста |
-| `pnpm typecheck` | типы и разметка Astro (`astro check`) |
-| `pnpm test:e2e` | 17 e2e-сценариев Playwright на chromium с мок-платформой |
-| `pnpm test:visual` | визуальная регрессия: 4 вьюпорта × 3 страницы = 12 снимков, сверка с baseline |
-| `pnpm test:visual:update` | перезапись baseline после осознанной правки дизайна |
-| `pnpm check:islands` | gzip-бюджет клиентских чанков (15 КБ), запускать после `pnpm build` |
-| `pnpm lhci` | Lighthouse: performance ≥ 0.85, accessibility ≥ 0.95, seo ≥ 0.95, CLS ≤ 0.05 |
+| `pnpm dev` | dev-сервер Astro на 4321 |
+| `pnpm build` | сборка в `dist/`; без `SITE_URL` падает с понятной ошибкой |
+| `pnpm start` | прод-сервер `server.mjs`: статика из `dist/client`, brotli/gzip, SSR-обработчик |
+| `pnpm preview` | предпросмотр собранного сайта силами Astro |
+| `pnpm typecheck` | `astro check`: типы и разметка `.astro` |
+| `pnpm test` | vitest: 38 файлов, 335 тестов |
+| `pnpm test:e2e` | Playwright: 14 файлов сценариев, только chromium, `workers: 1`, мок платформы |
+| `pnpm test:visual` | визуальная регрессия: 5 кадров × 4 ширины = 20 эталонов |
+| `pnpm test:visual:update` | перезапись эталонов после осознанной правки дизайна |
+| `pnpm check:islands` | gzip-бюджет клиентского чанка острова ≤ 15 КБ, запускать после `pnpm build` |
+| `pnpm check:budget` | вес страницы `/assistant` на мобильном профиле |
+| `pnpm check:cls` | CLS на 390 и 1440, по три прогона |
+| `pnpm check:links` | обход ссылок и якорей `/assistant` и `/en/assistant` |
+| `pnpm lhci` | Lighthouse по `/assistant`, `/assistant/telegram` и посту гайда |
 
-Для e2e и визуальных тестов нужен chromium: `pnpm exec playwright install chromium`.
-Порты у прогонов фиксированы, поэтому `pnpm test:e2e`, `pnpm test:visual` и `pnpm build`
-не запускаются параллельно.
+Пороги зашиты в скрипты и переопределяются переменными окружения:
 
-Baseline визуальных тестов лежит в `tests/visual/__screenshots__/<ширина>/` (12 PNG, сняты
-после редизайна). Процедура обновления и порты описаны в `ARCHITECTURE.md`, раздел «Тесты».
+- `pnpm lhci` (`scripts/lighthouse.mjs`): три прогона на адрес, в зачёт идёт медиана; performance
+  ≥ 0,9, accessibility ≥ 0,95, best-practices ≥ 0,95, seo = 1, LCP ≤ 2,5 с, CLS ≤ 0,1, TBT ≤ 200 мс.
+- `pnpm check:budget`: JS первого экрана ≤ 70 КБ gzip, CSS ≤ 50 КБ, первый экран ≤ 500 КБ,
+  шрифтов ≤ 2.
+- `pnpm check:cls`: порог 0,1, ширины 390×844 и 1440×900.
+- `pnpm check:islands`: чанк острова ≤ 15 КБ gzip; группы `demo`, `motion`, `runtime` исключены.
 
-## Шрифты и иконки
+Сборка и браузерные проверки работают с общим `dist` и фиксированными портами (свой сервер и мок
+платформы поднимает каждый прогон), поэтому на общей машине их запускают последовательно, через одну
+блокировку:
 
-Шрифт — Onest Variable (SIL OFL 1.1), два woff2-сабсета в `public/fonts/`; один preload по
-локали, `font-display: swap` и метрический fallback. Файлы шрифтов отдаются с
-`Cache-Control: immutable`, поэтому обновляются переименованием (см. `ARCHITECTURE.md`,
-раздел «Шрифты»). Иконки — линейный набор `src/components/ui/Icon.astro`, знак бренда
-`src/components/ui/SparkLogo.astro`, фавикон — `public/favicon.svg` и
-`public/apple-touch-icon.png`.
+```bash
+flock /tmp/aicraft-e2e.lock pnpm build && pnpm check:islands
+flock /tmp/aicraft-e2e.lock pnpm test:e2e
+flock /tmp/aicraft-e2e.lock pnpm test:visual
+flock /tmp/aicraft-e2e.lock pnpm lhci
+```
+
+Порты по умолчанию: e2e — 4630/4631, визуальные эталоны — 4640/4641, Lighthouse, бюджеты, CLS и
+ссылки — 4612/4611. `E2E_SKIP_BUILD=1` переиспользует готовый `dist` вместо новой сборки.
+
+Для e2e и визуальных прогонов нужен chromium: `pnpm exec playwright install chromium`.
 
 ## Документация
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — окружение, переменные, визуальный стиль, шрифты,
-  тесты, производительность, выкат и маркеры после него.
-- [openspec/redesign-salebot-chatbot/design.md](openspec/redesign-salebot-chatbot/design.md) —
-  дизайн-решения D1–D14 (палитра, типографика, сетка, движение, приёмка); сменил тему
-  `openspec/redesign-light-cocoa-weblyai/`.
-- [openspec/redesign-salebot-chatbot/proposal.md](openspec/redesign-salebot-chatbot/proposal.md)
-  и [tasks.md](openspec/redesign-salebot-chatbot/tasks.md) — объём работ и чек-листы.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — сервисы, потоки данных, внешние API, переменные окружения,
+  шрифты, тесты, бюджеты, выкат и маркеры после него.
+- [STRUCTURE.md](STRUCTURE.md) — дерево папок с назначением каждой.
+- [MAP.md](MAP.md) — где что лежит: сценарий → модуль → файлы → точка входа.
+- [docs/sitemap.md](docs/sitemap.md) — карта страниц, генерация `sitemap.xml` и `robots.txt`.
+- [docs/seo/landing-keymap-assistant.md](docs/seo/landing-keymap-assistant.md) — карта ключей по
+  секциям хаба; [docs/seo/briefs/assistant-landing.md](docs/seo/briefs/assistant-landing.md) —
+  бриф с объёмом текста и FAQ.
+- `openspec/redesign-salebot-chatbot/` — проектные решения по редизайну: дизайн-система,
+  предложение и чек-листы работ.
 
 ## Деплой
 
-Dokploy, compose `aicraft-landing`; порядок выката и проверки — в `ARCHITECTURE.md`
-(разделы «Выкат» и «Маркеры после выката»).
+Dokploy, compose `aicraft-landing` из `docker-compose.yml`, домены `aicraft.agency` и
+`www.aicraft.agency`. Источник — ветка `main`; CI — `.github/workflows/ci.yml`. Порядок выката,
+переменные и проверки после него — в [ARCHITECTURE.md](ARCHITECTURE.md).
