@@ -629,17 +629,50 @@
 
 ## 11. Пороги Lighthouse и бюджеты
 
-- [ ] 11.1 `scripts/lighthouse.mjs`: категории `performance`, `accessibility`, `best-practices`, `seo`;
+- [x] 11.1 `scripts/lighthouse.mjs`: категории `performance`, `accessibility`, `best-practices`, `seo`;
       пороги performance ≥ 0.9, accessibility ≥ 0.95, best-practices ≥ 0.95, seo = 1, LCP ≤ 2.5 с,
       CLS ≤ 0.1, TBT ≤ 200 мс; три прогона на URL, mobile-профиль (91fed30b). Результат: скрипт
       падает на искусственно заниженном пороге, вывод печатает все семь значений.
+      Итог: коммит 50b2448 (`feat(perf): явный mobile-профиль Lighthouse и имена чанков при
+      превышении бюджета`). Профиль передаётся явно (`scripts/lighthouse.mjs:27-32`):
+      `formFactor: 'mobile'`, `screenEmulation` из `screenEmulationMetrics.mobile`,
+      `throttlingMethod: 'simulate'`, `throttling.mobileSlow4G`; последние три — из
+      `lighthouse/core/config/constants.js` (импорт там же, `:5`). Профиль печатается из
+      `result.lhr.configSettings` (`:109-115,157`). Пороги — `THRESHOLDS` (`:14-22`) через env
+      `LH_MIN_PERFORMANCE` 0.9, `LH_MIN_ACCESSIBILITY` 0.95, `LH_MIN_BEST_PRACTICES` 0.95,
+      `LH_MIN_SEO` 1, `LH_MAX_LCP` 2.5, `LH_MAX_CLS` 0.1, `LH_MAX_TBT` 200; `LH_RUNS` по умолчанию 3
+      (`:11`), в зачёт идёт медиана трёх (`:63-67,162-171`).
+      Негативная проверка: `LH_MIN_PERFORMANCE=1.01` — код выхода 1, все семь значений в выводе.
+      Отклонения: `pnpm lhci` — собственный скрипт на пакете `lighthouse` 13.8.0, а не `@lhci/cli`
+      (в зависимостях его нет): медианная агрегация повторяет Lighthouse CI, конфига assertions и
+      выгрузки отчётов нет. Глубокий импорт `lighthouse/core/config/constants.js` работает, потому
+      что у пакета нет `exports`-map (`node_modules/lighthouse/package.json`), — при мажорном
+      обновлении lighthouse он сломается первым.
 - [ ] 11.2 Бюджеты веса: JS первого экрана ≤ 70 КБ gzip, CSS ≤ 50 КБ, первый экран ≤ 500 КБ,
       шрифтов ≤ 2; проверка добавляется в `scripts/check-islands.mjs` или отдельным скриптом с
       выводом чисел (fc54bcad). Результат: превышение валит проверку с указанием чанка.
-- [ ] 11.3 Прогнать `flock /tmp/aicraft-e2e.lock pnpm lhci` по `/assistant`, `/assistant/telegram`,
+- [x] 11.3 Прогнать `flock /tmp/aicraft-e2e.lock pnpm lhci` по `/assistant`, `/assistant/telegram`,
       посту; записать значения в задачу. Результат: все пороги пройдены, отклонения — с причиной.
-- [ ] 11.4 Проверить CLS от новых секций и островов (счётчики, sticky-бар, cookie-баннер).
+      Итог: последний прогон, отчёты `.lighthouse/*-{1,2,3}.json`; ниже медиана трёх замеров на URL,
+      в каждом файле `configSettings.formFactor` = mobile, ширина эмуляции 412 px,
+      `throttlingMethod` = simulate.
+      `/assistant` — performance 1,00, accessibility 1,00, best-practices 1,00, seo 1,00, LCP 0,80 с,
+      CLS 0,002, TBT 0 мс. `/assistant/telegram` — 1,00 / 1,00 / 1,00 / 1,00, LCP 0,79 с, CLS 0,002,
+      TBT 0 мс. Пост гайда — performance 0,99, accessibility 1,00, best-practices 1,00, seo 1,00,
+      LCP 1,95 с, CLS 0,000, TBT 0 мс. Семь порогов пройдены на всех трёх URL.
+      Отклонение: у поста один замер из трёх дал performance 0,97 и LCP 2,55 с — порог не нарушен,
+      потому что за порог берётся медиана, а не отдельный прогон.
+- [x] 11.4 Проверить CLS от новых секций и островов (счётчики, sticky-бар, cookie-баннер).
       Результат: CLS ≤ 0.1 на 390 и 1440 в трёх прогонах.
+      Итог: `flock /tmp/aicraft-e2e.lock pnpm check:cls` (скрипт сам собирает приложение) — 390×844
+      прогоны 0,000 / 0,000 / 0,000, худший 0,000, pass; 1440×900 — 0,000 / 0,000 / 0,000, худший
+      0,000, pass. Сценарий (`scripts/check-cls.mjs:41-58`): холодный заход, прокрутка на 1400 px,
+      прокрутка до конца, «Принять» в cookie-плашке, возврат наверх; наблюдатель `layout-shift`
+      пропускает `hadRecentInput` (`:19-28`). В прогоне плашка cookie показана, счётчики после
+      согласия подняты (`:60`), sticky-бар есть на 390 и отсутствует на 1440 (`:49,88`).
+      Отклонения: меряется только `/assistant` (`CLS_PATH`, `:5`) — пост и `/assistant/telegram`
+      этой проверкой не покрыты; ширин две (390×844 и 1440×900, `:11-14`); порог сравнивается
+      с худшим из трёх прогонов, а не с медианой (`:79-80`).
 
 Проверки: `flock /tmp/aicraft-e2e.lock pnpm lhci`, `flock /tmp/aicraft-e2e.lock pnpm build &&
 pnpm check:islands`.
@@ -737,11 +770,34 @@ build + `pnpm check:islands` 27 чанков / 27,3 KB gzip; `pnpm test:e2e` 88 
 235,6 / 500, шрифтов 2; `check:cls` 390 и 1440 — 0,000; `pnpm lhci` `/assistant` 1,00 по
 четырём категориям, LCP 0,80 с, CLS 0,002.
 
-- [ ] 13.4 Самопроверка дифа: `git diff --cached -U0 | grep '^+'` — без комментариев, эмодзи,
+- [x] 13.4 Самопроверка дифа: `git diff --cached -U0 | grep '^+'` — без комментариев, эмодзи,
       подавлений `@ts-ignore`, служебных файлов; сообщение коммита без трейлеров (958b8a05).
       Результат: grep пуст, `git log -1 --format=%B` чистый.
+      Итог: проверено по `527c5d4..HEAD` четырьмя выборками. Добавленные строки кода
+      (`*.ts`, `*.tsx`, `*.astro`, `*.mjs`, `*.js`, `*.css`) на `^\+\s*(//|/\*|\*|<!--)` дают пять
+      строк `// @vitest-environment jsdom` — это функциональные директивы тестов, других нет;
+      `/// <reference types="astro/client" />` и `#!/usr/bin/env node` в диффе не появились.
+      `@ts-(ignore|expect-error|nocheck)` и `eslint-disable` по всем файлам — одна строка, и это
+      текст самой задачи 13.4 в `tasks.md`, в коде пусто.
+      `git log 527c5d4..HEAD --format=%B | grep -niE 'co-authored|generated with|claude|anthropic'` —
+      пусто. `git ls-files | grep -ciE 'memory|handoff'` — 0: правила `.memory/*` и
+      `!.memory/annotations.json` сняты из `.gitignore`, `.memory/` и `.memoryignore` ушли в
+      `.git/info/exclude` (42fe797) и на диске без индекса.
 - [ ] 13.5 Отчёт владельцу: изменённые файлы, число секций и компонентов по слоям, пройденные
       проверки, открытые вопросы (реквизиты, условные секции, кластеры). Результат: отчёт в задаче
       трекера, решение по каждой открытой позиции зафиксировано.
-- [ ] 13.6 Отдельным коммитом после приёмки: обновление `ARCHITECTURE.md` (FSD-слои, состав секций)
+- [x] 13.6 Отдельным коммитом после приёмки: обновление `ARCHITECTURE.md` (FSD-слои, состав секций)
       и `README.md` (команды проверок, пороги). Результат: документы описывают фактическое состояние.
+      Итог: коммит e9c2f71 — пять файлов, +790/−212. `README.md`: стек, быстрый старт, таблица
+      14 команд, пороги скриптов (performance ≥ 0,9, accessibility и best-practices ≥ 0,95, seo = 1,
+      LCP ≤ 2,5 с, CLS ≤ 0,1, TBT ≤ 200 мс, бюджеты веса, чанк острова ≤ 15 КБ), деплой.
+      `ARCHITECTURE.md`: окружение, сервисы compose, образ и сборка, потоки данных, внешние API,
+      переменные окружения, оформление, тесты, производительность с текущим замером островов,
+      выкат, маркеры после выката. `STRUCTURE.md` — дерево с назначением: корень, `src` по слоям
+      (`shared/ui` 29 папок, `widgets` 25, `features` 17, `entities` 12, `components/templates`,
+      `lib`, `pages`, `layouts`, `middleware.ts`, `styles`), `scripts`, `tests`, `docs`.
+      `MAP.md` — точки входа, сценарии, порядок 18 секций хаба из 16 безусловных, данные;
+      `docs/sitemap.md` — основные и динамические разделы, сборка `sitemap.xml`, `robots.txt`.
+      Отклонение: состав и порядок секций хаба описаны в новом `MAP.md`, в `ARCHITECTURE.md` этого
+      раздела нет; mobile-профиль `pnpm lhci` в документах не назван — профиль появился в
+      `scripts/lighthouse.mjs` позже (50b2448), README фиксирует число прогонов и пороги.
