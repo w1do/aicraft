@@ -59,6 +59,21 @@ export default defineConfig({
     // reduce — обязательное условие стабильности: reveal-элементы видны сразу и без JS-твинов.
     reducedMotion: 'reduce',
     deviceScaleFactor: 1,
+    storageState: {
+      cookies: [
+        {
+          name: 'aicraft_consent',
+          value: 'essential',
+          domain: '127.0.0.1',
+          path: '/',
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: 'Lax',
+        },
+      ],
+      origins: [],
+    },
     trace: 'off',
     video: 'off',
     screenshot: 'off',

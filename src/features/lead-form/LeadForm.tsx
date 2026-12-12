@@ -2,6 +2,8 @@ import { useEffect, useId, useState, type SubmitEvent } from 'react';
 import { postJson, FORM_ERROR_KEY, LEAD_ENDPOINT } from '../../shared/lib/http';
 import { strings, type Locale } from '../../shared/lib/i18n';
 import { readPrompt } from '../../shared/lib/prompt';
+import { LEAD_SENT_EVENT } from '../../shared/lib/analytics';
+import { readUtm } from '../../shared/lib/utm';
 import { Field } from '../../shared/ui/field/Field';
 
 export interface LeadFormProps {
@@ -103,6 +105,7 @@ export default function LeadForm({
       page: typeof window === 'undefined' ? null : window.location.pathname,
       variant,
       intent: intent ?? null,
+      ...readUtm(),
     };
 
     setPending(true);
@@ -111,6 +114,9 @@ export default function LeadForm({
 
     if (outcome.ok) {
       setSent(true);
+      window.dispatchEvent(
+        new CustomEvent(LEAD_SENT_EVENT, { detail: { form: `lead:${variant}:${source}`, source } }),
+      );
       return;
     }
 

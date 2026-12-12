@@ -40,6 +40,7 @@ const state = {
   leads: [],
   registers: [],
   collects: 0,
+  events: [],
 };
 
 // ── Фикстуры ─────────────────────────────────────────────────────────────────
@@ -426,6 +427,7 @@ async function route(req, res, url) {
       leads: state.leads,
       registers: state.registers,
       collects: state.collects,
+      events: state.events,
     });
   }
   if (path === '/__mode') {
@@ -446,6 +448,7 @@ async function route(req, res, url) {
     state.leads = [];
     state.registers = [];
     state.collects = 0;
+    state.events = [];
     return send(res, 200, { mode: state.mode });
   }
 
@@ -484,7 +487,11 @@ async function route(req, res, url) {
     return send(res, 200, envelope([], entriesMeta(0)));
   }
   if (group === 'analytics' && rest[0] === 'config' && req.method === 'GET') {
-    return send(res, 200, envelope({ yandex: { enabled: false, id: null }, google: { enabled: false, id: null } }));
+    return send(
+      res,
+      200,
+      envelope({ yandex: { enabled: true, id: '10000000' }, google: { enabled: true, id: 'G-E2E00000' } }),
+    );
   }
 
   if (group === 'leads' && req.method === 'POST') {
@@ -514,7 +521,9 @@ async function route(req, res, url) {
 
   if (group === 'collect' && req.method === 'POST') {
     const body = await readBody(req);
-    state.collects += Array.isArray(body?.events) ? body.events.length : 0;
+    const events = Array.isArray(body?.events) ? body.events : [];
+    state.collects += events.length;
+    state.events.push(...events.map((event) => ({ name: event?.name ?? null, props: event?.props ?? null })));
     return send(res, 202, envelope({ accepted: true }));
   }
 

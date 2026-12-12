@@ -10,6 +10,7 @@ export interface MockState {
   leads: Record<string, unknown>[];
   registers: Record<string, unknown>[];
   collects: number;
+  events: { name: string | null; props: Record<string, unknown> | null }[];
 }
 
 export async function readMockState(request: APIRequestContext): Promise<MockState> {

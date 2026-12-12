@@ -1,5 +1,9 @@
 ---
 import Analytics from '../features/analytics-goals/Analytics';
+import ConsentGate from '../features/consent-gate/ConsentGate';
+import CookieConsent from '../features/cookie-consent/CookieConsent';
+import ScrollDepth from '../features/scroll-depth/ScrollDepth';
+import UtmCapture from '../features/utm-capture/UtmCapture';
 import Footer from '../widgets/site-footer/Footer.astro';
 import Header from '../widgets/site-header/Header.astro';
 import SeoHead from '../shared/seo/seo-head/SeoHead.astro';
@@ -65,6 +69,10 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
       <slot />
     </main>
     <Footer locale={locale} nav={nav} />
+    <CookieConsent client:idle texts={text.cookie} />
+    <ConsentGate client:idle config={analyticsConfig} />
+    <ScrollDepth client:idle />
+    <UtmCapture client:idle />
     <Analytics client:idle config={analyticsConfig} locale={locale} />
     <script>
       import { initMotion } from '../shared/lib/motion';

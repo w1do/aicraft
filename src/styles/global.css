@@ -1380,3 +1380,7 @@ body:has([role='dialog']) [data-prompt-card] {
 .breadcrumbs__link {
   min-width: 2.75rem;
 }
+
+body {
+  padding-bottom: var(--cookie-banner-height, 0px);
+}

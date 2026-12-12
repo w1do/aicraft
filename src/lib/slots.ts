@@ -107,6 +107,15 @@ export interface UiText {
   breadcrumbs: { home: string };
   /** Стрелки каруселей (design.md D8.5): подписи кнопок для скринридера. */
   carousel: { prev: string; next: string };
+  cookie: {
+    title: string;
+    text: string;
+    accept: string;
+    settings: string;
+    analytics: string;
+    analyticsHint: string;
+    save: string;
+  };
   blog: { title: string; next: string; prev: string; empty: string; related: string; toc: string; readMore: string };
 }
 
@@ -147,6 +156,15 @@ export const UI: Record<Locale, UiText> = {
     footer: { about: 'Ассистент отвечает клиентам по вашим документам и собирает заявки.', rights: 'Все права защищены.' },
     breadcrumbs: { home: 'Ассистент' },
     carousel: { prev: 'Назад', next: 'Вперёд' },
+    cookie: {
+      title: 'Cookie и аналитика',
+      text: 'Cookie нужны, чтобы сайт работал и запоминал ваш выбор. Аналитика показывает, какие разделы полезны.',
+      accept: 'Принять',
+      settings: 'Настроить',
+      analytics: 'Аналитика посещений',
+      analyticsHint: 'Яндекс Метрика и Google Analytics: обезличенные просмотры и переходы.',
+      save: 'Сохранить выбор',
+    },
     blog: {
       title: 'Блог',
       next: 'Дальше',
@@ -193,6 +211,15 @@ export const UI: Record<Locale, UiText> = {
     footer: { about: 'The assistant answers customers from your documents and collects leads.', rights: 'All rights reserved.' },
     breadcrumbs: { home: 'Assistant' },
     carousel: { prev: 'Back', next: 'Next' },
+    cookie: {
+      title: 'Cookies and analytics',
+      text: 'Cookies keep the site working and remember your choice. Analytics shows which sections are useful.',
+      accept: 'Accept',
+      settings: 'Settings',
+      analytics: 'Usage analytics',
+      analyticsHint: 'Yandex Metrica and Google Analytics: anonymised page views and transitions.',
+      save: 'Save choice',
+    },
     blog: {
       title: 'Blog',
       next: 'Next',

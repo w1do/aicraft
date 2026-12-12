@@ -30,6 +30,21 @@ export default defineConfig({
     video: 'off',
     screenshot: 'off',
     locale: 'ru-RU',
+    storageState: {
+      cookies: [
+        {
+          name: 'aicraft_consent',
+          value: 'essential',
+          domain: '127.0.0.1',
+          path: '/',
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: 'Lax',
+        },
+      ],
+      origins: [],
+    },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
