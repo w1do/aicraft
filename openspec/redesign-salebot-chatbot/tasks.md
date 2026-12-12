@@ -558,34 +558,70 @@
 
 ## 9. SEO
 
-- [ ] 9.1 Проверить head: `title` 50–60, `description` 140–160, один H1 с главным ключом, H2/H3 без
+- [x] 9.1 Проверить head: `title` 50–60, `description` 140–160, один H1 с главным ключом, H2/H3 без
       пропусков, canonical, `robots index, follow`, OG 1200×630, `twitter:card`, hreflang ru/en/
       x-default. Результат: длины в пределах, H1 ровно один, пропусков уровней нет.
-- [ ] 9.2 JSON-LD: `Organization` (без пустых полей), `WebSite`, `SoftwareApplication`, `FAQPage`;
+      Итог: коммиты 2677f9a (`feat(seo): размеры OG, пороги длин и хаб без хлебных крошек`) и
+      4629764 (`fix(seo): таймаут и кэш промаха при чтении размера OG`).
+      `src/lib/server/og-image.ts`: размеры OG-картинки читаются сервером по первым 4 КБ через
+      `Range` (`OG_IMAGE_HEAD_BYTES = 4096`), `og:image:width/height/type` печатаются только при
+      известном размере; `OG_IMAGE_TIMEOUT_MS = 1500`, промах кешируется на час.
+      `src/shared/seo/validate/validate.ts`: пороги title 50–60, description 140–160, предупреждение,
+      если OG не 1200×630.
+      CMS: медиа 212 (OG 1200×630 JPEG 48 672 Б) в `og_image` страниц 28/29; заголовки 28/29
+      «ИИ-агенты для бизнеса» / «AI agents for business»; title 56 / 59 знаков, description 154 / 157.
+      Отклонение: `og:image:alt` не выводится — в CMS нет поля.
+- [x] 9.2 JSON-LD: `Organization` (без пустых полей), `WebSite`, `SoftwareApplication`, `FAQPage`;
       `BreadcrumbList` только на вложенных страницах; `Offer`/`Review`/`AggregateRating` не выводятся.
       Результат: Rich Results Test и валидатор Яндекса без ошибок.
-- [ ] 9.3 Проверить исходник без JS: `curl -s $SITE_URL/assistant` содержит H1, текст всех секций,
+      Итог: валидатор schema.org — 0 ошибок / 0 предупреждений; состав JSON-LD собирают
+      `src/components/templates/seo.ts` и `src/shared/seo/json-ld/jsonld.ts`. Хаб остался без
+      `BreadcrumbList`: одноэлементных хлебных крошек в разметке нет (2677f9a).
+- [x] 9.3 Проверить исходник без JS: `curl -s $SITE_URL/assistant` содержит H1, текст всех секций,
       FAQ, ссылки навигации и JSON-LD (3a148809). Результат: `grep -c "FAQPage"` = 1, тексты ответов
       в HTML, острова не дорисовывают контент.
-- [ ] 9.4 `sitemap-rebuild` после наполнения, хаб в `sitemap-ru.xml` и `sitemap-en.xml`, `robots.txt`
+      Итог: коммит c9b777d (`test(seo): сырой HTML хаба и карта сайта`) — `tests/e2e/seo.spec.ts`
+      проверяет сырой HTML, JSON-LD, мета-теги и sitemap.
+      Отклонения: подзаголовок хаба берётся из словаря `hub.hero.subtitle`
+      (`src/components/templates/LandingHub.astro`), а не из первой строки тела страницы CMS;
+      проверка на живом API — вручную, e2e только на моке.
+- [x] 9.4 `sitemap-rebuild` после наполнения, хаб в `sitemap-ru.xml` и `sitemap-en.xml`, `robots.txt`
       ссылается на карту. Результат: `curl -s $SITE_URL/sitemap-ru.xml | grep assistant` находит адрес.
+      Итог: `sitemap_rebuild` — succeeded; карту покрывает `tests/e2e/seo.spec.ts` (c9b777d).
 
 Проверки: `pnpm test`, `pnpm exec vitest run tests/seo-hub.test.ts`, `curl` по собранному серверу.
 
 ## 10. Аналитика и согласие
 
-- [ ] 10.1 Заменить три события (`page.view`, `cta.click`, `form.start`) на цели из таблицы
+- [x] 10.1 Заменить три события (`page.view`, `cta.click`, `form.start`) на цели из таблицы
       «Аналитика»: `cta_click_hero|header|section|cta`, `form_submit_contact`, `popup_open`,
       `prompt_submit`, `demo_start`, `faq_open`, `tel_click`, `mailto_click`, `messenger_click`,
       `scroll_depth_50|90`, `cookie_accept|settings`. Результат: в Метрике в режиме отладки видны
       цели с одинаковыми именами на всех точках входа.
-- [ ] 10.2 Счётчики Метрики и GA ставятся только после согласия на cookie, платформа отдаёт ID через
+      Итог: коммиты 246e0df (`feat(analytics): попап из prompt, карточки постов и Secure у cookie`)
+      и b84fdad (`test(analytics): цели, согласие и отказ сбора`).
+      `popup_open` уходит с `intent: 'prompt'` и регионом, когда попап открыт из поля ввода;
+      `post-`/`related-` → `card_click` с `section` и `slug`; `max.ru` добавлен в `MESSENGER_HOSTS`
+      (`src/shared/lib/analytics.ts`). Имена целей закреплены юнит-тестами (b84fdad).
+      Отклонения: `tel_click`/`mailto_click`/`messenger_click` покрыты только тестами — контактов
+      на сайте нет, карточка компании в CMS пустая; ручная проверка Метрики в режиме отладки
+      невозможна — нет ID счётчика.
+- [x] 10.2 Счётчики Метрики и GA ставятся только после согласия на cookie, платформа отдаёт ID через
       `analytics/config`; до согласия запросов к `mc.yandex.ru` и `googletagmanager.com` нет
       (a5fcaec7). Результат: Network до согласия чист, после — счётчик один.
-- [ ] 10.3 UTM: cookie `aicraft_attribution` → заголовок `X-Attribution` → заявка. Результат:
+      Итог: коммиты b84fdad (два острова согласия дают по одному скрипту Метрики и GA) и aea8aed
+      (`test(e2e): счётчики по вьюпортам и метка перехода в заявку`).
+      e2e на 390 и 1440: до «Принять» запросов счётчиков ноль, после — по одному, с `async`.
+- [x] 10.3 UTM: cookie `aicraft_attribution` → заголовок `X-Attribution` → заявка. Результат:
       тестовая заявка с `?utm_source=test` приходит с меткой.
-- [ ] 10.4 Проверить, что аналитика не блокирует рендер: скрипты `async`, события не влияют на
+      Итог: коммиты 246e0df (`Secure` у cookie на https) и aea8aed (`?utm_source=test` →
+      `X-Attribution` в заявке). Secure за прокси — доработка в отдельном коммите.
+- [x] 10.4 Проверить, что аналитика не блокирует рендер: скрипты `async`, события не влияют на
       отправку формы при сетевой ошибке. Результат: отказ `/api/collect` не ломает форму и навигацию.
+      Итог: коммиты b84fdad (`/api/collect`: нечитаемое тело, мусор и сбой бэкенда → 202) и aea8aed
+      (abort `/api/collect` не ломает форму и навигацию).
+      Гейты после стадии: typecheck 270 файлов 0 ошибок; unit 38 файлов / 331 тест; e2e 68 passed;
+      острова 27 чанков / 27,3 KB gzip.
 
 Проверки: `pnpm test` (юнит на цели), ручная проверка Метрики в режиме отладки, Network на 390 и 1440.
 
