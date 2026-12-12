@@ -3,11 +3,15 @@ import { apiCache } from './cache';
 
 export const OG_IMAGE_HEAD_BYTES = 4096;
 export const OG_IMAGE_TAG = 'og:image';
+export const OG_IMAGE_TIMEOUT_MS = 1500;
 
 type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
-async function readHead(url: string, fetcher: Fetcher): Promise<Buffer | null> {
-  const response = await fetcher(url, { headers: { Range: `bytes=0-${OG_IMAGE_HEAD_BYTES - 1}` } });
+async function readHead(url: string, fetcher: Fetcher, timeoutMs: number): Promise<Buffer | null> {
+  const response = await fetcher(url, {
+    headers: { Range: `bytes=0-${OG_IMAGE_HEAD_BYTES - 1}` },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
   if (!response.ok) return null;
 
   const reader = response.body?.getReader();
@@ -96,17 +100,27 @@ function imageSize(bytes: Buffer): ImageSize | null {
   }
 }
 
-export async function readOgImageSize(url: string, fetcher: Fetcher = fetch): Promise<ImageSize | null> {
-  const head = await readHead(url, fetcher);
+export async function readOgImageSize(
+  url: string,
+  fetcher: Fetcher = fetch,
+  timeoutMs: number = OG_IMAGE_TIMEOUT_MS,
+): Promise<ImageSize | null> {
+  const head = await readHead(url, fetcher, timeoutMs);
   return head ? imageSize(head) : null;
 }
 
-export async function ogImageSize(url: string | null | undefined, fetcher: Fetcher = fetch): Promise<ImageSize | null> {
+export async function ogImageSize(
+  url: string | null | undefined,
+  fetcher: Fetcher = fetch,
+  timeoutMs: number = OG_IMAGE_TIMEOUT_MS,
+): Promise<ImageSize | null> {
   const target = url?.trim();
   if (!target || !/^https?:\/\//i.test(target)) return null;
-  try {
-    return await apiCache.get(`OG ${target}`, [OG_IMAGE_TAG], () => readOgImageSize(target, fetcher));
-  } catch {
-    return null;
-  }
+  return apiCache.get(`OG ${target}`, [OG_IMAGE_TAG], async () => {
+    try {
+      return await readOgImageSize(target, fetcher, timeoutMs);
+    } catch {
+      return null;
+    }
+  });
 }

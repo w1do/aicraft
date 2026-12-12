@@ -102,7 +102,7 @@ describe('ogImageSize', () => {
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
-  it('на сбое сети отдаёт null и не кэширует его', async () => {
+  it('на сбое сети отдаёт null и не ходит в сеть повторно', async () => {
     const fetcher = vi.fn(async () => {
       throw new Error('ECONNRESET');
     }) as unknown as typeof fetch;
@@ -111,7 +111,27 @@ describe('ogImageSize', () => {
     expect(await ogImageSize(url, fetcher)).toBeNull();
 
     const retry = responder(jpeg(1200, 630));
-    expect(await ogImageSize(url, retry)).toEqual({ width: 1200, height: 630, type: 'image/jpeg' });
+    expect(await ogImageSize(url, retry)).toBeNull();
+    expect(retry).not.toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('на зависшем хосте укладывается в таймаут и кэширует промах', async () => {
+    const fetcher = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    ) as unknown as typeof fetch;
+    const url = 'https://media.test/hang.jpg';
+    const started = Date.now();
+
+    expect(await ogImageSize(url, fetcher, 20)).toBeNull();
+    expect(Date.now() - started).toBeLessThan(500);
+
+    const retry = responder(jpeg(1200, 630));
+    expect(await ogImageSize(url, retry, 20)).toBeNull();
+    expect(retry).not.toHaveBeenCalled();
   });
 
   it('не ходит в сеть без адреса и для неабсолютного адреса', async () => {
