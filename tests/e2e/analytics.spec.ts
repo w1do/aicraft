@@ -1,11 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { hydrateIsland, readMockState, resetMock } from './harness';
 
-/**
- * Аналитика: согласие на cookie, цели и переходы. Счётчики поднимаются только после
- * «Принять», каждое действие даёт одно событие, UTM из адреса доезжает до заявки.
- */
-
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const YANDEX = 'script[src*="mc.yandex.ru"]';

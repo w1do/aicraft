@@ -17,7 +17,6 @@ import type {
 
 export const DEFAULT_TIMEOUT_MS = 8_000;
 
-/** per_page у коллекций платформа принимает не больше 48. */
 export const ENTRIES_MAX_PER_PAGE = 48;
 
 const MAX_WALK_PAGES = 50;
@@ -28,13 +27,9 @@ export type QueryParams = Record<string, QueryValue>;
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface ApiClientOptions {
-  /** Адрес платформы без слэша на конце, например https://backend.w1do.ru. */
   baseUrl: string;
-  /** Публичный ключ проекта: уходит в X-Api-Key. */
   apiKey?: string | null;
-  /** Строка UTM посетителя: уходит в X-Attribution. */
   attribution?: string | null;
-  /** Токен посетителя: уходит в Authorization: Bearer. */
   token?: string | null;
   timeoutMs?: number;
   fetch?: typeof globalThis.fetch;
@@ -66,7 +61,6 @@ export interface EntriesQuery {
   page?: number;
 }
 
-/** Секунды из Retry-After: число секунд либо HTTP-дата; null — заголовка нет. */
 export function parseRetryAfter(value: string | null | undefined): number | undefined {
   const raw = value?.trim();
   if (!raw) return undefined;
@@ -88,11 +82,6 @@ function parseJson(text: string): unknown {
   }
 }
 
-/**
- * Клиент публичного API платформы.
- * Один экземпляр — один набор заголовков: withToken/withAttribution возвращают копию,
- * чтобы посетительские токен и метка не протекали между запросами разных людей.
- */
 export class ApiClient {
   readonly baseUrl: string;
   readonly apiKey: string | null;
@@ -137,7 +126,6 @@ export class ApiClient {
     });
   }
 
-  /** Абсолютный адрес запроса. Он же — ключ кеша «метод+URL». */
   url(path: string, query?: QueryParams): string {
     const absolute = /^https?:\/\//i.test(path);
     const target = absolute ? new URL(path) : new URL(`${this.baseUrl}${path.startsWith('/') ? '' : '/'}${path}`);
@@ -192,7 +180,6 @@ export class ApiClient {
 
     if (!response.ok) {
       const payload = asObject(parseJson(text)) ?? {};
-      // Конверт ошибки — {error:{…}}; если тело не по конверту, читаем его как сам объект ошибки.
       const errorPayload: Record<string, unknown> = asObject(payload.error) ?? payload;
       const code = typeof errorPayload.code === 'string' ? errorPayload.code : `http_${response.status}`;
       const message = typeof errorPayload.message === 'string' && errorPayload.message.trim()
@@ -227,13 +214,10 @@ export class ApiClient {
     return payload as unknown as Envelope<T>;
   }
 
-  /** trace_id остаётся в серверном логе и наружу не отдаётся. */
   private logFailure(method: HttpMethod, url: string, error: ApiError): void {
     const trace = error.traceId ? ` trace_id=${error.traceId}` : '';
     this.logger.error(`[api] ${method} ${url} → ${error.status} ${error.code}${trace}: ${error.message}`);
   }
-
-  // ── Контент ───────────────────────────────────────────────────────────────
 
   async page(slug: string): Promise<ContentPage> {
     const result = await this.request<ContentPage>(`/api/v1/content/pages/${encodeURIComponent(slug)}`);
@@ -251,7 +235,6 @@ export class ApiClient {
     });
   }
 
-  /** Весь список постов: идёт по meta.next_cursor, пока курсор не кончится. */
   async allPosts(query: PostsQuery = {}): Promise<Post[]> {
     const collected: Post[] = [];
     const seen = new Set<string>();
@@ -293,7 +276,6 @@ export class ApiClient {
     });
   }
 
-  /** Все записи коллекции: страницы по meta.last_page, размер страницы — не больше 48. */
   async allEntries(collection: string, query: EntriesQuery = {}): Promise<CollectionEntry[]> {
     const perPage = Math.min(Math.max(1, Math.trunc(query.per_page ?? ENTRIES_MAX_PER_PAGE)), ENTRIES_MAX_PER_PAGE);
     const collected: CollectionEntry[] = [];
@@ -329,8 +311,6 @@ export class ApiClient {
     const result = await this.request<Plan[]>('/api/v1/pay/plans');
     return result.data;
   }
-
-  // ── Конверсия ─────────────────────────────────────────────────────────────
 
   async createLead(input: LeadInput): Promise<LeadCreated> {
     const result = await this.request<LeadCreated>('/api/v1/leads', { method: 'POST', body: input });

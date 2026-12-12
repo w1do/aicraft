@@ -1,6 +1,4 @@
 ---
-// Под adapter node в режиме middleware Astro не рендерит 404 сам: запрос без маршрута
-// уходит в next() сервера. Этот маршрут забирает такие адреса и отдаёт стилизованную 404.
 import ErrorPage from '../widgets/error-page/ErrorPage.astro';
 
 Astro.response.status = 404;

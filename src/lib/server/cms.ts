@@ -6,11 +6,6 @@ import { entryLocale } from '../content/entry';
 import { hubPageSlug, legalPageSlug, type Locale } from '../routes';
 import { apiCache } from './cache';
 
-/**
- * Чтение контента платформы с кешем. Теги — то, что присылает вебхук CMS:
- * page:<slug>, post:<slug>, collection:<slug>, list:posts:<locale>, list:categories или общий
- * list для списков коллекций. Ключ кеша — метод и полный URL запроса.
- */
 export const tags = {
   page: (slug: string): string => `page:${slug}`,
   post: (slug: string): string => `post:${slug}`,
@@ -28,7 +23,6 @@ async function cached<T>(
   cacheTags: string[],
   loader: (client: ApiClient) => Promise<T>,
   client?: ApiClient,
-  /** Отличие «все страницы» от «одна страница» в ключе кеша. */
   suffix = '',
 ): Promise<T> {
   const api = client ?? serverApi();
@@ -40,11 +34,6 @@ export function getPage(slug: string, client?: ApiClient): Promise<ContentPage> 
   return cached(`/api/v1/content/pages/${encodeURIComponent(slug)}`, undefined, [tags.page(slug)], (api) => api.page(slug), client);
 }
 
-/**
- * Хаб локали: своя страница на свой slug (у платформы slug глобально уникален),
- * поэтому EN-хаб читается из assistant-en. null — страницы нет, она не опубликована
- * или заведена не в этой локали.
- */
 export async function getHubPage(locale: Locale, client?: ApiClient): Promise<ContentPage | null> {
   try {
     const page = await getPage(hubPageSlug(locale), client);
@@ -93,10 +82,6 @@ export function getEntry(collection: string, slug: string, client?: ApiClient): 
   return cached(`/api/v1/content/collections/${encodeURIComponent(collection)}/entries/${encodeURIComponent(slug)}`, undefined, [tags.collection(collection)], (api) => api.entry(collection, slug), client);
 }
 
-/**
- * Все записи коллекции; locale не фильтрует API, поэтому отбор идёт по values.locale.
- * Отдаются записи любого статуса: отбор «только published» — на стороне страницы.
- */
 export async function listEntries(
   collection: string,
   options: { locale?: string } = {},
@@ -108,7 +93,6 @@ export async function listEntries(
   return entries.filter((entry) => entryLocale(entry) === locale);
 }
 
-/** Посты локали, только опубликованные, новые первыми. */
 export async function listPosts(locale: string, client?: ApiClient): Promise<Post[]> {
   const posts = await getAllPosts({ locale }, client);
   return posts

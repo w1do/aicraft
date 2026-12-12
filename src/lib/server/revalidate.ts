@@ -2,10 +2,6 @@ import { timingSafeEqual } from 'node:crypto';
 import { apiCache } from './cache';
 import { invalidateAllHtml, invalidateHtmlPaths } from './html-cache';
 
-/**
- * Вебхук ревалидации: CMS присылает пути и теги изменённого контента,
- * секрет — в заголовке X-Revalidate-Secret. Секрет сравнивается constant-time.
- */
 export const REVALIDATE_HEADER = 'X-Revalidate-Secret';
 
 const MAX_ITEMS = 100;
@@ -17,13 +13,11 @@ export interface RevalidatePayload {
 }
 
 export interface RevalidateDeps {
-  /** Секрет из окружения; пусто — эндпоинт закрыт. */
   secret: string | undefined;
   invalidateTags(tags: string[]): number;
   invalidateAllData(): number;
   invalidatePaths(paths: string[]): number;
   invalidateAllHtml(): number;
-  /** Уведомление IndexNow об изменённых путях; сбой отправки не ломает вебхук. */
   notifyIndexNow?: ((paths: string[]) => void | Promise<void>) | undefined;
 }
 
@@ -34,10 +28,6 @@ function json(body: unknown, status: number): Response {
   });
 }
 
-/**
- * Constant-time сравнение секретов. Разная длина — сразу false: длину секрета
- * утечкой не считаем, а timingSafeEqual на буферах разной длины бросает.
- */
 export function secretsMatch(provided: string | null | undefined, expected: string | undefined): boolean {
   if (!provided || !expected) return false;
   const left = Buffer.from(provided, 'utf8');
@@ -59,7 +49,6 @@ function listOfStrings(value: unknown): string[] | undefined {
   return items;
 }
 
-/** Разбирает тело вебхука; undefined — тело не по контракту. */
 export function parseRevalidatePayload(input: unknown): RevalidatePayload | undefined {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return undefined;
   const body = input as Record<string, unknown>;
@@ -121,7 +110,6 @@ export async function handleRevalidate(request: Request, deps: RevalidateDeps): 
     try {
       await deps.notifyIndexNow(payload.paths);
     } catch {
-      // IndexNow — уведомление, а не условие ревалидации: сбой уже залогирован отправителем.
     }
   }
 
@@ -139,7 +127,6 @@ export async function handleRevalidate(request: Request, deps: RevalidateDeps): 
   );
 }
 
-/** Боевые зависимости: кеш данных процесса и кеш HTML. */
 export function revalidateDeps(secret: string | undefined): RevalidateDeps {
   return {
     secret,

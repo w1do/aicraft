@@ -4,13 +4,6 @@ import { ApiError } from '../../lib/api/errors';
 import { serverApi } from '../../lib/api/server';
 import { readJsonBody } from '../../lib/server/proxy';
 
-/**
- * Приём событий аналитики из браузера.
- * Пачка уходит в POST /api/v1/collect платформы с X-Attribution из cookie посетителя
- * (метку в событие платформа подставляет сама). Аналитика не влияет на страницу:
- * любая ошибка — мусор в теле, отказ платформы, недоступность — не возвращается
- * посетителю, ответ всегда 202.
- */
 const MAX_EVENTS = 100;
 const COLLECT_PATH = '/api/v1/collect';
 const MAX_PATH_LENGTH = 512;
@@ -30,7 +23,6 @@ function limited(value: unknown, limit: number): string | undefined {
   return trimmed ? trimmed.slice(0, limit) : undefined;
 }
 
-/** Только контрактные поля события: name, path, session_id, occurred_at, props. */
 export function pickEvents(body: Record<string, unknown>): Array<Record<string, unknown>> {
   const raw = body['events'];
   if (!Array.isArray(raw)) return [];
@@ -58,7 +50,6 @@ export function pickEvents(body: Record<string, unknown>): Array<Record<string, 
 
 export const POST: APIRoute = async ({ request }) => {
   const body = await readJsonBody(request);
-  // Нечитаемое тело отбрасываем молча: посетитель не должен видеть ошибок аналитики.
   if (body instanceof Response) return accepted();
 
   const events = pickEvents(body);

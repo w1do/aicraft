@@ -1,14 +1,6 @@
 import { Marked, type Renderer, type Tokens } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 
-/**
- * Markdown контента CMS → безопасный HTML.
- *
- * Санитайзер обязателен: тексты пишет агент, и в них не должно быть script,
- * обработчиков on* и javascript:-ссылок. Заголовки h2–h6 получают id для оглавления,
- * внешние ссылки — rel="noopener noreferrer".
- */
-
 const TRANSLIT: Record<string, string> = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y',
   к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f',
@@ -37,7 +29,6 @@ const ALLOWED_ATTRIBUTES = {
 };
 
 export interface MarkdownOptions {
-  /** Origin сайта: ссылки на него считаются внутренними и не получают rel. */
   siteOrigin?: string | undefined;
 }
 
@@ -74,7 +65,6 @@ function htmlToText(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
-/** Устойчивый id заголовка: латиница и цифры, кириллица транслитерируется. */
 export function slugifyHeading(text: string): string {
   const lower = htmlToText(text).toLowerCase();
   let slug = '';
@@ -143,8 +133,6 @@ function sanitize(html: string, options: MarkdownOptions): string {
     allowProtocolRelative: false,
     disallowedTagsMode: 'discard',
     transformTags: {
-      // Сырой HTML в Markdown тоже проходит через санитайзер: внешние ссылки получают rel,
-      // картинки — ленивую загрузку.
       a: (tagName, attribs) => {
         const next = { ...attribs };
         if (next.href && isExternalHref(next.href, options.siteOrigin) && !next.rel) {
@@ -160,7 +148,6 @@ function sanitize(html: string, options: MarkdownOptions): string {
   }).trim();
 }
 
-/** Markdown → безопасный HTML. */
 export function renderMarkdown(markdown: string | null | undefined, options: MarkdownOptions = {}): string {
   const source = markdown?.trim();
   if (!source) return '';
@@ -169,7 +156,6 @@ export function renderMarkdown(markdown: string | null | undefined, options: Mar
   return sanitize(html, options);
 }
 
-/** Markdown → обычный текст: для JSON-LD, meta description и оглавления. */
 export function markdownToPlainText(markdown: string | null | undefined): string {
   if (!markdown?.trim()) return '';
   return decodeEntities(
@@ -188,7 +174,6 @@ export function markdownToPlainText(markdown: string | null | undefined): string
     .trim();
 }
 
-/** Заголовки h2–h6 в порядке документа — из них собирается оглавление. */
 export function parseHeadings(markdown: string | null | undefined): Heading[] {
   if (!markdown?.trim()) return [];
   const nextSlug = createSlugger();
@@ -213,11 +198,6 @@ export function parseHeadings(markdown: string | null | undefined): Heading[] {
   return headings;
 }
 
-/**
- * FAQ из Markdown: «### Вопрос?» и абзац ответа до следующего заголовка.
- * Ответ остаётся Markdown, чтобы шаблон мог его отрендерить; для JSON-LD есть
- * markdownToPlainText.
- */
 export function parseFaq(markdown: string | null | undefined): FaqItem[] {
   if (!markdown?.trim()) return [];
   const items: FaqItem[] = [];
@@ -246,7 +226,6 @@ export function parseFaq(markdown: string | null | undefined): FaqItem[] {
   return items;
 }
 
-/** Элементы Markdown-списка: benefits (маркированный) и steps (нумерованный). */
 export function parseList(markdown: string | null | undefined): string[] {
   if (!markdown?.trim()) return [];
   const items: string[] = [];

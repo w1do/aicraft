@@ -7,7 +7,6 @@ import LeadForm from '../src/features/lead-form/LeadForm';
 import LeadPopup from '../src/features/lead-popup/LeadPopup';
 import RegisterCta from '../src/features/register-cta/RegisterCta';
 
-/** SSR-рендер островов: templates монтируют их в страницах, сервер отдаёт разметку до гидрации. */
 describe('SSR островов', () => {
   it('RegisterCta отдаёт кнопку и не рендерит модалку до клика', () => {
     const html = renderToString(<RegisterCta locale="ru" source="hero" panelUrl="https://assist.w1do.ru" />);

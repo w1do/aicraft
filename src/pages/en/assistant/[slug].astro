@@ -28,7 +28,6 @@ const scope = resolveLandingScope(catalogs, locale, slug);
 
 if (scope.kind === 'redirect') return Astro.redirect(scope.to, 301);
 
-// /assistant/{slug} — канал или ниша: тип решает запись, остальные случаи — 404.
 const found = scope.kind === 'channel' || scope.kind === 'niche';
 if (!found) {
   Astro.response.status = 404;
@@ -55,7 +54,6 @@ const head =
       )
     : null;
 
-// Перелинковка: канал показывает свои кроссы (ниши), ниша — свои кроссы (каналы).
 const links =
   content && (scope.kind === 'channel' || scope.kind === 'niche')
     ? (() => {

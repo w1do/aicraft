@@ -21,8 +21,6 @@ import {
 } from '../src/shared/lib/links';
 import { parsePath } from '../src/lib/routes';
 
-/** Маршрутизация кластеров: slug → канал/ниша/404, кроссы, EN-редирект. */
-
 function catalog(): CatalogLists {
   return {
     channels: [

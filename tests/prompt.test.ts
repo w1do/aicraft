@@ -3,11 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initPrompt, promptMessage } from '../src/features/prompt-input/submit';
 import { PROMPT_EVENT, PROMPT_STORAGE_KEY, readPrompt } from '../src/shared/lib/prompt';
 
-/**
- * Prompt card hero без острова: описание и чипсы должны оказаться в sessionStorage,
- * событие — уйти в окно, а без слушателя страница обязана уйти к форме заявки (#lead).
- */
-
 const FORM = `
 <form data-prompt-form action="#lead" method="get">
   <textarea>Кофейня на углу: отвечать по меню и принимать предзаказы</textarea>

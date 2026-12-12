@@ -1,12 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readMockState, resetMock } from './harness';
 
-/**
- * Сквозные элементы конверсии: мобильная панель CTA, выход-интент на десктопе и
- * кнопка «наверх». Панель и кнопка не должны перекрывать друг друга, плашку cookie
- * и подвал страницы, а выход-интент открывает тот же попап лида, что и клик по CTA.
- */
-
 const BAR = '[data-sticky-cta]';
 const BAR_CTA = '[data-sticky-cta] [data-cta]';
 const TOP = '[data-back-to-top]';

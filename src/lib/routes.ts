@@ -1,16 +1,6 @@
-/**
- * Единый построитель адресов лендинга и обратный разбор пути.
- *
- * RU-адреса живут в корне, EN — под /en. Схема:
- * /assistant, /assistant/{channel}, /assistant/{niche}, /assistant/{channel}/{niche},
- * /assistant/features/{feature}, /blog, /blog/{category}, /blog/{category}/{slug}.
- * Адреса CMS платформы (/posts/…) не используются: каноникалы строит этот модуль.
- */
-
 export const SITE_LOCALES = ['ru', 'en'] as const;
 export type Locale = (typeof SITE_LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'ru';
-/** Список локалей сайта; шаблоны и слоты используют это имя. */
 export const LOCALES = SITE_LOCALES;
 
 export type RouteKind =
@@ -24,10 +14,6 @@ export type RouteKind =
   | 'post'
   | 'legal';
 
-/**
- * Слаг страницы хаба в CMS по локали: slug страниц платформы уникален глобально,
- * поэтому EN-хаб — отдельная страница assistant-en, а адрес у неё всё равно /en/assistant.
- */
 export const HUB_PAGE_SLUGS: Record<Locale, string> = {
   ru: 'assistant',
   en: 'assistant-en',
@@ -46,7 +32,6 @@ export interface RouteParams {
   slug?: string | undefined;
 }
 
-/** /assistant/{slug} без справочника слагов: канал это или ниша, решает CMS-запись. */
 export type ParsedKind = RouteKind | 'section';
 
 export interface ParsedRoute {
@@ -55,7 +40,6 @@ export interface ParsedRoute {
   params: RouteParams;
 }
 
-/** Справочники слагов для разбора /assistant/{slug}. */
 export interface KnownSlugs {
   channels?: Iterable<string> | undefined;
   niches?: Iterable<string> | undefined;
@@ -65,7 +49,6 @@ export function isLocale(value: unknown): value is Locale {
   return value === 'ru' || value === 'en';
 }
 
-/** Слаг страницы хаба для локали; адрес страницы при этом общий: pathFor('hub', {}, locale). */
 export function hubPageSlug(locale: Locale): string {
   return HUB_PAGE_SLUGS[locale];
 }
@@ -113,7 +96,6 @@ function sectionKind(slug: string, known?: KnownSlugs): ParsedKind {
   return 'section';
 }
 
-/** Адрес страницы по типу и параметрам; локаль добавляет или снимает префикс /en. */
 export function pathFor(kind: RouteKind, params: RouteParams = {}, locale: Locale = DEFAULT_LOCALE): string {
   switch (kind) {
     case 'hub':
@@ -145,7 +127,6 @@ export function pathFor(kind: RouteKind, params: RouteParams = {}, locale: Local
   }
 }
 
-/** Снимает префикс локали: '/en/blog' → {locale:'en', path:'/blog'}. */
 export function stripLocale(pathname: string): { locale: Locale; path: string } {
   const clean = (pathname.split(/[?#]/, 1)[0] ?? '/').replace(/\/{2,}/g, '/');
   if (clean === '/en' || clean.startsWith('/en/')) {
@@ -154,7 +135,6 @@ export function stripLocale(pathname: string): { locale: Locale; path: string } 
   return { locale: DEFAULT_LOCALE, path: clean || '/' };
 }
 
-/** Разбор пути в тип страницы и параметры; null — адрес не по схеме. */
 export function parsePath(pathname: string, known?: KnownSlugs): ParsedRoute | null {
   const { locale, path } = stripLocale(pathname);
   const raw = path.replace(/^\/+|\/+$/g, '');
@@ -194,7 +174,6 @@ export function parsePath(pathname: string, known?: KnownSlugs): ParsedRoute | n
   return null;
 }
 
-/** Абсолютный адрес от origin сайта; уже абсолютный URL возвращается как есть. */
 export function absoluteUrl(path: string, siteUrl: string): string {
   const trimmed = path.trim();
   if (/^https?:\/\//i.test(trimmed)) return trimmed;

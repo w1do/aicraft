@@ -1,14 +1,3 @@
-/**
- * Типы публичного API платформы.
- *
- * Источник — https://backend.w1do.ru/api/docs/openapi.json (version 0.1.0),
- * примеры ответов путей /api/v1/content/*, /api/v1/site/company, /api/v1/analytics/config,
- * /api/v1/leads, /api/v1/auth/register, плюс разделы LLM.txt («Контент проекта», «Коллекции»,
- * «Заявки и регистрация»). Поля, которых нет в примерах платформы, помечены `?`:
- * они возможны, но не гарантированы контрактом.
- */
-
-/** Пагинация списков: offset-страницы у коллекций, курсор — у постов. */
 export interface PaginationMeta {
   per_page?: number | undefined;
   current_page?: number | undefined;
@@ -18,13 +7,11 @@ export interface PaginationMeta {
   prev_cursor?: string | null | undefined;
 }
 
-/** Успех: {data, meta?}. */
 export interface Envelope<T> {
   data: T;
   meta?: PaginationMeta | undefined;
 }
 
-/** Ошибка: {error:{code,message,details,trace_id}}. */
 export interface ApiErrorPayload {
   code: string;
   message: string;
@@ -49,14 +36,12 @@ export interface Seo {
   json_ld: Record<string, unknown> | null;
 }
 
-/** Медиа записи: путь на сайте проекта (`url`) и подпись для alt. */
 export interface MediaAsset {
   id: number;
   url: string;
   alt: string | null;
 }
 
-/** Статическая страница (`GET /api/v1/content/pages/{slug}`). */
 export interface ContentPage {
   id: number;
   title: string;
@@ -66,9 +51,7 @@ export interface ContentPage {
   status: string;
   published_at: string | null;
   is_index: boolean;
-  /** Путь на сайте проекта, есть всегда. */
   path: string;
-  /** Абсолютный адрес от site_url проекта; null, пока адрес не задан. */
   url: string | null;
   seo: Seo | null;
 }
@@ -79,7 +62,6 @@ export interface PostBlock {
   markdown: string;
 }
 
-/** Пост (`GET /api/v1/content/posts[/{slug}]`). */
 export interface Post {
   id: number;
   title: string;
@@ -103,15 +85,11 @@ export interface Post {
   banner: MediaAsset | null;
 }
 
-/** Рубрика блога; дерево приходит с вложенными `children`. */
 export interface Category {
   id: number;
-  /** Название на языке проекта; у мультиязычных проектов встречается {локаль: текст}. */
   name: string | Record<string, string>;
-  /** Название по локалям: заполняется платформой, даже если name — строка. */
   name_translations?: Record<string, string>;
   slug: string;
-  /** Путь из слагов с учётом вложенности (`parent/child`). */
   full_path?: string;
   description?: string | null;
   parent_id?: number | null;
@@ -123,7 +101,6 @@ export interface Category {
   children?: Category[];
 }
 
-/** Денежное значение поля коллекции: целые минорные единицы. */
 export interface MoneyValue {
   amount_minor: number;
   currency: string;
@@ -138,7 +115,6 @@ export interface Plan {
   features?: string[];
 }
 
-/** Значение поля записи коллекции: типизировано схемой коллекции. */
 export type EntryValue =
   | string
   | number
@@ -149,7 +125,6 @@ export type EntryValue =
   | EntryValue[]
   | { [key: string]: EntryValue | undefined };
 
-/** Запись коллекции (`GET /api/v1/content/collections/{collection}/entries[/{slug}]`). */
 export interface CollectionEntry {
   id: number;
   collection: string;
@@ -167,7 +142,6 @@ export interface CollectionEntry {
   seo_description: string | null;
 }
 
-/** Реквизиты проекта (`GET /api/v1/site/company`); 404 company_not_set, если не заполнены. */
 export interface Company {
   legal_form: string | null;
   full_name: string | null;
@@ -191,13 +165,11 @@ export interface Company {
   updated_at: string | null;
 }
 
-/** Идентификаторы внешних счётчиков (`GET /api/v1/analytics/config`). */
 export interface AnalyticsConfig {
   yandex: { enabled: boolean; id: string | null };
   google: { enabled: boolean; id: string | null };
 }
 
-/** Тело заявки (`POST /api/v1/leads`): нужен хотя бы один контакт. */
 export interface LeadInput {
   telegram?: string | null;
   whatsapp?: string | null;
@@ -210,13 +182,11 @@ export interface LeadInput {
   payload?: Record<string, unknown>;
 }
 
-/** Ответ на заявку: 201 {data:{id,status}}. */
 export interface LeadCreated {
   id: string;
   status: string;
 }
 
-/** Тело регистрации (`POST /api/v1/auth/register`). */
 export interface RegisterInput {
   email: string;
   password: string;
@@ -231,7 +201,6 @@ export interface Visitor {
   blocked: boolean;
 }
 
-/** Ответ регистрации: токен посетителя и его профиль. */
 export interface AuthSession {
   token: string;
   user: Visitor;

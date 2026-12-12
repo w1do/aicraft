@@ -1,19 +1,5 @@
 @import 'tailwindcss';
 
-/*
- * Светлая продуктовая тема лендинга по ориентиру salebot.pro/chat_bot
- * (openspec/redesign-salebot-chatbot/design.md, D1–D4).
- * Единственный источник токенов: :root — значения, @theme inline — маппинг в утилиты Tailwind v4.
- * tailwind.config.* не заводится. Имена семантических токенов (--background, --foreground,
- * --card, --muted-foreground, --primary, --border, --input, --ring, --radius) сохранены,
- * чтобы компоненты и React-острова не переписывать: меняются значения, а не имена.
- */
-
-/*
- * Шрифт: Onest Variable (SIL OFL 1.1, public/fonts/OFL.txt) — два woff2-сабсета,
- * вес 400–700. Файлы локальные, внешних CDN нет. Второй сабсет браузер берёт только
- * при наличии символов его unicode-range, поэтому preload в BaseLayout — один.
- */
 @font-face {
   font-family: 'Onest';
   font-style: normal;
@@ -34,16 +20,6 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/*
- * Метрический fallback поверх Arial (в Linux — его метрический аналог Liberation Sans):
- * пока woff2 не загрузился, строки занимают ту же высоту и почти ту же ширину, поэтому CLS = 0.
- * Замер в Chromium при 400px (Onest против Arial):
- *   высота строки normal — 510px против 510px после подмены (ascent+descent = 1.275em у Onest);
- *   ширина — расхождение ≤ 0.2% на кириллице и латинице.
- * Значения: size-adjust 104.3% — ширина строки Onest относительно Arial;
- * ascent 93% и descent 29.24% — hhea-метрики Onest (970 и 305 на 1000 em), делённые
- * на size-adjust: браузер сначала применяет override, затем масштабирует на size-adjust.
- */
 @font-face {
   font-family: 'Onest Fallback';
   src: local('Arial');
@@ -54,39 +30,34 @@
 }
 
 :root {
-  /* ── Палитра (design.md D2): фон страницы, панели, текст, единственный акцент. ── */
-  --page: #f1f5f9; /* фон страницы и поле между панелями */
-  --paper: #ffffff; /* панели, карточки, поля ввода, меню */
-  --tint: #f1f5f9; /* плитки внутри белой панели, hover ghost-кнопки */
-  --tint-2: #e2e8f1; /* второстепенные заливки, чипсы, бейджи-номера */
-  --ink: #0e172c; /* основной текст и заголовки */
-  --ink-soft: #324258; /* вторичный текст, ответы FAQ */
-  /* Темнее ориентира: его #61748E на --page даёт 4.36:1 — ниже AA. */
-  --ink-muted: #4f6076; /* метаданные, плейсхолдеры (5.87:1 на --page) */
-  --line: #e2e8f1; /* граница 1px карточек и разделители */
-  --line-strong: #7e8ea5; /* границы полей и hover-граница (3.33:1 — порог UI) */
-  --primary: #1a53c6; /* единственный сильный акцент: CTA, ссылки, активное */
+  --page: #f1f5f9;
+  --paper: #ffffff;
+  --tint: #f1f5f9;
+  --tint-2: #e2e8f1;
+  --ink: #0e172c;
+  --ink-soft: #324258;
+  --ink-muted: #4f6076;
+  --line: #e2e8f1;
+  --line-strong: #7e8ea5;
+  --primary: #1a53c6;
   --primary-hover: #123f9c;
   --primary-active: #0e3380;
-  --primary-fg: #ffffff; /* текст на primary */
-  /* Светлый стоп градиента акцента H1 (design.md D2): на --page 3.75:1 — только кегль ≥ 24px. */
+  --primary-fg: #ffffff;
   --accent-from: #4a7bd8;
-  /* Заливки outline-кнопки (D5): синий акцента с прозрачностью, hex в компонентах не нужен. */
-  --primary-soft: rgb(26 83 198 / 0.06); /* hover outline */
-  --primary-soft-strong: rgb(26 83 198 / 0.12); /* active outline */
-  --night-900: #0e172c; /* тёмные панели */
-  --night-950: #010412; /* финальный CTA-блок */
-  --night-800: #1d283d; /* карточки на тёмном */
-  --warm: #fdb954; /* микро-акцент только на тёмном: на светлом 1.8:1 */
-  --focus: #1a53c6; /* focus-visible на светлом */
-  --focus-dark: #fdb954; /* focus-visible на тёмном */
+  --primary-soft: rgb(26 83 198 / 0.06);
+  --primary-soft-strong: rgb(26 83 198 / 0.12);
+  --night-900: #0e172c;
+  --night-950: #010412;
+  --night-800: #1d283d;
+  --warm: #fdb954;
+  --focus: #1a53c6;
+  --focus-dark: #fdb954;
   --success: #1f7a4d;
   --danger: #b42318;
   --warning: #8a5a16;
-  --on-night-line: rgb(255 255 255 / 0.14); /* границы на тёмном */
-  --hero-glow: rgb(26 83 198 / 0.1); /* радиальный блик hero 900×900 */
+  --on-night-line: rgb(255 255 255 / 0.14);
+  --hero-glow: rgb(26 83 198 / 0.1);
 
-  /* Семантика: имена прежние, значения новой палитры. */
   --background: var(--page);
   --foreground: var(--ink);
 
@@ -114,7 +85,6 @@
   --ring: var(--focus);
   --radius: 1rem;
 
-  /* ── Радиусы (design.md D4). ── */
   --radius-panel: 60px;
   --radius-card: 20px;
   --radius-btn: 12px;
@@ -123,28 +93,23 @@
   --radius-chip: 12px;
   --radius-pill: 999px;
 
-  /* ── Тени (design.md D4): ровно четыре места, у карточек тени нет. ── */
   --shadow-header: 0 12px 32px -14px rgb(16 24 40 / 0.18);
   --shadow-dropdown: 0 14px 36px -14px rgb(16 24 40 / 0.24);
   --shadow-modal: 0 35px 60px -15px rgb(6 25 56 / 0.25);
   --shadow-input: 0 24px 60px -24px rgb(14 23 44 / 0.35);
 
-  /* ── Ритм и сетка (design.md D4). ── */
   --container: 81rem;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
   --grid-gap: 12px;
   --section-py: clamp(3.5rem, 7vw, 6.25rem);
   --panel-py: clamp(3.5rem, 8vw, 6.5rem);
-  /* Высота sticky-шапки: от неё считаются scroll-margin-top якорей и drawer меню. */
   --header-h: 80px;
   --transition-fast: 160ms ease-out;
   --transition-base: 240ms ease-out;
-  /* Голые длительности для утилит duration-[…]: --transition-* содержат easing. */
   --duration-fast: 160ms;
   --duration-base: 240ms;
 }
 
-/* D4: панели и шапка сжимаются на узких экранах. */
 @media (max-width: 48rem) {
   :root {
     --radius-panel: 2rem;
@@ -164,7 +129,6 @@
     Arial, 'Noto Sans', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Семантические цвета — прежние имена утилит (bg-background, text-muted-foreground…). */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -192,7 +156,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Брендовые шкалы D2: bg-paper, text-ink-soft, border-line-strong, bg-night-900… */
   --color-page: var(--page);
   --color-paper: var(--paper);
   --color-tint: var(--tint);
@@ -210,43 +173,36 @@
   --color-focus-dark: var(--focus-dark);
   --color-on-night-line: var(--on-night-line);
 
-  /* Типографика (design.md D3): fluid-шкала, минимальный кегль 14px. */
-  --text-h1: clamp(2.5rem, 1.94rem + 2.29vw, 4rem); /* 40 → 64px */
+  --text-h1: clamp(2.5rem, 1.94rem + 2.29vw, 4rem);
   --text-h1--line-height: 1.06;
   --text-h1--letter-spacing: -0.02em;
   --text-h1--font-weight: 600;
-  --text-h2: clamp(2rem, 1.72rem + 1.15vw, 2.75rem); /* 32 → 44px */
+  --text-h2: clamp(2rem, 1.72rem + 1.15vw, 2.75rem);
   --text-h2--line-height: 1.1;
   --text-h2--letter-spacing: -0.015em;
   --text-h2--font-weight: 600;
-  --text-h3: clamp(1.25rem, 1.19rem + 0.25vw, 1.375rem); /* 20 → 22px */
+  --text-h3: clamp(1.25rem, 1.19rem + 0.25vw, 1.375rem);
   --text-h3--line-height: 1.3;
   --text-h3--font-weight: 600;
-  --text-lead: 1.125rem; /* 18px */
+  --text-lead: 1.125rem;
   --text-lead--line-height: 1.55;
   --text-body: 1rem;
   --text-body--line-height: 1.6;
   --text-small: 0.875rem;
   --text-small--line-height: 1.5;
-  --text-eyebrow: 0.875rem; /* 14px, 600, uppercase */
+  --text-eyebrow: 0.875rem;
   --text-eyebrow--line-height: 1.2;
   --text-eyebrow--letter-spacing: 0.12em;
   --text-eyebrow--font-weight: 600;
 
-  /* Радиусы D4: 12 / 16 / 20 / 24 / 32 / 60 / 999px. */
   --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 20px;
   --radius-pill: 999px;
-  /* 28px — legacy rounded-xl: модалка живёт на --radius-modal (16px), значение оставлено. */
   --radius-xl: 1.75rem;
 
-  /* 1px-тень кнопки-острова RegisterCta: канона в шкале теней D4 нет, значение прежнее. */
   --shadow-1: 0 1px 2px rgb(16 24 40 / 0.06);
 
-  /* Контейнер: 1296px — это ширина контента (design.md D4), поэтому max-w-page
-     прибавляет gutter с двух сторон: на 1440 контент ровно 1296 при полях 72,
-     на узких экранах max-width не мешает и контент равен ширине минус 2·gutter. */
   --container-page: calc(var(--container) + 2 * var(--gutter));
 }
 
@@ -286,17 +242,11 @@
     outline-offset: 2px;
   }
 
-  /* Якорь останавливается под sticky-шапкой, а не под её краем (этап 3). */
   [id] {
     scroll-margin-top: calc(var(--header-h) + 1.5rem);
   }
 }
 
-/*
- * Поверхности новой темы (design.md D4/D5). Панель — full-bleed с радиусом 60 и
- * паддингом 56–104; карточка — плоская: заливка, 1px --line, hover только
- * translateY(-2px) и --line-strong, без тени.
- */
 @layer components {
   .panel {
     width: 100%;
@@ -362,7 +312,6 @@
     padding-block: var(--section-py);
   }
 
-  /* Кикер секции: 14/600 uppercase; на тёмном — тёплый акцент. */
   .eyebrow {
     font-size: var(--text-eyebrow);
     font-weight: var(--text-eyebrow--font-weight);
@@ -396,7 +345,6 @@
     }
   }
 
-  /* Ссылка «К содержимому»: скрыта, пока на неё не перешли с клавиатуры. */
   .skip-link {
     position: fixed;
     top: 0;
@@ -417,7 +365,6 @@
     transform: translateY(1rem);
   }
 
-  /* Прежние утилиты какао-темы: .surface — Testimonials, .card-light — ErrorPage и Pricing. */
   .surface {
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -442,13 +389,6 @@
 
 }
 
-/*
- * Начальное состояние reveal-анимаций. Класс motion-ok ставит initMotion (клиент motion.ts)
- * только после успешной загрузки gsap и создания триггеров: без JS, при reduce, при
- * упавшем чанке или скрипте контент виден сразу. Скрытие не меняет размеры блока
- * (только opacity/transform), поэтому макет не скачет (CLS = 0). Дальше элементы доводит GSAP,
- * а застрявшие в прозрачности показывает страховка в том же модуле.
- */
 .motion-ok [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 16px, 0);
@@ -465,7 +405,6 @@
   }
 }
 
-/* Типографика Markdown-разделов из CMS (blocks/Prose): без внешнего плагина. */
 .prose-landing {
   font-size: 1rem;
   line-height: 1.7;
@@ -586,14 +525,6 @@
   overflow-x: auto;
 }
 
-/* ui primitives */
-
-/*
- * Лента карусели (src/shared/ui/carousel/Carousel.astro): scroll-snap без JS-библиотек.
- * Ширина слайда — CSS-переменная --carousel-item, чтобы блоки могли её переопределить;
- * по умолчанию на 390 виден обрезок следующей карточки (1.15 карточки, design.md D10),
- * на ≥1024 — три карточки в ряд. Скроллбар скрыт, полоса остаётся доступной пальцем.
- */
 @layer components {
   .carousel-track {
     --carousel-item: min(20rem, 85%);
@@ -629,12 +560,6 @@
   }
 }
 
-/*
- * Поле формы (src/shared/ui/field/Field.astro, design.md D5): высота 48, радиус 12,
- * граница --line-strong, подпись 14/500 стоит на верхней рамке и не смещается —
- * фокус меняет её цвет вместе с границей и кольцом, поэтому подпись «не прыгает».
- * Ошибка — --danger и текст 14; неактивное поле — заливка --tint.
- */
 @layer components {
   .field {
     position: relative;
@@ -721,11 +646,6 @@
     color: var(--ink-muted);
   }
 
-  /*
-   * Лента названий (src/shared/ui/marquee/Marquee.astro, design.md D5, D9): трек из двух
-   * одинаковых групп, 24s linear infinite, маска затухания 48px, пауза при hover/focus.
-   * При reduce и уже 64rem лента не показывается — декор не занимает место на мобильном.
-   */
   .marquee {
     max-width: 100%;
     overflow: hidden;
@@ -789,7 +709,6 @@
       animation: none;
     }
 
-    /* Без анимации вторая копия трека — визуальный дубль списка: остаётся одна. */
     .marquee__group[aria-hidden='true'] {
       display: none;
     }
@@ -802,26 +721,10 @@
   }
 }
 
-/* этап 3: шапка/подвал */
-
-/*
- * Шапка фиксированная только с JS: класс html.js ставит BaseLayout до первого кадра.
- * Без скрипта шапка остаётся sticky в потоке и сразу белой, поэтому контенту не нужен
- * отступ, который иначе спрятал бы первый экран под шапкой. С JS шапка висит над
- * контентом, и main получает ровно её высоту: CLS = 0, якоря доводит scroll-margin-top.
- */
 html.js .site-main {
   padding-top: var(--header-h);
 }
 
-/* этап 8: ошибки */
-
-/*
- * Страницы 404/503 (src/components/ErrorPage.astro, design.md D8): светлое поле --page,
- * знак бренда сверху, белая карточка radius 20 с кодом 24/600 --primary, H1 32/600 и
- * primary lg. Класс card-light на <main> — контракт e2e (edge-cases.spec.ts), поэтому
- * он остаётся в разметке, а вид задают эти правила: hover-подъём и тень карточке не нужны.
- */
 .error-page {
   display: flex;
   flex-direction: column;
@@ -882,14 +785,6 @@ html.js .site-main {
   margin-top: 2rem;
 }
 
-/*
- * этап 4: hero / prompt
- * Модалки (регистрация, заявка) — React-порталы на body с z-index 50; AI-ввод hero
- * по design.md D6 живёт с z-index 60 и остался бы над диалогом. Пока диалог открыт,
- * пилюля скрыта: контент модалки не перекрывается, фокус-ловушка не ломается.
- */
-/* Вне @layer: переход карточки задан в scoped-стиле компонента и иначе перебил бы
-   `transition: none` — модалка должна получить чистый фон сразу, без 240ms проявления. */
 body:has([role='dialog']) [data-prompt-card] {
   visibility: hidden;
   opacity: 0;
@@ -897,13 +792,6 @@ body:has([role='dialog']) [data-prompt-card] {
   transition: none;
 }
 
-/* этап 5: секции */
-
-/*
- * Панели секций (design.md D4, D7): белые и тёмные full-bleed полосы стоят на поле
- * --page и разделены узким зазором — только так видно скругление --radius-panel.
- * Соседние page-секции не суммируют вертикальные паддинги: ритм остаётся --section-py.
- */
 .site-main > .panel {
   margin-block: clamp(0.75rem, 1.4vw, 1.25rem);
 }
@@ -912,16 +800,10 @@ body:has([role='dialog']) [data-prompt-card] {
   padding-top: 0;
 }
 
-/* Финальный CTA (design.md D7): тёмная панель с паддингом 120, на узком — 56. */
 .panel--cta {
   padding-block: clamp(3.5rem, 8vw, 7.5rem);
 }
 
-/*
- * Проза (src/shared/ui/prose/Prose.astro, design.md D7): типографская колонка ≤ 68ch
- * без секционной обёртки с большими паддингами; H2 28/600, ссылки и код — из
- * .prose-landing. Колонка уже, чем контейнер, поэтому строка остаётся читаемой.
- */
 .prose-block {
   padding-block: clamp(2rem, 4vw, 3rem);
   color: var(--ink);
@@ -942,15 +824,6 @@ body:has([role='dialog']) [data-prompt-card] {
   line-height: 1.2;
 }
 
-/* этап 7: блог */
-
-/*
- * Лента блога (src/components/templates/BlogFeed.astro, blocks/PostList.astro,
- * design.md D8): H1 по шкале D3, рубрики чипсами radius 12 на --paper, карточки
- * radius 20 с обложкой 16:9, дата 14/400 --ink-muted, заголовок 20/600, hover
- * поднимает на 2px и делает границу --line-strong. Колонок ровно столько,
- * сколько карточек (до трёх): при двух постах третьей пустой колонки нет.
- */
 .blog-head {
   padding-block: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
 }
@@ -1172,13 +1045,6 @@ body:has([role='dialog']) [data-prompt-card] {
   }
 }
 
-/*
- * Пост (src/components/templates/BlogPost.astro, blocks/PostToc.astro, design.md D8):
- * белая панель radius 60, колонка текста ≤ 68ch, H1 40→56, обложка 16:9. Оглавление —
- * панель --tint со ссылками --primary; с 64rem оно стоит в своей колонке сетки и
- * прилипает к верху, поэтому текст не перекрывает, а пункты остаются на виду.
- * Якоря разделов останавливаются под fixed-шапкой.
- */
 .post-panel {
   padding-block: clamp(2.5rem, 4vw, 4rem) clamp(3.5rem, 6vw, 5rem);
 }
@@ -1201,7 +1067,6 @@ body:has([role='dialog']) [data-prompt-card] {
     'body';
 }
 
-/* Колонку текста держит каждый блок сам: ширина ≤ 68ch, остальное — воздух. */
 .post-layout > * {
   width: 100%;
   max-width: 68ch;
@@ -1235,7 +1100,7 @@ body:has([role='dialog']) [data-prompt-card] {
 .post__title {
   margin-top: 0.75rem;
   color: var(--ink);
-  font-size: clamp(2.5rem, 1.86rem + 2vw, 3.5rem); /* 40 → 56px */
+  font-size: clamp(2.5rem, 1.86rem + 2vw, 3.5rem);
   font-weight: 600;
   line-height: var(--text-h1--line-height);
   letter-spacing: var(--text-h1--letter-spacing);
@@ -1276,7 +1141,7 @@ body:has([role='dialog']) [data-prompt-card] {
 .post-section__title {
   margin-bottom: 0.75rem;
   color: var(--ink);
-  font-size: clamp(1.5rem, 1.36rem + 0.6vw, 1.75rem); /* 24 → 28px */
+  font-size: clamp(1.5rem, 1.36rem + 0.6vw, 1.75rem);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -1338,50 +1203,22 @@ body:has([role='dialog']) [data-prompt-card] {
     align-items: start;
   }
 
-  /* Оглавление живёт в своей колонке и прилипает к верху: текст оно не перекрывает. */
   .post-toc {
     position: sticky;
     top: calc(var(--header-h) + 1.5rem);
   }
 }
 
-/* этап 6: страницы ассистентов */
-
-/*
- * Проза и page-секции страницы канала/ниши/возможности идут одним полем страницы:
- * паддинги соседних page-секций не суммируются (design.md D4, D8), поэтому после
- * .prose-block верхний отступ секции убирается — как у .section--page + .section--page.
- */
 .site-main > .prose-block + .section--page {
   padding-top: 0;
 }
 
-/*
- * FeaturesGrid на страницах ассистентов — такая же белая панель, как ui/Panel у
- * соседних секций: radius 60/32/24, паддинг --panel-py и зазор поля --page.
- * Глобальный .section--panel остаётся квадратным: им пользуются Steps, Faq и
- * DemoSection хаба, поэтому скругление включается только классом блока.
- */
 .site-main > .section--panel.features--panel {
   padding-block: var(--panel-py);
   border-radius: var(--radius-panel);
   margin-block: clamp(0.75rem, 1.4vw, 1.25rem);
 }
 
-/*
- * Перелинковка (RelatedLinks) — белая панель radius 60, а не белая полоса во всю
- * высоту: в посте её верх больше не липнет к FAQ, потому что зазор 12–20px между
- * панелями даёт .site-main > .panel из этапа 5. Карточки-ссылки лежат на --tint:
- * на белой панели их держит заливка, hover — -2px и граница --line-strong (D4).
- */
-
-/* Этап 10: a11y-аудит (axe, цели касания) */
-
-/*
- * Цель касания ≥ 44×44 (design.md D5, WCAG 2.5.5): высоту коротким подписям уже
- * даёт min-height, ширину добирает min-width. Текст остаётся по левому краю —
- * коробка растёт вправо, выключка и раскладка не меняются.
- */
 .site-footer__link,
 .breadcrumbs__link {
   min-width: 2.75rem;

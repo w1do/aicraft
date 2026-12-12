@@ -1,11 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { jsonLd, resetMock, setMockMode } from './harness';
 
-/**
- * Крайние случаи: 404 и 503 без stale-кеша, отсутствие EN-перевода, запись без SEO,
- * JSON-LD и prefers-reduced-motion.
- */
-
 test.describe('крайние случаи', () => {
   test.beforeEach(async ({ request }) => {
     await resetMock(request);
@@ -25,7 +20,6 @@ test.describe('крайние случаи', () => {
   });
 
   test('недоступная платформа: 503 с Retry-After, старая страница не отдаётся', async ({ page, request }) => {
-    // Пост, который в этом прогоне ещё не запрашивали: кеш данных пуст, запрос уйдёт в мок.
     const post = '/blog/guides/avtomatizaciya-zayavok';
     await setMockMode(request, 'unavailable');
 
@@ -35,7 +29,6 @@ test.describe('крайние случаи', () => {
     expect(failed?.headers()['cache-control']).toBe('no-store');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Сервис обновляется');
 
-    // Ответ 503 не попал в HTML-кеш: после восстановления платформы страница отдаётся заново.
     await setMockMode(request, 'ok');
     const restored = await page.goto(post);
     expect(restored?.status()).toBe(200);

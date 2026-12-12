@@ -22,8 +22,6 @@ import {
 } from '../src/lib/slots';
 import type { ContentPage, Post } from '../src/lib/api/types';
 
-/** Контент-модель записи и правила «секция без данных не рендерится». */
-
 describe('разбор Markdown-полей записи', () => {
   it('делит преимущества на заголовок и пояснение', () => {
     const items = parseBenefits(

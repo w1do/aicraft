@@ -23,7 +23,6 @@ function htmlHeaders(source?: Headers): Headers {
   return headers;
 }
 
-/** UTM из адреса страницы кладём в cookie: прокси заявки и регистрации возьмёт его оттуда. */
 function captureAttribution(context: APIContext, response: Response): Response {
   const value = attributionFromUrl(context.url);
   if (!value) return response;
@@ -43,7 +42,6 @@ function secureCookie(context: APIContext): string {
   return publicSite && !LOOPBACK_HOST.test(host) ? '; Secure' : '';
 }
 
-/** 503 без stale-кеша: отдаём собственную страницу, Retry-After и no-store, trace_id не показываем. */
 async function serviceUnavailable(context: APIContext, error: ApiError): Promise<Response> {
   const retryAfter = String(error.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS);
   const page = await context.rewrite(ERROR_PAGE_PATH);
@@ -67,7 +65,6 @@ function isUnavailable(error: unknown): error is ApiError {
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
-  // Страница ошибки и healthz проходят мимо кеша: первую рендерит rewrite, второй нужен мониторингу.
   if (pathname === ERROR_PAGE_PATH || pathname === HEALTH_PATH) return next();
 
   const cacheable = context.request.method === 'GET' && !pathname.startsWith('/api/');

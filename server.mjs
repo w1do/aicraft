@@ -35,8 +35,6 @@ const MIME = {
   '.pdf': 'application/pdf',
 };
 
-// Хешированные файлы сборки и шрифты живут вечно, остальные — час в браузере и сутки на CDN.
-// Шрифты не хешируются, но меняются только вместе с именем файла (и preload в BaseLayout).
 function cacheControl(pathname) {
   if (
     pathname.startsWith('/_astro/') ||
@@ -90,7 +88,6 @@ function parseRange(header, size) {
   return { start, end };
 }
 
-// Сжимаем только текст: woff2, png, jpeg, webp, avif и видео от gzip только растут.
 const COMPRESSIBLE_TYPES = [
   /^text\//,
   /^application\/(?:[\w.+-]*\+)?(?:json|xml)$/,
@@ -110,7 +107,6 @@ function isCompressible(type) {
   return COMPRESSIBLE_TYPES.some((pattern) => pattern.test(mime));
 }
 
-/** Кодировка из Accept-Encoding: br предпочтительнее gzip, q=0 отключает кодировку. */
 function negotiateEncoding(header) {
   if (!header) return undefined;
   const qualities = new Map();
@@ -142,10 +138,6 @@ function mergeVary(value, addition) {
   return known.includes(addition.toLowerCase()) ? items.join(', ') : [...items, addition].join(', ');
 }
 
-/**
- * Сжимает ответ SSR на лету: подменяет writeHead/write/end у res, тело идёт через zlib-поток,
- * поэтому страница не буферизуется целиком. Ответы без тела и нетекстовые типы не трогаем.
- */
 function enableCompression(req, res) {
   if (req.method === 'HEAD') return;
   const encoding = negotiateEncoding(req.headers['accept-encoding']);
@@ -205,7 +197,6 @@ function enableCompression(req, res) {
   };
 }
 
-/** Отдаёт статику с долгим кешем, ETag и Range. Возвращает true, если запрос обработан. */
 function serveStatic(req, res, pathname) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
   const file = resolveFile(pathname);

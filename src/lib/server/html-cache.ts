@@ -1,8 +1,3 @@
-/**
- * Кеш готового HTML: экономит SSR на повторных запросах.
- * Живёт только в памяти процесса — HTML большой, делиться им между инстансами незачем.
- * TTL совпадает с кешем данных (1 час), инвалидация — по пути страницы из вебхука CMS.
- */
 export const HTML_CACHE_TTL_MS = 60 * 60 * 1000;
 
 export const HTML_CACHE_CONTROL = 'public, max-age=60, s-maxage=3600';
@@ -17,7 +12,6 @@ interface HtmlEntry {
 
 const store = new Map<string, HtmlEntry>();
 
-/** Путь без query, хэша и лишнего слэша: так сравниваются записи кеша и адреса из вебхука. */
 export function normalizePath(path: string): string {
   const withoutQuery = path.split('?')[0]?.split('#')[0] ?? '/';
   const withLeadingSlash = withoutQuery.startsWith('/') ? withoutQuery : `/${withoutQuery}`;
@@ -36,7 +30,6 @@ export function readHtml(key: string): string | undefined {
     store.delete(key);
     return undefined;
   }
-  // Освежаем позицию, чтобы вытеснялись давно не запрошенные страницы.
   store.delete(key);
   store.set(key, entry);
   return entry.html;
@@ -52,7 +45,6 @@ export function writeHtml(key: string, pathname: string, html: string): void {
   }
 }
 
-/** Сбрасывает страницы по путям из вебхука; возвращает число сброшенных. */
 export function invalidateHtmlPaths(paths: string[]): number {
   if (paths.length === 0) return 0;
   const targets = new Set(paths.map((path) => normalizePath(path)));

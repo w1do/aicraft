@@ -16,7 +16,6 @@ interface FakeMedia {
   addListener(): void;
   removeListener(): void;
   dispatchEvent(): boolean;
-  /** Переключить медиазапрос и оповестить подписчиков — как это делает браузер при ресайзе. */
   set(matches: boolean): void;
   listenerCount(): number;
 }
@@ -134,7 +133,6 @@ describe('initMotion', () => {
     expect(handle.enabled).toBe(true);
     expect(loadLenis).not.toHaveBeenCalled();
     expect(loadGsap).toHaveBeenCalledTimes(1);
-    // Только reveal-твин: параллакс на узком экране не создаётся.
     expect(tweens).toHaveLength(1);
     expect(tweens[0]?.vars).toMatchObject({ opacity: 1, y: 0 });
     handle.destroy();
@@ -227,7 +225,6 @@ describe('initMotion', () => {
     const { window: win } = fakeWindow({ wide: true });
 
     const started = motion.initMotion({ window: win, loadLenis, loadGsap });
-    // До загрузки чанка контент не скрыт: упавший скрипт не должен прятать страницу.
     expect(document.documentElement.classList.contains(motion.MOTION_CLASS)).toBe(false);
 
     resolveGsap({ gsap, ScrollTrigger: scrollTrigger } as unknown as Awaited<ReturnType<GsapLoad>>);
@@ -308,7 +305,6 @@ describe('initMotion', () => {
 
     const handle = await motion.initMotion({ window: win, loadGsap });
 
-    // jsdom отдаёт readyState complete — refresh идёт сразу после создания триггеров.
     expect(scrollTrigger.refresh).toHaveBeenCalled();
     handle.destroy();
   });

@@ -4,7 +4,6 @@ import { buildUrlset, collectSitemap } from '../shared/seo/sitemap/sitemap';
 import { cmsSitemapSources } from '../shared/seo/sources/sources';
 import { feedErrorResponse, xmlResponse } from '../shared/seo/xml/xml';
 
-/** Карта EN-страниц: только опубликованные записи, прошедшие validateSeo. */
 export const GET: APIRoute = async () => {
   try {
     const pages = await collectSitemap(cmsSitemapSources(), SITE_URL);

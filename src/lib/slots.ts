@@ -7,18 +7,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from './routes';
 export { DEFAULT_LOCALE, isLocale };
 export type { Locale, FaqItem };
 
-/**
- * Реестр слотов шаблонов лендинга.
- *
- * Здесь сходится три вещи: модель контента записи (поля коллекций платформы), фиксированный
- * порядок секций каждого шаблона и правила «секция без данных не рендерится». Всё, что можно
- * проверить без сети и без Astro, живёт в этом модуле: чтение Markdown-полей, разрешение
- * маршрута по данным, выбор CTA по статусу канала, редирект EN-версии на RU-адрес.
- */
-
 export type ChannelStatus = 'live' | 'soon';
-
-// ── Модель контента ───────────────────────────────────────────────────────────
 
 export interface BenefitItem {
   title: string;
@@ -30,7 +19,6 @@ export interface StepItem {
   text: string;
 }
 
-/** Тексты шаблона из записи коллекции (или Markdown-страницы хаба). */
 export interface LandingContent {
   locale: Locale;
   routeSlug: string;
@@ -45,13 +33,11 @@ export interface LandingContent {
   ctaText: string;
 }
 
-/** Вариант чипса prompt card hero: значение нативного select и его подпись из данных CMS. */
 export interface PromptChoice {
   value: string;
   label: string;
 }
 
-/** Разделы Markdown-тела страницы: лид, проза, шаги и FAQ вынимаются по разметке. */
 export interface SplitBody {
   lead: string;
   prose: string;
@@ -62,7 +48,6 @@ export interface SplitBody {
 export interface UiText {
   localeSwitch: { label: string; title: string };
   breadcrumbs: { home: string };
-  /** Стрелки каруселей (design.md D8.5): подписи кнопок для скринридера. */
   carousel: { prev: string; next: string };
   cookie: { analytics: string; analyticsHint: string; save: string };
   stickyCta: { note: string };
@@ -119,8 +104,6 @@ export function uiText(locale: Locale): UiText {
   return UI[locale];
 }
 
-// ── Разбор Markdown-полей ─────────────────────────────────────────────────────
-
 function lines(markdown: string): string[] {
   return markdown.replace(/\r\n/g, '\n').split('\n');
 }
@@ -129,7 +112,6 @@ function isBlank(line: string): boolean {
   return line.trim() === '';
 }
 
-/** «**Заголовок** — пояснение» из маркированного списка: пункты lists + разбор пары. */
 export function parseBenefits(markdown: string | null | undefined): BenefitItem[] {
   return parseList(markdown).map((item) => {
     const bold = /^\*\*(.+?)\*\*\s*[—–-]+\s*([\s\S]*)$/.exec(item);
@@ -142,7 +124,6 @@ export function parseBenefits(markdown: string | null | undefined): BenefitItem[
   });
 }
 
-/** Нумерованный список шагов: порядок — как в записи, нумерация с единицы. */
 export function parseSteps(markdown: string | null | undefined): StepItem[] {
   return parseList(markdown).map((text, index) => ({ index: index + 1, text: markdownToPlainText(text) }));
 }
@@ -173,12 +154,6 @@ function looksLikeFaqHeading(heading: string): boolean {
   return /вопрос|faq|q&a/i.test(heading);
 }
 
-/**
- * Делит Markdown-тело на лид, прозу, шаги и FAQ.
- * Лид — абзацы до первого «##»; FAQ — раздел с «###» внутри или с заголовком про вопросы;
- * шаги — раздел, целиком состоящий из нумерованного списка. Эти разделы в прозу не попадают,
- * чтобы не дублировать блоки.
- */
 export function splitBody(body: string | null | undefined): SplitBody {
   if (!body) return { lead: '', prose: '', steps: [], faq: [] };
 
@@ -226,24 +201,16 @@ export function splitBody(body: string | null | undefined): SplitBody {
   return { lead, prose: prose.join('\n\n').trim(), steps, faq };
 }
 
-// ── Чтение значений записи ────────────────────────────────────────────────────
-
-/** Маршрут кластера и группа перевода — из записи, а не из адреса платформы. */
 export { entryRouteSlug };
 
 export function entryTranslationGroup(entry: CollectionEntry): string {
   return entryString(entry, 'translation_group') ?? entryRouteSlug(entry);
 }
 
-/**
- * Статус канала: значения live|soon. Ключ — channel_status: `status` в записи занят
- * статусом публикации (draft|published), поэтому поле статуса канала отдельное.
- */
 export function channelStatus(entry: CollectionEntry): ChannelStatus {
   return entryString(entry, 'channel_status') === 'soon' ? 'soon' : 'live';
 }
 
-/** CTA карточки: работающий канал ведёт в регистрацию, «скоро» — в лист ожидания. */
 export function channelCta(entry: CollectionEntry): 'register' | 'waitlist' {
   return channelStatus(entry) === 'soon' ? 'waitlist' : 'register';
 }
@@ -252,7 +219,6 @@ export function channelIcon(entry: CollectionEntry): string | null {
   return entryString(entry, 'icon');
 }
 
-/** Типовые сценарии ниши — пункты Markdown-списка. */
 export function nicheScenarios(entry: CollectionEntry): string[] {
   return parseList(entryString(entry, 'scenarios')).map((item) => markdownToPlainText(item));
 }
@@ -265,7 +231,6 @@ export function comboNiche(entry: CollectionEntry): string {
   return entryString(entry, 'niche') ?? '';
 }
 
-/** Модель контента страницы кластера (канал, ниша, связка, возможность). */
 export function entryContent(entry: CollectionEntry): LandingContent {
   const locale = entryLocale(entry);
   return {
@@ -283,7 +248,6 @@ export function entryContent(entry: CollectionEntry): LandingContent {
   };
 }
 
-/** Модель контента Markdown-страницы хаба: H1 — заголовок, лид, шаги и FAQ — из body. */
 export function pageContent(page: ContentPage, locale: Locale = DEFAULT_LOCALE): LandingContent {
   const split = splitBody(page.body);
   return {
@@ -300,8 +264,6 @@ export function pageContent(page: ContentPage, locale: Locale = DEFAULT_LOCALE):
     ctaText: t(locale, 'hub.cta.button'),
   };
 }
-
-// ── Разрешение маршрутов ──────────────────────────────────────────────────────
 
 export interface CatalogLists {
   channels: CollectionEntry[];
@@ -321,10 +283,6 @@ export function findByRouteSlug(entries: CollectionEntry[], slug: string): Colle
   return entries.find((entry) => entryRouteSlug(entry) === slug);
 }
 
-/**
- * /assistant/{slug}: канал и ниша живут в одном пространстве slug.
- * Порядок важен и зафиксирован: сначала канал, затем ниша, иначе 404.
- */
 export function matchLandingSlug(catalog: CatalogLists, slug: string): LandingMatch {
   const channel = findByRouteSlug(catalog.channels, slug);
   if (channel) return { kind: 'channel', entry: channel };
@@ -333,12 +291,10 @@ export function matchLandingSlug(catalog: CatalogLists, slug: string): LandingMa
   return { kind: 'not-found' };
 }
 
-/** /assistant/features/{slug}. */
 export function matchFeatureSlug(catalog: CatalogLists, slug: string): CollectionEntry | undefined {
   return findByRouteSlug(catalog.features, slug);
 }
 
-/** /assistant/{channel}/{niche}: связка обязана существовать, иначе 404 — пустых страниц не генерим. */
 export function matchCross(catalog: CatalogLists, channel: string, niche: string): ComboMatch {
   const entry = catalog.combos.find(
     (combo) => comboChannel(combo) === channel && comboNiche(combo) === niche,
@@ -346,12 +302,10 @@ export function matchCross(catalog: CatalogLists, channel: string, niche: string
   return entry ? { kind: 'cross', entry } : { kind: 'not-found' };
 }
 
-/** Связки выбранного канала — перелинковка «канал ↔ его кроссы». */
 export function combosForChannel(catalog: CatalogLists, channel: string): CollectionEntry[] {
   return catalog.combos.filter((combo) => comboChannel(combo) === channel);
 }
 
-/** Связки выбранной ниши — перелинковка «ниша ↔ её кроссы». */
 export function combosForNiche(catalog: CatalogLists, niche: string): CollectionEntry[] {
   return catalog.combos.filter((combo) => comboNiche(combo) === niche);
 }
@@ -361,11 +315,6 @@ export type LocaleResolution<T> =
   | { kind: 'redirect'; to: string }
   | { kind: 'not-found' };
 
-/**
- * EN-версия: ищем запись своей локали по совпадению; если её нет, но есть RU-пара —
- * отдаём адрес RU-страницы для 301; если нет и её — 404. Так /en/{путь} не плодит
- * пустые страницы и не уводит на несуществующий адрес.
- */
 export function resolveLocalized<T>(
   byLocale: { ru: T[]; en: T[] },
   locale: Locale,
@@ -380,8 +329,6 @@ export function resolveLocalized<T>(
   }
   return { kind: 'not-found' };
 }
-
-// ── Модели карточек и ссылок ──────────────────────────────────────────────────
 
 export interface ChannelCard {
   id: number;
@@ -531,8 +478,6 @@ export function problemItems(entries: CollectionEntry[], limit = 4): ProblemItem
   return items;
 }
 
-// ── Реестр шаблонов: секция → компонент → поля API ────────────────────────────
-
 export type SectionName =
   | 'breadcrumbs'
   | 'hero'
@@ -575,15 +520,10 @@ export type TemplateName =
 export interface SectionSpec {
   section: SectionName;
   component: string;
-  /** Поля записи или пост-модели, из которых секция берёт данные. */
   fields: string[];
   conditional?: boolean;
 }
 
-/**
- * Порядок секций фиксирован шаблоном: свободная композиция блоков не поддерживается.
- * Секция, к которой нет данных, не рендерится (см. visibleSections).
- */
 export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
   hub: [
     { section: 'hero', component: 'widgets/hero-section/Hero', fields: ['title', 'body#lead'] },
@@ -717,18 +657,12 @@ function hasData(value: unknown): boolean {
   return true;
 }
 
-/**
- * Секции шаблона, для которых есть данные: отсутствующее поле, пустой список или пустая
- * строка выкидывают секцию из выдачи. Порядок сохраняется.
- */
 export function visibleSections(
   template: TemplateName,
   data: Partial<Record<SectionName, unknown>>,
 ): SectionSpec[] {
   return templateSections(template).filter((spec) => hasData(data[spec.section]));
 }
-
-// ── Блог ──────────────────────────────────────────────────────────────────────
 
 export interface PostCard {
   id: number;
@@ -751,7 +685,6 @@ function cardLead(markdown: string): string {
   return `${cut.slice(0, boundary).trimEnd()}…`;
 }
 
-/** Карточка поста: лид — первый абзац первого блока или body. */
 export function postCard(post: Post): PostCard {
   const first = post.blocks[0]?.markdown ?? post.body ?? '';
   return {
@@ -771,10 +704,6 @@ export interface PostSection {
   markdown: string;
 }
 
-/**
- * Блоки поста → секции с якорями для оглавления; FAQ-блок вынимается отдельно,
- * чтобы идти последним и попасть в FAQPage JSON-LD.
- */
 export function postSections(post: Post): { sections: PostSection[]; faq: FaqItem[] } {
   const sections: PostSection[] = [];
   let faq: FaqItem[] = [];
@@ -797,7 +726,6 @@ export function postSections(post: Post): { sections: PostSection[]; faq: FaqIte
   return { sections, faq };
 }
 
-/** Связанные посты: та же рубрика, кроме текущего, не больше limit. */
 export function relatedPosts(posts: Post[], current: Post, limit = 3): Post[] {
   return posts
     .filter((post) => post.id !== current.id && post.primary_category_id === current.primary_category_id)

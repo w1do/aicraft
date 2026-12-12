@@ -1,6 +1,5 @@
 name: aicraft-landing
 
-# Dokploy: наружу только через expose и Traefik, портов на хост нет, Redis не нужен.
 services:
   web:
     build:

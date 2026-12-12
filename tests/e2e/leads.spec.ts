@@ -1,11 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { hydrateIsland, readMockState, resetMock, setMockMode } from './harness';
 
-/**
- * Заявки: форма футера и попап в CTA-полосе идут через /api/lead в мок платформы.
- * Проверяем успех, honeypot и обратный отсчёт после 429.
- */
-
 test.describe('заявки', () => {
   test.beforeEach(async ({ request }) => {
     await resetMock(request);

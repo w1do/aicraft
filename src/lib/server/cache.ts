@@ -1,12 +1,5 @@
 import { ApiError } from '../api/errors';
 
-/**
- * Кэш данных платформы: память процесса, TTL 1 час, ключ «метод+URL».
- *
- * Устаревшее значение не отдаётся никогда: по ТЗ платформа на 503 отвечает стилизованной
- * страницей ошибки, а не просроченными данными. Поэтому истёкшая запись удаляется, а сбой
- * загрузчика (ApiError, в том числе сетевой и таймаут) уходит вызывающему коду как есть.
- */
 export const CACHE_TTL_MS = 60 * 60 * 1000;
 
 const DEFAULT_MAX_ENTRIES = 500;
@@ -20,7 +13,6 @@ interface CacheEntry {
 export interface ApiCacheOptions {
   ttlMs?: number;
   maxEntries?: number;
-  /** Часы: подменяются в тестах, чтобы не ждать час. */
   now?: () => number;
 }
 
@@ -41,7 +33,6 @@ export class ApiCache {
     return this.store.size;
   }
 
-  /** Ключи кеша — для диагностики и тестов. */
   keys(): string[] {
     return [...this.store.keys()];
   }
@@ -50,7 +41,6 @@ export class ApiCache {
     const entry = this.store.get(key);
     if (entry) {
       if (entry.expiresAt > this.now()) {
-        // Освежаем позицию: вытесняются давно не запрошенные ключи.
         this.store.delete(key);
         this.store.set(key, entry);
         return entry.value as T;
@@ -75,7 +65,6 @@ export class ApiCache {
     return task;
   }
 
-  /** Сбрасывает записи с любым из тегов; возвращает число сброшенных. */
   invalidateTags(tags: string[]): number {
     if (tags.length === 0) return 0;
     const targets = new Set(tags);
@@ -106,7 +95,6 @@ export class ApiCache {
   }
 }
 
-/** Общий кеш данных процесса. */
 export const apiCache = new ApiCache();
 
 export function isUnavailableError(error: unknown): boolean {

@@ -3,19 +3,12 @@ import { attributionFromRequest } from '../api/attribution';
 import { ApiError } from '../api/errors';
 import type { LeadInput, RegisterInput } from '../api/types';
 
-/**
- * Прокси браузерных запросов к платформе: ключ проекта остаётся на сервере,
- * X-Attribution приходит из заголовка или cookie посетителя.
- * Отказы платформы уходят как есть (422 details, 429 Retry-After), 503 — мягким текстом;
- * trace_id остаётся в серверном логе.
- */
 export const MAX_PROXY_BODY_BYTES = 64 * 1024;
 export const HONEYPOT_FIELD = 'website';
 export const UNAVAILABLE_RETRY_AFTER_SECONDS = 30;
 export const UNAVAILABLE_MESSAGE = 'Сервис временно недоступен, попробуйте ещё раз через минуту.';
 
 export interface ProxyDeps {
-  /** Клиент с ключом проекта; метка перехода — из запроса посетителя. */
   createClient(attribution: string | undefined): ApiClient;
 }
 
@@ -28,7 +21,6 @@ function json(body: unknown, status: number, headers: Record<string, string> = {
 
 function platformErrorResponse(error: ApiError): Response {
   const headers: Record<string, string> = {};
-  // 429 платформы приходит с Retry-After: браузер должен ждать столько же, сколько и мы.
   if (error.retryAfter !== undefined) headers['Retry-After'] = String(error.retryAfter);
   return json({ error: { code: error.code, message: error.message, details: error.details } }, error.status, headers);
 }
@@ -40,7 +32,6 @@ function unavailableResponse(error: ApiError): Response {
   });
 }
 
-/** Разбор JSON-тела с ограничением размера: мусор не должен доходить до платформы. */
 export async function readJsonBody(request: Request): Promise<Record<string, unknown> | Response> {
   let text: string;
   try {
@@ -68,7 +59,6 @@ function text(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
-/** Только известные платформе поля заявки; ловушка website сюда не попадает. */
 export function pickLead(body: Record<string, unknown>): LeadInput {
   const input: LeadInput = {
     telegram: text(body.telegram),
@@ -97,7 +87,6 @@ export function pickRegister(body: Record<string, unknown>): RegisterInput {
   return input;
 }
 
-/** Ловушка для ботов: поле website скрыто от людей; заполнено — успех без отправки. */
 function isHoneypotFilled(body: Record<string, unknown>): boolean {
   const value = body[HONEYPOT_FIELD];
   if (value === undefined || value === null) return false;

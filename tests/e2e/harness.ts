@@ -1,7 +1,6 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { APP_ORIGIN, E2E_REVALIDATE_SECRET, MOCK, type MockMode } from './config';
 
-/** Служебное состояние мока: счётчики и принятые заявки/регистрации. */
 export interface MockState {
   mode: string;
   requests: number;
@@ -47,10 +46,6 @@ export async function flushAppCaches(request: APIRequestContext): Promise<void> 
   expect(response.ok(), 'вебхук ревалидации должен сбросить кеши').toBe(true);
 }
 
-/**
- * Остров готов к клику: после гидрации React Astro снимает с <astro-island>
- * атрибут ssr. Остров с client:visible сначала показываем в кадре.
- */
 export async function hydrateIsland(page: Page, selector: string): Promise<void> {
   const island = page.locator(selector).first();
   await island.scrollIntoViewIfNeeded();
@@ -64,7 +59,6 @@ export async function hydrateIsland(page: Page, selector: string): Promise<void>
   );
 }
 
-/** JSON-LD страницы разобранный, в порядке появления в документе. */
 export async function jsonLd(page: Page): Promise<Record<string, unknown>[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll('script[type="application/ld+json"]')].map(

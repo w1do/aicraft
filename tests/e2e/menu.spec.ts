@@ -1,12 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-/**
- * Шапка на мобильном: меню управляется островом features/mobile-menu, класс тени —
- * features/header-scroll, разметка остаётся в серверном HTML Header.astro.
- * Проверяем focus-trap, Esc, `inert`, блокировку скролла, `aria-expanded` и возврат
- * фокуса на кнопку — без них остров считается несогласованным с прежним поведением.
- */
-
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('мобильное меню', () => {
@@ -18,7 +11,6 @@ test.describe('мобильное меню', () => {
     const close = menu.locator('[data-menu-close]');
     const html = page.locator('html');
 
-    // inert на закрытой панели ставит остров: это же и признак гидрации.
     await expect(menu).toHaveAttribute('inert', '');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 

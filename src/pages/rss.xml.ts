@@ -5,7 +5,6 @@ import { buildRss, rssChannel, rssItemsFor } from '../shared/seo/rss/rss';
 import { feedErrorResponse, xmlResponse } from '../shared/seo/xml/xml';
 import { getCategories, listPosts } from '../lib/server/cms';
 
-/** RSS RU-блога: последние 50 постов. */
 export const GET: APIRoute = async () => {
   try {
     const locale = 'ru';

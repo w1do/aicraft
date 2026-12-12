@@ -21,8 +21,6 @@ export const prerender = false;
 const locale: Locale = 'ru';
 const text = uiText(locale);
 
-// Хаб — Markdown-страница CMS slug "assistant"; пока её нет в публикации, отдаём 404.
-// EN-хаб — отдельная страница "assistant-en": она даёт пару для hreflang и переключателя.
 const [catalogs, page, enPage] = await Promise.all([loadCatalogs(), loadHubPage(locale), loadHubPage('en')]);
 
 const found = page !== null;

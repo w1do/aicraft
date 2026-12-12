@@ -27,17 +27,12 @@ interface LinkItem {
 
 interface Props {
   locale: Locale;
-  /** Тип кластерной страницы: канал, ниша, перекрёстная или возможность. */
   kind: 'channel' | 'niche' | 'cross' | 'feature';
   content: LandingContent;
   crumbs: Crumb[];
-  /** Канал в разработке: вместо регистрации — лист ожидания. */
   ctaKind?: 'register' | 'waitlist';
-  /** Типовые сценарии ниши. */
   scenarios?: string[];
-  /** Перелинковка: кроссы канала/ниши, соседние возможности или хаб с каналом. */
   links?: { title: string; items: LinkItem[] } | null;
-  /** Каталоги CMS: из них собираются чипсы prompt card (значения — данные, не разметка). */
   catalogs?: CatalogLists | null;
 }
 

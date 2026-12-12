@@ -7,18 +7,11 @@ import { recordFromPage } from '../src/shared/seo/record/record';
 import { collectSitemap, type SitemapSources } from '../src/shared/seo/sitemap/sitemap';
 import { getHubPage } from '../src/lib/server/cms';
 
-// CMS-слой читает адрес платформы из astro:env: в тестах подставляем окружение сборки,
-// а сетевые вызовы идут через клиент с подменённым fetch.
 vi.mock('astro:env/server', () => ({
   BACKEND_API: 'https://backend.test',
   BACKEND_API_KEY: 'pk_test',
   SITE_URL: 'https://aicraft.agency',
 }));
-
-/**
- * Хаб живёт двумя страницами CMS: RU — slug assistant, EN — assistant-en, потому что
- * slug страниц платформы уникален глобально. Адреса при этом /assistant и /en/assistant.
- */
 
 const SITE = 'https://aicraft.agency';
 const DESCRIPTION = 'Конструктор ботов: канал, документы, сценарий и заявки без программиста.';
@@ -56,7 +49,6 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
-/** Свой origin на каждый тест: кеш страниц общий и ключуется полным адресом запроса. */
 function pageClient(body: unknown, status = 200, origin = 'https://backend.test') {
   const options: ApiClientOptions = {
     baseUrl: origin,

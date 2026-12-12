@@ -54,7 +54,6 @@ describe('LeadForm', () => {
 
     const form = container.querySelector('form');
     expect(form?.getAttribute('data-form')).toBe('lead:footer:hub');
-    // section-раскладка — полная форма: поле «Сообщение» на месте (как и до этапа 5).
     expect(screen.getByLabelText('Сообщение')).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Телефон'), { target: { value: '+7 900 111-22-33' } });

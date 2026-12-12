@@ -1,13 +1,4 @@
 ---
-/**
- * Страница поста (design.md D8, задача 7.2): белая панель radius 60, колонка
- * текста ≤ 68ch, H1 40→56, обложка 16:9 с ленивой загрузкой. Тело раздела
- * рендерится сразу в колонку: у каждого раздела не появляется собственной
- * белой панели, поэтому пост читается сплошным текстом, а не «островками».
- * TOC — в отдельной колонке сетки (≥64rem sticky), на узком экране над текстом.
- * FAQ, связанные материалы, CTA и форма заявки приходят готовыми блоками:
- * их разметка, тексты и JSON-LD не меняются.
- */
 import Breadcrumbs from '../../shared/ui/breadcrumbs/Breadcrumbs.astro';
 import CtaSection from '../../widgets/cta-section/CtaSection.astro';
 import FaqSection from '../../widgets/faq-section/FaqSection.astro';
@@ -37,9 +28,7 @@ const text = uiText(locale);
 const source = `post:${post.slug}`;
 const cover: MediaAsset | null = post.cover;
 
-// Разделы рендерятся в общую колонку: markdown санитизируется так же, как в Prose.
 const body = sections.map((section) => ({ ...section, html: renderMarkdown(section.markdown) }));
-// Оглавление и его колонка появляются только при двух и более разделах.
 const hasToc = sections.length > 1;
 
 const formatDate = (value: string | null): string => {
@@ -76,8 +65,6 @@ const formatDate = (value: string | null): string => {
 
       {
         cover && (
-          // Обложка ниже первого экрана и не LCP: грузим лениво, но рамку 16:9
-          // задаём заранее, чтобы подгрузка не сдвигала текст (CLS = 0).
           <div class="post__cover" data-reveal>
             <Image
               src={cover.url}

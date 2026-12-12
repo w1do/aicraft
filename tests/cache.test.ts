@@ -71,7 +71,6 @@ describe('кеш данных', () => {
 
     await expect(cache.get('GET posts', ['list:posts:ru'], failing)).rejects.toBeInstanceOf(ApiError);
     expect(cache.size).toBe(0);
-    // Следующий запрос снова идёт в платформу: просроченного значения в кеше нет.
     await expect(cache.get('GET posts', ['list:posts:ru'], failing)).rejects.toBeInstanceOf(ApiError);
     expect(failing).toHaveBeenCalledTimes(2);
   });

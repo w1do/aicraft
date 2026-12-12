@@ -1,12 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { hydrateIsland, readMockState, resetMock } from './harness';
 
-/**
- * Prompt card hero: описание посетителя открывает существующую форму заявки с уже
- * заполненным «Сообщением» и уходит в /api/lead полем message. Без JS карточка
- * обходится без острова: отправка ведёт к якорю #lead.
- */
-
 test.describe('prompt card', () => {
   test.beforeEach(async ({ request }) => {
     await resetMock(request);

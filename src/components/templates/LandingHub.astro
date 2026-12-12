@@ -57,7 +57,6 @@ const {
   counts,
 } = Astro.props;
 const source = 'hub';
-// Чипсы prompt card — только данные CMS: каналы и ниши хаба, без придуманных пунктов.
 const channelChoices = channels.map((card) => ({ value: card.slug, label: card.title }));
 const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title }));
 const tail = hubTailTones({ guides: guides.length > 0, about: content.body.trim() !== '' });

@@ -4,21 +4,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-/**
- * Бюджет клиентских чанков островов: что реально уезжает в браузер посетителя.
- *
- *   pnpm check:islands            # после pnpm build
- *   ISLANDS_BUDGET_KB=15 pnpm check:islands
- *
- * Считается gzip-размер каждого .js из dist/client/_astro (zlib level 9 — оценка сверху).
- * Бюджет 15 КБ распространяется на все чанки, кроме заранее выведенных из него групп:
- *   demo    — DemoCanvas*: холст конструктора, грузится лениво по IntersectionObserver;
- *   motion  — gsap/ScrollTrigger/lenis: подключаются только без prefers-reduced-motion;
- *   runtime — client.*: рантайм React (@astrojs/react/client), общий для всех островов,
- *             один на страницу; его размер не зависит от кода острова.
- * Остальные чанки — код островов и общие модули: их рост и есть регресс бюджета.
- */
-
 const root = path.dirname(fileURLToPath(import.meta.url));
 const chunksDir = path.resolve(root, '..', 'dist', 'client', '_astro');
 const BUDGET_BYTES = Number(process.env['ISLANDS_BUDGET_KB'] ?? 15) * 1024;

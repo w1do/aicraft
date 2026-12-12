@@ -28,8 +28,6 @@ const [categories, post] = await Promise.all([loadCategories(locale), loadPost(l
 const category = findCategoryBySlug(categories, categorySlug);
 const primary = post ? findCategory(categories, post.primary_category_id) : undefined;
 
-// Рубрика в адресе должна совпадать с основной рубрикой поста: //blog/{cat}/{slug}
-// иначе адрес дублирует одну и ту же статью.
 const found = post !== null && category !== undefined && (primary === undefined || primary.id === category.id);
 
 if (!found) {

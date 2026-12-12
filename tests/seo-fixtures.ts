@@ -1,11 +1,6 @@
 import type { Category, CollectionEntry, EntryValue, Post } from '../src/lib/api/types';
 import type { SeoRecord } from '../src/shared/seo/record/record';
 
-/**
- * Записи для тестов SEO-слоя: ровно те поля, которые читают валидатор,
- * метатеги и sitemap. Тесты не ходят в API.
- */
-
 export const DESCRIPTION =
   'Конструктор ботов для бизнеса: подключите канал, загрузите документы, соберите сценарий на холсте, проверьте в тест-чате и получайте заявки без программиста.';
 

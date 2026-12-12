@@ -27,11 +27,6 @@ import type { Crumb } from '../../shared/lib/links';
 import { getCompany } from '../../lib/server/cms';
 import { ogImageSize } from '../../lib/server/og-image';
 
-/**
- * Метатеги и JSON-LD страницы собираются в одном месте: шаблоны отдают запись,
- * путь и крошки, а canonical, Open Graph, hreflang и разметка — отсюда.
- */
-
 export interface PageHead {
   meta: BuiltMeta;
   jsonLd: Record<string, unknown>[];
@@ -39,25 +34,17 @@ export interface PageHead {
 
 export interface HeadInput {
   record: SeoRecord;
-  /** Путь по схеме routes.ts: из него строятся canonical и hreflang. */
   path: string;
   locale: Locale;
-  /** Крошки в порядке от корня: данные BreadcrumbList. */
   crumbs?: BreadcrumbItem[];
-  /** FAQ из записи или Markdown-блока поста. */
   faq?: FaqItem[];
-  /** Пост: BlogPosting и даты публикации. */
   article?: boolean;
-  /** Хаб: SoftwareApplication. */
   app?: boolean;
-  /** Пары переводов (включая текущую страницу) для hreflang. */
   translations?: Translatable[];
-  /** Готовые alternates: хаб связывают две разные страницы CMS, а не translation_group. */
   alternates?: MetaAlternate[];
   noindex?: boolean;
 }
 
-/** Реквизиты проекта: Organization в JSON-LD. Незаполненные — не ошибка. */
 export async function loadCompany(): Promise<Company | null> {
   try {
     return await getCompany();
@@ -78,7 +65,6 @@ function alternatesFor(input: HeadInput): MetaAlternate[] {
   return hreflangAlternates(pairs, SITE_URL);
 }
 
-/** hreflang хаба: пара RU/EN, пока опубликованы обе страницы; одинокая — без alternates. */
 export function hubAlternates(pages: HubPages): MetaAlternate[] {
   return hreflangAlternates(hubTranslationPairs(pages), SITE_URL);
 }
@@ -86,8 +72,6 @@ export function hubAlternates(pages: HubPages): MetaAlternate[] {
 export async function pageHead(input: HeadInput, company: Company | null): Promise<PageHead> {
   const image = input.record.ogImage?.trim();
   const imageSize = image ? await ogImageSize(absoluteUrl(image, SITE_URL)) : null;
-  // Строгая валидация записи: нет title, description или OG-картинки — страница уходит
-  // в noindex и не попадает в sitemap, а проблемы пишутся в лог сборки/рантайма.
   const validation = reportSeoIssues(input.record, validateSeo(input.record, imageSize));
   const noindex = input.noindex === true || !validation.valid || !input.record.isIndex;
 
@@ -120,12 +104,10 @@ export async function pageHead(input: HeadInput, company: Company | null): Promi
   return { meta, jsonLd };
 }
 
-/** Крошки в порядке документа → элементы BreadcrumbList (абсолютные адреса строит jsonld). */
 export function breadcrumbItems(crumbs: Crumb[], currentPath: string): BreadcrumbItem[] {
   return crumbs.map((crumb) => ({ name: crumb.label, path: crumb.href ?? currentPath }));
 }
 
-/** Мета страницы без записи CMS: ленты блога, страницы ошибок. */
 export function staticHead(input: {
   title: string;
   description: string;

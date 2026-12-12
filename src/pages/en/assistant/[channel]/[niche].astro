@@ -26,7 +26,6 @@ const scope = resolveCrossScope(catalogs, locale, channel, niche);
 
 if (scope.kind === 'redirect') return Astro.redirect(scope.to, 301);
 
-// Перекрёстная страница существует только при записи combos: пустых страниц не генерим.
 const found = scope.kind === 'cross';
 if (!found) {
   Astro.response.status = 404;
@@ -64,7 +63,6 @@ const head =
       )
     : null;
 
-// Перелинковка перекрёстной: хаб, канал и ниша той же связки.
 const links = content
   ? {
       title: t(locale, 'hub.nav.assistant'),

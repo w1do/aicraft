@@ -1,8 +1,5 @@
 name: CI
 
-# Гейт на каждый push и PR: типы, юнит-тесты, сборка, бюджеты островов, e2e и Lighthouse.
-# Требование проекта: суммарно не больше 10 минут — таймаут жёсткий.
-
 on:
   push:
     branches: [main, master]
@@ -38,7 +35,6 @@ jobs:
       - name: Установка зависимостей
         run: pnpm install --frozen-lockfile
 
-      # Браузер один: chromium. Кеш — по lockfile, ставится поверх него же.
       - name: Кеш браузеров Playwright
         uses: actions/cache@v4
         with:
@@ -61,7 +57,6 @@ jobs:
       - name: Бюджеты островов
         run: pnpm check:islands
 
-      # e2e сам собирает лендинг с BACKEND_API на мок (адрес вшивается в бандл).
       - name: e2e
         run: pnpm test:e2e
         env:

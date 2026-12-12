@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { dictionary, plural, t, type HubKey } from '../src/lib/dictionary';
 import en from '../src/lib/dictionary/hub.en.json';
 import ru from '../src/lib/dictionary/hub.ru.json';
@@ -25,8 +25,9 @@ describe('словарь хаба', () => {
 
   it('отдаёт строку только по ключам снимка', () => {
     const read = (key: HubKey): string => dictionary('ru')[key];
-    // @ts-expect-error такого ключа в снимке словаря нет
-    expect(read('hub.unknown')).toBeUndefined();
+    expectTypeOf(read).parameter(0).toEqualTypeOf<HubKey>();
+    expectTypeOf('hub.unknown').not.toExtend<HubKey>();
+    expect(read('hub.stats.features')).toBeTypeOf('string');
   });
 });
 

@@ -2,18 +2,6 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-/**
- * Сервер приложения для e2e: собирает лендинг с BACKEND_API на мок и запускает server.mjs.
- *
- * BACKEND_API — публичная переменная astro:env контекста server, её значение вшивается
- * в сборку (проверено по dist/server). Поэтому адрес мока задаётся на шаге сборки,
- * а не рантайма; секрет BACKEND_API_KEY читается в рантайме и передаётся серверу.
- * Прод-сборка этим скриптом не пользуется: dist остаётся обычным артефактом сборки.
- *
- * Запускается webServer'ом Playwright: PORT, HOST, BACKEND_API, BACKEND_API_KEY,
- * SITE_URL приходят переменными окружения (адреса — из tests/e2e/config.ts).
- */
-
 const root = fileURLToPath(new URL('..', import.meta.url));
 const SITE_URL = process.env['SITE_URL'] || 'https://aicraft.agency';
 const BACKEND_API = process.env['BACKEND_API'];

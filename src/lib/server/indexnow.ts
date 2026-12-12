@@ -1,9 +1,3 @@
-/**
- * IndexNow: сообщаем поисковикам об изменённых адресах.
- *
- * Отправка никогда не ломает ревалидацию: сетевые сбои и отказы API только
- * логируются, а ключ и адрес берутся из окружения (INDEXNOW_KEY, SITE_URL).
- */
 export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 const MAX_URLS = 10_000;
 const DEFAULT_TIMEOUT_MS = 5_000;
@@ -23,7 +17,6 @@ export interface IndexNowResult {
   error?: string | undefined;
 }
 
-/** Пути страниц → абсолютные адреса; уже абсолютные остаются как есть. */
 export function absoluteUrls(paths: string[], siteUrl: string): string[] {
   const origin = siteUrl.replace(/\/+$/, '');
   return paths

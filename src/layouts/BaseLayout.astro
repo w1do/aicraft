@@ -27,7 +27,6 @@ interface Props {
 
 const { locale, meta, jsonLd = [] } = Astro.props;
 const text = uiText(locale);
-// Счётчики ставит остров аналитики; конфиг приходит из кешированного ответа платформы.
 const analyticsConfig = await loadAnalyticsConfig();
 
 const nav = [
@@ -37,16 +36,12 @@ const nav = [
   { label: t(locale, 'hub.nav.blog'), href: blogPath(locale) },
 ];
 
-// Переключатель ведёт на живую EN-версию: пара берётся из hreflang, который собран
-// только по реально существующим переводам. Нет пары — переключателя нет.
 const otherLocale = locale === 'en' ? 'ru' : 'en';
 const alternate = meta.alternates.find((item) => item.hreflang === otherLocale);
 const localeSwitch = alternate
   ? { href: alternate.href, label: otherLocale.toUpperCase(), title: text.localeSwitch.title }
   : null;
 
-// Onest лежит двумя сабсетами: preload только тот, чьи символы есть на странице текущей локали.
-// Второй сабсет браузер догружает по unicode-range уже без preload.
 const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest-cyrillic.woff2';
 ---
 
@@ -61,11 +56,7 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     <link rel="preload" href={fontPreload} as="font" type="font/woff2" crossorigin />
     <SeoHead meta={meta} jsonLd={jsonLd} />
     <script is:inline>
-      // Класс js ставится до первого кадра: мобильное меню становится drawer'ом без
-      // вспышки открытого списка, а без JS шапка остаётся со списком ссылок.
       document.documentElement.classList.add('js');
-      // Скрытие [data-reveal] (класс motion-ok) ставит клиентский motion.ts и только
-      // после загрузки gsap: упавший чанк или скрипт не должен прятать контент.
     </script>
   </head>
   <body class="flex min-h-dvh flex-col">
@@ -100,9 +91,6 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     <script>
       import { initMotion } from '../shared/lib/motion';
 
-      // Скрипт модуля может не загрузиться (500 в dev, обрыв сети): тогда класса
-      // motion-ok нет вовсе, и страница остаётся видимой. Дальше за скрытие и его
-      // снятие отвечает только motion.ts.
       void initMotion();
     </script>
   </body>

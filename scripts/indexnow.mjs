@@ -1,15 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 
-/**
- * Отправка адресов в IndexNow вручную или из CI.
- *
- *   SITE_URL=https://aicraft.agency INDEXNOW_KEY=… node scripts/indexnow.mjs
- *   node scripts/indexnow.mjs https://aicraft.agency/blog/example
- *
- * Без аргументов адреса берутся из sitemap.xml сайта (индекс и все файлы внутри).
- * Ключ должен совпадать с файлом /{INDEXNOW_KEY}.txt на сайте.
- */
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 const MAX_URLS = 10_000;
 
@@ -22,7 +13,6 @@ function readEnvFile() {
       if (match?.[1] && match[2] !== undefined) values[match[1]] = match[2].replace(/^["']|["']$/g, '');
     }
   } catch {
-    // .env нет — берём только окружение.
   }
   return values;
 }

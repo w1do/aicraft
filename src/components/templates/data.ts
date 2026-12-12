@@ -31,12 +31,6 @@ import { recordFromPage, type SeoRecord } from '../../shared/seo/record/record';
 import { crossPath, featurePath, landingPath, nichePath, postPath } from '../../shared/lib/links';
 import type { CatalogCounts } from '../../widgets/stats-section/counters';
 
-/**
- * Загрузка данных шаблонов поверх кеширующего CMS-слоя.
- * Страницы остаются тонкими: здесь — запросы, отбор опубликованного и разрешение
- * маршрута slug → канал/ниша/связка/404 с 301 на RU-версию для непереведённых страниц.
- */
-
 export interface LandingCatalogs {
   ru: CatalogLists;
   en: CatalogLists;
@@ -59,7 +53,6 @@ async function loadLocaleCatalog(locale: Locale): Promise<CatalogLists> {
   };
 }
 
-/** Записи обеих локалей: нужны и для страницы, и для hreflang-пары. */
 export async function loadCatalogs(): Promise<LandingCatalogs> {
   const [ru, en] = await Promise.all([loadLocaleCatalog('ru'), loadLocaleCatalog('en')]);
   return { ru, en };
@@ -81,10 +74,6 @@ export async function loadCatalogSizes(catalogs: LandingCatalogs, locale: Locale
   };
 }
 
-/**
- * Счётчики Метрики и GA: ответ платформы кешируется на час. Ошибка API не роняет
- * страницу — без конфига аналитика просто не ставит внешние счётчики.
- */
 export async function loadAnalyticsConfig(): Promise<AnalyticsConfig | null> {
   try {
     const api = serverApi();
@@ -96,18 +85,10 @@ export async function loadAnalyticsConfig(): Promise<AnalyticsConfig | null> {
   }
 }
 
-/**
- * Хаб локали: страницы может ещё не быть в CMS — это 404 страницы, а не ошибка сервера.
- * У каждой локали свой slug (RU — assistant, EN — assistant-en), адрес строит links.hubPath.
- */
 export function loadHubPage(locale: Locale): Promise<ContentPage | null> {
   return getHubPage(locale);
 }
 
-/**
- * Запись хаба для метатегов: canonical приходит из адреса страницы (routes.ts), а не из
- * платформы, иначе EN-хаб канонизировался бы на служебный /docs/assistant-en.
- */
 export function hubRecord(page: ContentPage): SeoRecord {
   return { ...recordFromPage(page), canonical: null };
 }
@@ -120,10 +101,6 @@ export type LandingScope =
   | { kind: 'redirect'; to: string }
   | { kind: 'not-found' };
 
-/**
- * /assistant/{slug}: своя локаль, затем RU-пара для 301, иначе 404.
- * Адрес RU-версии совпадает для канала и ниши — /assistant/{slug}.
- */
 export function resolveLandingScope(
   catalogs: LandingCatalogs,
   locale: Locale,
@@ -141,7 +118,6 @@ export function resolveLandingScope(
   return { kind: 'not-found' };
 }
 
-/** /assistant/{channel}/{niche}: пустых связок не бывает — нет записи, нет страницы. */
 export function resolveCrossScope(
   catalogs: LandingCatalogs,
   locale: Locale,
@@ -159,7 +135,6 @@ export function resolveCrossScope(
   return { kind: 'not-found' };
 }
 
-/** /assistant/features/{slug}. */
 export function resolveFeatureScope(
   catalogs: LandingCatalogs,
   locale: Locale,
@@ -176,10 +151,6 @@ export function resolveFeatureScope(
   return { kind: 'not-found' };
 }
 
-/**
- * Пары переводов кластерной страницы: записи обеих локалей с той же translation_group
- * и их адреса по схеме. Одинокая запись альтернатив не получает — это решает hreflang.
- */
 export function translationsFor(
   catalogs: LandingCatalogs,
   kind: 'channel' | 'niche' | 'cross' | 'feature',
@@ -212,15 +183,12 @@ export function translationsFor(
   return pairs;
 }
 
-// ── Блог ──────────────────────────────────────────────────────────────────────
-
 export interface CategoryNode {
   id: number;
   slug: string;
   name: string;
 }
 
-/** Имя рубрики на языке страницы: у мультиязычных проектов это объект {локаль: текст}. */
 export function categoryName(category: Category, locale: Locale): string {
   const name = category.name;
   if (typeof name === 'string') return name;
@@ -257,7 +225,6 @@ export interface BlogFeed {
   nextCursor: string | null;
 }
 
-/** Лента постов одной локали: страница по курсору, только опубликованные. */
 export async function loadBlogFeed(
   locale: Locale,
   cursor: string | null,
@@ -270,7 +237,6 @@ export async function loadBlogFeed(
   return { posts, nextCursor: envelope.meta?.next_cursor ?? null };
 }
 
-/** Пост локали; null — записи нет (404 страницы, не ошибка сервера). */
 export async function loadPost(locale: Locale, slug: string): Promise<Post | null> {
   try {
     const post = await getPost(slug, locale);
@@ -281,13 +247,11 @@ export async function loadPost(locale: Locale, slug: string): Promise<Post | nul
   }
 }
 
-/** Связанные посты той же рубрики: лента локали без текущего. */
 export async function loadRelatedPosts(locale: Locale, current: Post): Promise<Post[]> {
   if (current.primary_category_id === null) return [];
   return relatedPosts(await listPosts(locale), current);
 }
 
-/** Пары переводов поста: та же translation_group в обеих локалях. */
 export async function loadPostPeers(current: Post, categories: CategoryNode[]): Promise<Translatable[]> {
   const group = current.translation_group;
   if (!group) return [];
@@ -304,7 +268,6 @@ export async function loadPostPeers(current: Post, categories: CategoryNode[]): 
   return peers;
 }
 
-/** Адрес поста: рубрика обязательна — она входит в путь /blog/{рубрика}/{slug}. */
 export function postHref(locale: Locale, post: Post, categories: CategoryNode[]): string | null {
   const category = findCategory(categories, post.primary_category_id);
   if (!category) return null;

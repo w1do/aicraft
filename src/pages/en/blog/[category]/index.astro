@@ -33,7 +33,6 @@ if (!category) {
 
 const feed = category ? await loadBlogFeed(locale, after, category.id) : null;
 
-// Нет EN-постов в рубрике — 301 на русскую рубрику.
 if (category && feed && !after && feed.posts.length === 0 && feed.nextCursor === null) {
   return Astro.redirect(categoryPath('ru', category.slug), 301);
 }

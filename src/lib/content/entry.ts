@@ -1,11 +1,6 @@
 import type { CollectionEntry, MediaAsset } from '../api/types';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '../routes';
 
-/**
- * Чтение значений записи коллекции. Поля values типизированы схемой коллекции,
- * поэтому в коде сайта к ним обращаются через эти узкие функции, а не через any.
- */
-
 export function entryValue(entry: CollectionEntry, key: string): unknown {
   return entry.values?.[key] ?? null;
 }
@@ -17,7 +12,6 @@ export function entryString(entry: CollectionEntry, key: string): string | null 
   return null;
 }
 
-/** Картинка поля image: объект медиа или прямой адрес. */
 export function entryMedia(entry: CollectionEntry, key: string): MediaAsset | null {
   const value = entryValue(entry, key);
   if (typeof value === 'string' && value.trim()) return { id: 0, url: value.trim(), alt: null };
@@ -31,7 +25,6 @@ export function entryMedia(entry: CollectionEntry, key: string): MediaAsset | nu
   };
 }
 
-/** Слаг страницы записи: явный route_slug, иначе слаг записи. */
 export function entryRouteSlug(entry: CollectionEntry): string {
   return entryString(entry, 'route_slug') ?? entry.slug;
 }

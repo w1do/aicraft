@@ -1,10 +1,6 @@
 import type { APIRoute } from 'astro';
 import { INDEXNOW_KEY } from 'astro:env/server';
 
-/**
- * Файл подтверждения IndexNow: /{INDEXNOW_KEY}.txt отдаёт сам ключ.
- * Любой другой .txt-адрес — 404, чтобы не подменять чужие статические файлы.
- */
 export const GET: APIRoute = ({ params }) => {
   const key = INDEXNOW_KEY?.trim();
   if (!key || params.indexnowkey !== key) {

@@ -4,7 +4,6 @@ import { absoluteUrl } from '../lib/routes';
 import { buildSitemapIndex } from '../shared/seo/sitemap/sitemap';
 import { xmlResponse } from '../shared/seo/xml/xml';
 
-/** Индекс карты сайта: RU и EN лежат отдельными файлами. */
 export const GET: APIRoute = () =>
   xmlResponse(
     buildSitemapIndex([

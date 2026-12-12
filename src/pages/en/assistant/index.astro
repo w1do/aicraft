@@ -28,11 +28,8 @@ export const prerender = false;
 
 const locale: Locale = 'en';
 
-// EN-хаб — отдельная страница CMS "assistant-en": slug страниц платформы уникален глобально.
 const [page, ruPage] = await Promise.all([loadHubPage(locale), loadHubPage('ru')]);
 
-// EN-хаб существует, только если страница "assistant-en" опубликована.
-// Нет перевода — 301 на RU-адрес; нет и RU-хаба — 404, редирект вёл бы в пустоту.
 if (!page && ruPage !== null) {
   return Astro.redirect(hubPath('ru'), 301);
 }

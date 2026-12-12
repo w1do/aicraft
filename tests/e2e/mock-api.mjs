@@ -2,26 +2,6 @@
 import http from 'node:http';
 import zlib from 'node:zlib';
 
-/**
- * Мок публичного API платформы для e2e и Lighthouse.
- *
- *   node tests/e2e/mock-api.mjs            # слушает 127.0.0.1:4631
- *   PORT=4700 node tests/e2e/mock-api.mjs
- *
- * Отдаёт ровно те эндпоинты и в том конверте, которые читает лендинг:
- * {data, meta} на успех и {error:{code,message,details,trace_id}} на отказ.
- * Ключ проекта обязателен: без X-Api-Key ответ 401, как у платформы.
- *
- * Служебные ручки (их нет у платформы):
- *   GET  /healthz  — готовность, Playwright ждёт её перед тестами;
- *   GET  /__state  — режим, счётчики и принятые заявки/регистрации;
- *   POST /__mode   — {mode:'ok'|'unavailable'|'rate_limited'};
- *   POST /__reset  — режим ok и обнулённые счётчики.
- *
- * Режимы: unavailable — 503 c Retry-After на контентные GET; rate_limited — 429
- * c Retry-After на заявки и регистрацию, остальное работает как обычно.
- */
-
 const PORT = Number(process.env.PORT || process.env.E2E_MOCK_PORT || 4631);
 const HOST = process.env.HOST || '127.0.0.1';
 const API_KEY = process.env.E2E_API_KEY || 'pk_e2e_mock';
@@ -85,8 +65,6 @@ const state = {
   events: [],
   fixtures: { plans: false, testimonials: false },
 };
-
-// ── Фикстуры ─────────────────────────────────────────────────────────────────
 
 function seoFor(title, description, ogImage) {
   return {
@@ -163,7 +141,6 @@ const CHANNELS = [
     },
     { id: 2, title: 'MAX', seoTitle: 'ИИ-ассистент в MAX — AiCRAFT', seoDescription: DESCRIPTION },
   ),
-  // Канал без SEO-полей и обложки: страница живёт, но в noindex и не в sitemap.
   entry(
     'channels',
     'api',
@@ -725,8 +702,6 @@ const COMPANY = {
   updated_at: '2026-01-10T10:00:00+00:00',
 };
 
-// ── Отдача ───────────────────────────────────────────────────────────────────
-
 function send(res, status, body, headers = {}) {
   const isText = typeof body === 'string';
   const payload = isText ? body : JSON.stringify(body);
@@ -777,7 +752,6 @@ function readBody(req) {
   });
 }
 
-/** Контентные GET: страницы, посты, категории, коллекции. */
 function contentRoute(res, url, rest) {
   const kind = rest[0];
   if (kind === 'pages') {

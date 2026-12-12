@@ -24,7 +24,6 @@ function stubFetch(init: StubInit): ReturnType<typeof vi.fn> {
   return mock;
 }
 
-/** jsdom не умеет навигацию: подменяем location, чтобы увидеть адрес редиректа. */
 function stubLocation(): { assign: ReturnType<typeof vi.fn>; restore(): void } {
   const original = window.location;
   const assign = vi.fn();
