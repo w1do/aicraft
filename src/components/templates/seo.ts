@@ -23,7 +23,7 @@ import { buildMeta, type BuiltMeta, type MetaAlternate } from '../../shared/seo/
 import type { SeoRecord } from '../../shared/seo/record/record';
 import { reportSeoIssues } from '../../shared/seo/validate/validate';
 import type { Locale } from '../../lib/routes';
-import type { Crumb } from './links';
+import type { Crumb } from '../../shared/lib/links';
 import { getCompany } from '../../lib/server/cms';
 
 /**

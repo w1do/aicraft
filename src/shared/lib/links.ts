@@ -1,11 +1,5 @@
 import { pathFor, type Locale } from '../../lib/routes';
 
-/**
- * Адреса лендинга в терминах блоков и шаблонов.
- * Схему путей держит SEO-слой (src/lib/routes.ts): здесь только удобные обёртки,
- * чтобы шаблоны не собирали строки руками.
- */
-
 export interface Crumb {
   label: string;
   href?: string;
@@ -15,7 +9,6 @@ export function hubPath(locale: Locale): string {
   return pathFor('hub', {}, locale);
 }
 
-/** Канал и ниша делят пространство slug: /assistant/{slug}. */
 export function landingPath(locale: Locale, slug: string): string {
   return pathFor('channel', { channel: slug }, locale);
 }

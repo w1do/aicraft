@@ -21,7 +21,7 @@ import { serverApi } from '../../lib/api/server';
 import { apiCache } from '../../lib/server/cache';
 import { getCategories, getHubPage, getPost, getPosts, listEntries, listPosts } from '../../lib/server/cms';
 import { recordFromPage, type SeoRecord } from '../../shared/seo/record/record';
-import { crossPath, featurePath, landingPath, nichePath, postPath } from './links';
+import { crossPath, featurePath, landingPath, nichePath, postPath } from '../../shared/lib/links';
 
 /**
  * Загрузка данных шаблонов поверх кеширующего CMS-слоя.

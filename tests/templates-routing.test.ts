@@ -18,7 +18,7 @@ import {
   landingPath,
   nichePath,
   postPath,
-} from '../src/components/templates/links';
+} from '../src/shared/lib/links';
 import { parsePath } from '../src/lib/routes';
 
 /** Маршрутизация кластеров: slug → канал/ниша/404, кроссы, EN-редирект. */
