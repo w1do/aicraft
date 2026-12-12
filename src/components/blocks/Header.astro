@@ -67,7 +67,15 @@ const text = uiText(locale);
           </ul>
 
           <div class="site-nav__meta">
-            <a href={PANEL_URL} class="site-nav__action site-nav__action--primary" data-cta="header-login">
+            {/*
+              Регистрация в drawer'е — обычная кнопка, а не второй остров: по клику она
+              нажимает кнопку острова в строке шапки, поэтому модалка и событие
+              register:header остаются те же, а аналитика не раздваивается.
+            */}
+            <button type="button" class="site-nav__action site-nav__action--primary" data-menu-register>
+              {ctaLabel}
+            </button>
+            <a href={PANEL_URL} class="site-nav__action site-nav__action--outline" data-cta="header-login">
               {text.login}
             </a>
             {
@@ -76,7 +84,7 @@ const text = uiText(locale);
                   href={localeSwitch.href}
                   hreflang={localeSwitch.label.toLowerCase()}
                   title={localeSwitch.title}
-                  class="site-nav__action site-nav__action--outline"
+                  class="site-nav__lang"
                 >
                   {localeSwitch.label}
                 </a>
@@ -193,7 +201,8 @@ const text = uiText(locale);
       });
     };
 
-    const hide = () => {
+    /** restoreFocus = false — закрытие перед открытием модалки: бургеру фокус не возвращаем. */
+    const hide = (restoreFocus = true) => {
       if (!open) return;
       open = false;
       panel.classList.remove('is-open');
@@ -202,12 +211,52 @@ const text = uiText(locale);
       if (!desktop.matches) panel.setAttribute('inert', '');
       unlock();
       // Возврат фокуса на бургер: на десктопе он скрыт, тогда фокус просто не переносится.
-      if (toggle.offsetParent !== null) toggle.focus();
+      if (restoreFocus && toggle.offsetParent !== null) toggle.focus();
     };
 
     if (!desktop.matches) panel.setAttribute('inert', '');
     toggle.addEventListener('click', () => (open ? hide() : show()));
-    closeButton?.addEventListener('click', hide);
+    closeButton?.addEventListener('click', () => hide());
+
+    // Регистрация из drawer'а: меню закрываем без возврата фокуса на бургер и нажимаем
+    // кнопку острова в строке шапки — открывается та же модалка, уходит то же событие.
+    // Пока остров не гидрирован (astro-island[ssr]), клик ушёл бы в пустоту: ждём снятия
+    // атрибута по MutationObserver и только потом нажимаем; не дождались — ведём в панель.
+    const REGISTER = '.site-header__actions [data-cta^="register:"]';
+    const HYDRATION_TIMEOUT = 3000;
+    const panelHref = header.querySelector('.site-header__actions [data-cta="header-login"]')?.getAttribute('href');
+    const openRegister = () => {
+      hide(false);
+      const trigger = header.querySelector(REGISTER);
+      const island = trigger?.closest('astro-island') ?? null;
+      if (!trigger) {
+        if (panelHref) window.location.assign(panelHref);
+        return;
+      }
+      if (!island || !island.hasAttribute('ssr')) {
+        trigger.focus();
+        trigger.click();
+        return;
+      }
+      let done = false;
+      const proceed = () => {
+        if (done) return;
+        done = true;
+        observer.disconnect();
+        window.clearTimeout(timer);
+        // Остров так и не гидрировался — кнопка не откроет модалку, ведём в панель.
+        if (island.hasAttribute('ssr')) {
+          if (panelHref) window.location.assign(panelHref);
+          return;
+        }
+        trigger.focus();
+        trigger.click();
+      };
+      const observer = new MutationObserver(proceed);
+      observer.observe(island, { attributes: true, attributeFilter: ['ssr'] });
+      const timer = window.setTimeout(proceed, HYDRATION_TIMEOUT);
+    };
+    panel.querySelector('[data-menu-register]')?.addEventListener('click', openRegister);
 
     // Переход по ссылке закрывает меню: якорь и переход на другую страницу — оба случая.
     panel.addEventListener('click', (event) => {
@@ -493,6 +542,31 @@ const text = uiText(locale);
   @media (hover: hover) {
     .site-nav__action--outline:hover {
       background-color: var(--primary-soft);
+    }
+  }
+
+  /* Языковой переключатель в drawer'е — компактная пилюля ≥ 44×44, а не третья кнопка 56. */
+  .site-nav__lang {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .site-nav__lang:hover {
+      border-color: var(--primary);
+      color: var(--primary);
     }
   }
 

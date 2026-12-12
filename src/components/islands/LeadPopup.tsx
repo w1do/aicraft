@@ -66,7 +66,9 @@ export default function LeadPopup({ locale, label, source, intent, openOnEvent, 
             ✕
           </button>
         </div>
-        <div className="-mt-2">
+        {/* Заголовки модалки — 24/600 (design.md D5): форма общая с подвалом,
+            поэтому кегль поднимаем только здесь, не трогая компактный вариант. */}
+        <div className="-mt-2 [&_h3]:text-2xl">
           <LeadForm locale={locale} variant="popup" intent={intent} source={source} titleId={titleId} />
         </div>
       </Modal>

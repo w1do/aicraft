@@ -143,7 +143,7 @@ export default function RegisterCta({
       <Modal open={open} onClose={close} labelledBy={titleId} describedBy={descriptionId}>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="text-lg font-semibold text-ink">
+            <h2 id={titleId} className="text-2xl font-semibold text-ink">
               {t.title}
             </h2>
             <p id={descriptionId} className="mt-1 text-sm text-ink-muted">
@@ -209,18 +209,19 @@ export default function RegisterCta({
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          {/* Кнопки модалки — на всю ширину: на узком экране столбцом, от sm в ряд. */}
+          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row">
             <button
               type="submit"
               disabled={pending || blockedSeconds > 0}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground transition duration-[var(--duration-fast)] ease-out hover:bg-primary-hover active:bg-night-950 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground transition duration-[var(--duration-fast)] ease-out hover:bg-primary-hover active:bg-night-950 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"
             >
               {submitLabel}
             </button>
             <button
               type="button"
               onClick={close}
-              className="inline-flex min-h-11 items-center justify-center rounded-pill border border-line-strong px-5 text-sm text-ink transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-tint"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-pill border border-line-strong px-5 text-sm text-ink transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-tint sm:flex-1"
             >
               {t.cancel}
             </button>

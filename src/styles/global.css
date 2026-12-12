@@ -238,14 +238,16 @@
   --radius-md: 16px;
   --radius-lg: 20px;
   --radius-pill: 999px;
-  /* 28px — радиус модалки (rounded-xl в Modal.tsx): в шкалу D4 не входит, оставлен как есть. */
+  /* 28px — legacy rounded-xl: модалка живёт на --radius-modal (16px), значение оставлено. */
   --radius-xl: 1.75rem;
 
   /* 1px-тень кнопки-острова RegisterCta: канона в шкале теней D4 нет, значение прежнее. */
   --shadow-1: 0 1px 2px rgb(16 24 40 / 0.06);
 
-  /* Контейнер: max-w-page = 1296px, боковые отступы — var(--gutter). */
-  --container-page: var(--container);
+  /* Контейнер: 1296px — это ширина контента (design.md D4), поэтому max-w-page
+     прибавляет gutter с двух сторон: на 1440 контент ровно 1296 при полях 72,
+     на узких экранах max-width не мешает и контент равен ширине минус 2·gutter. */
+  --container-page: calc(var(--container) + 2 * var(--gutter));
 }
 
 @layer base {

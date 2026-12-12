@@ -1,7 +1,8 @@
 ---
 /**
  * FAQ страницы (#section-faq, design.md D5, D7): аккордеон на всю ширину контейнера
- * 1296 — белые карточки radius 20 с паддингом 28/32, вопрос 20/500, «+» 24 → 45°.
+ * 1296 — белые карточки radius 20 с паддингом 28/32, вопрос 20/400 (design.md:39),
+ * «+» 24 → 45°.
  * Внутри нативный <details>: клавиатура (Enter/Space), Esc и поиск работают без JS.
  * Высота строки — не ниже 72px. JSON-LD FAQPage собирает SEO-слой шаблона:
  * здесь разметка только визуальная.
@@ -95,7 +96,8 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
 
   .faq__question {
     color: var(--ink);
-    font-size: var(--text-h3);
+    /* Вопрос — 20/400 по ориентиру: font-size фиксирован, кегль не растёт с вьюпортом. */
+    font-size: 1.25rem;
     font-weight: 500;
     line-height: 1.35;
     text-wrap: pretty;
@@ -157,6 +159,10 @@ const { title = null, items, id = 'section-faq' } = Astro.props;
   @media (min-width: 48rem) {
     .faq__summary {
       padding: 1.75rem 2rem;
+    }
+
+    .faq__question {
+      font-weight: 400;
     }
 
     .faq__answer {
