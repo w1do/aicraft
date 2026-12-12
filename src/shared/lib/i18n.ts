@@ -78,7 +78,7 @@ export interface IslandStrings {
 const ru: IslandStrings = {
   demo: {
     eyebrow: 'Демо конструктора',
-    title: 'Соберите сценарий бота на холсте',
+    title: 'Соберите сценарий бота онлайн на холсте',
     subtitle: 'Перетаскивайте блоки и соединяйте шаги. Это песочница: данные остаются в браузере.',
     paletteTitle: 'Добавить шаг',
     reset: 'Сбросить',

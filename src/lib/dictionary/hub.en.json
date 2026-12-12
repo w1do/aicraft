@@ -127,7 +127,7 @@
   "hub.security.rule.checks.title": "Test chat before launch",
   "hub.security.rule.data.text": "PDF, DOCX, TXT, MD, CSV and HTML files go into the knowledge base from the assist.w1do.ru panel.",
   "hub.security.rule.data.title": "Upload your documents",
-  "hub.security.rule.handover.text": "Complaints, refunds, medical and legal questions go to an operator: the assistant advises on none.",
+  "hub.security.rule.handover.text": "Complaints, refunds, medical and legal questions are handed to an operator by the scenario.",
   "hub.security.rule.handover.title": "Hard cases to a person",
   "hub.security.rule.wording.text": "The assistant answers from the uploaded knowledge base, and when there is no answer the scenario fires its fallback reply.",
   "hub.security.rule.wording.title": "Answers from the knowledge base",
