@@ -1,12 +1,17 @@
 ---
 import Analytics from '../features/analytics-goals/Analytics';
+import BackToTop from '../features/back-to-top/BackToTop';
 import ConsentGate from '../features/consent-gate/ConsentGate';
 import CookieConsent from '../features/cookie-consent/CookieConsent';
+import ExitIntent from '../features/exit-intent/ExitIntent';
+import LeadPopup from '../features/lead-popup/LeadPopup';
 import ScrollDepth from '../features/scroll-depth/ScrollDepth';
+import StickyCtaBar from '../features/sticky-cta-bar/StickyCtaBar';
 import UtmCapture from '../features/utm-capture/UtmCapture';
 import Footer from '../widgets/site-footer/Footer.astro';
 import Header from '../widgets/site-header/Header.astro';
 import SeoHead from '../shared/seo/seo-head/SeoHead.astro';
+import { LEAD_POPUP_EVENT } from '../shared/lib/analytics';
 import { blogPath, hubPath } from '../shared/lib/links';
 import { loadAnalyticsConfig } from '../components/templates/data';
 import type { BuiltMeta } from '../shared/seo/meta/meta';
@@ -65,10 +70,16 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
   <body class="flex min-h-dvh flex-col">
     <a class="skip-link" href="#content">{text.skip}</a>
     <Header locale={locale} nav={nav} localeSwitch={localeSwitch} />
-    <main id="content" class="site-main flex-1">
+    <main id="content" class="site-main flex-1" tabindex="-1">
       <slot />
     </main>
     <Footer locale={locale} nav={nav} />
+    <div hidden data-lead-overlay>
+      <LeadPopup client:idle locale={locale} source="overlay" trigger="hidden" openOnEvent={LEAD_POPUP_EVENT} />
+    </div>
+    <StickyCtaBar client:idle label={text.stickyCta.label} note={text.stickyCta.note} />
+    <BackToTop client:idle label={text.backToTop.label} />
+    <ExitIntent client:idle />
     <CookieConsent client:idle texts={text.cookie} />
     <ConsentGate client:idle config={analyticsConfig} />
     <ScrollDepth client:idle />

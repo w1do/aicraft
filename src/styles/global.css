@@ -1384,3 +1384,15 @@ body:has([role='dialog']) [data-prompt-card] {
 body {
   padding-bottom: var(--cookie-banner-height, 0px);
 }
+
+.sticky-cta {
+  bottom: var(--cookie-banner-height, 0px);
+}
+
+.back-to-top {
+  bottom: calc(var(--cookie-banner-height, 0px) + var(--sticky-cta-height, 0px) + 1rem);
+}
+
+body {
+  padding-bottom: calc(var(--cookie-banner-height, 0px) + var(--sticky-cta-height, 0px));
+}

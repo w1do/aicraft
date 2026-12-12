@@ -116,6 +116,8 @@ export interface UiText {
     analyticsHint: string;
     save: string;
   };
+  stickyCta: { label: string; note: string };
+  backToTop: { label: string };
   blog: { title: string; next: string; prev: string; empty: string; related: string; toc: string; readMore: string };
 }
 
@@ -165,6 +167,8 @@ export const UI: Record<Locale, UiText> = {
       analyticsHint: 'Яндекс Метрика и Google Analytics: обезличенные просмотры и переходы.',
       save: 'Сохранить выбор',
     },
+    stickyCta: { label: 'Оставить заявку', note: 'Перезвоним в рабочее время' },
+    backToTop: { label: 'Наверх' },
     blog: {
       title: 'Блог',
       next: 'Дальше',
@@ -220,6 +224,8 @@ export const UI: Record<Locale, UiText> = {
       analyticsHint: 'Yandex Metrica and Google Analytics: anonymised page views and transitions.',
       save: 'Save choice',
     },
+    stickyCta: { label: 'Request a call', note: 'We call back during business hours' },
+    backToTop: { label: 'Back to top' },
     blog: {
       title: 'Blog',
       next: 'Next',

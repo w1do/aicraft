@@ -8,6 +8,7 @@ export const CONSENT_COOKIE = 'aicraft_consent';
 export const CONSENT_STORAGE_KEY = 'aicraft_consent';
 export const CONSENT_EVENT = 'aicraft:consent';
 export const LEAD_SENT_EVENT = 'aicraft:lead-sent';
+export const LEAD_POPUP_EVENT = 'aicraft:lead-popup';
 
 export type ConsentChoice = 'all' | 'essential';
 
