@@ -32,6 +32,10 @@ const items = statCounters(counts, locale);
 }
 
 <style>
+  :global(.stats) {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
   .stats__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

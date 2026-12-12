@@ -14,12 +14,17 @@ function collectGaps(page: Page, viewportHeight: number): Promise<Gap[]> {
       [...element.childNodes].some(
         (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim().length > 0,
       );
+    const isDrawn = (style: CSSStyleDeclaration): boolean =>
+      style.backgroundImage !== 'none' ||
+      [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].some(
+        (width) => Number.parseFloat(width) > 0,
+      );
 
     const spans: { top: number; bottom: number; label: string }[] = [];
     for (const element of document.body.querySelectorAll('*')) {
       const style = getComputedStyle(element);
       if (style.display === 'none' || style.visibility === 'hidden' || style.position === 'fixed') continue;
-      if (!hasOwnText(element) && !MEDIA.has(element.tagName.toUpperCase())) continue;
+      if (!hasOwnText(element) && !MEDIA.has(element.tagName.toUpperCase()) && !isDrawn(style)) continue;
 
       const rect = element.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) continue;

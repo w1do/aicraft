@@ -21,6 +21,7 @@ interface Props {
   source: string;
   cover?: MediaAsset | null;
   eyebrow?: string | null;
+  fill?: boolean;
   dataCta?: string;
   channels?: PromptChoice[];
   niches?: PromptChoice[];
@@ -37,6 +38,7 @@ const {
   source,
   cover = null,
   eyebrow = null,
+  fill = false,
   dataCta = 'hero',
   channels = [],
   niches = [],
@@ -54,58 +56,60 @@ const headText = words.slice(0, words.length - accentCount).join(' ');
 const accentText = words.slice(words.length - accentCount).join(' ');
 ---
 
-<section class="hero" data-hero>
+<section class:list={['hero', fill && 'hero--fill']} data-hero>
   <Container>
-    <div class="hero__copy">
-      {
-        eyebrow && (
-          <p class="hero__eyebrow eyebrow">
-            {eyebrow}
-          </p>
-        )
-      }
-      <h1 class="hero__title">
+    <div class="hero__grid">
+      <div class="hero__copy">
         {
-          accentText ? (
-            <>
-              {`${headText} `}
-              <span class="hero__accent">{accentText}</span>
-            </>
-          ) : (
-            h1
+          eyebrow && (
+            <p class="hero__eyebrow eyebrow">
+              {eyebrow}
+            </p>
           )
         }
-      </h1>
-      {lead && <p class="hero__lead">{lead}</p>}
-      <div class="hero__actions">
-        {
-          ctaKind === 'waitlist' ? (
-            <div class="hero__waitlist">
-              <LeadPopup
+        <h1 class="hero__title">
+          {
+            accentText ? (
+              <>
+                {`${headText} `}
+                <span class="hero__accent">{accentText}</span>
+              </>
+            ) : (
+              h1
+            )
+          }
+        </h1>
+        {lead && <p class="hero__lead">{lead}</p>}
+        <div class="hero__actions">
+          {
+            ctaKind === 'waitlist' ? (
+              <div class="hero__waitlist">
+                <LeadPopup
+                  client:visible
+                  locale={locale}
+                  intent="waitlist"
+                  label={t(locale, 'hub.cta.waitlist')}
+                  source={source}
+                  data-cta={`${dataCta}-primary`}
+                />
+              </div>
+            ) : (
+              <RegisterCta
                 client:visible
                 locale={locale}
-                intent="waitlist"
-                label={t(locale, 'hub.cta.waitlist')}
+                label={buttonLabel}
                 source={source}
+                panelUrl={PANEL_URL}
                 data-cta={`${dataCta}-primary`}
               />
-            </div>
-          ) : (
-            <RegisterCta
-              client:visible
-              locale={locale}
-              label={buttonLabel}
-              source={source}
-              panelUrl={PANEL_URL}
-              data-cta={`${dataCta}-primary`}
-            />
-          )
-        }
+            )
+          }
+        </div>
+        {note && <p class="hero__note">{note}</p>}
       </div>
-      {note && <p class="hero__note">{note}</p>}
-    </div>
 
-    <HeroMock class="hero__mock" locale={locale} channels={channels} />
+      <HeroMock class="hero__mock" locale={locale} channels={channels} />
+    </div>
 
     {
       showCover && (
@@ -134,11 +138,19 @@ const accentText = words.slice(words.length - accentCount).join(' ');
 
 <style>
   .hero {
+    --hero-pad-top: clamp(2.5rem, 5vw, 4.5rem);
+    --hero-pad-bottom: clamp(3rem, 6vw, 5rem);
     position: relative;
-    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem);
+    padding-block: var(--hero-pad-top) var(--hero-pad-bottom);
     overflow: hidden;
     background-color: var(--page);
     background-image: radial-gradient(450px 520px at 50% 45%, var(--hero-glow), transparent 72%);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
   }
 
   .hero__copy {
@@ -282,6 +294,38 @@ const accentText = words.slice(words.length - accentCount).join(' ');
   }
 
   @media (min-width: 64rem) {
+    .hero {
+      --hero-pad-bottom: clamp(1rem, 1.5vw, 1.5rem);
+    }
+
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: clamp(2.5rem, 4vw, 4rem);
+      align-items: center;
+    }
+
+    .hero--fill .hero__grid {
+      min-height: calc(100dvh - var(--header-h) - var(--hero-pad-top) - var(--hero-pad-bottom));
+      align-items: stretch;
+    }
+
+    .hero__copy {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .hero__title {
+      max-width: 16ch;
+    }
+
+    .hero__actions {
+      justify-content: flex-start;
+    }
+
+    .hero :global(.hero__mock) {
+      margin-top: 0;
+    }
+
     .hero__prompt {
       height: 0;
       margin: 0;

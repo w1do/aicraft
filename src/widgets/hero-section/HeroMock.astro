@@ -1,5 +1,4 @@
 ---
-import Icon from '../../shared/ui/icon/Icon.astro';
 import { t } from '../../lib/dictionary';
 import type { Locale, PromptChoice } from '../../lib/slots';
 
@@ -12,7 +11,6 @@ interface Props {
 const { locale, channels = [], class: className } = Astro.props;
 
 const brand = t(locale, 'hub.nav.brand');
-const placeholder = t(locale, 'hub.hero.prompt.placeholder');
 const nodes = [
   { title: t(locale, 'hub.demo.node.start'), hint: t(locale, 'hub.demo.node_hint.start') },
   { title: t(locale, 'hub.demo.node.reply'), hint: t(locale, 'hub.demo.node_hint.reply') },
@@ -45,17 +43,12 @@ const nodes = [
       ))
     }
   </ol>
-
-  <p class="mock__input">
-    <span class="mock__placeholder">{placeholder}</span>
-    <span class="mock__send">
-      <Icon name="send" size={18} />
-    </span>
-  </p>
 </div>
 
 <style>
   .mock {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     max-width: 46rem;
     margin-inline: auto;
@@ -105,6 +98,7 @@ const nodes = [
 
   .mock__flow {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 0.5rem;
     margin: 0;
@@ -160,39 +154,5 @@ const nodes = [
 
   .mock__node:last-child {
     border-color: var(--primary);
-  }
-
-  .mock__input {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    margin: 0 clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2vw, 1.5rem);
-    padding: 0.5rem 0.5rem 0.5rem 1rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-pill);
-  }
-
-  .mock__placeholder {
-    flex: 1;
-    color: var(--ink-muted);
-    font-size: var(--text-body);
-    line-height: 1.4;
-  }
-
-  .mock__send {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    color: var(--primary-fg);
-    background-color: var(--primary);
-    border-radius: var(--radius-pill);
-  }
-
-  @media (max-width: 47.99rem) {
-    .mock__input {
-      display: none;
-    }
   }
 </style>
