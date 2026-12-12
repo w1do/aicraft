@@ -1,7 +1,7 @@
 ---
 import { PANEL_URL } from 'astro:env/server';
-import HeaderScroll from '../../features/header-scroll/HeaderScroll';
-import MobileMenu from '../../features/mobile-menu/MobileMenu';
+import HeaderScroll from '../../features/header-scroll/HeaderScroll.astro';
+import MobileMenu from '../../features/mobile-menu/MobileMenu.astro';
 import RegisterCta from '../../features/register-cta/RegisterCta';
 import { t } from '../../lib/dictionary';
 import type { Locale } from '../../lib/slots';
@@ -128,8 +128,8 @@ const loginLabel = t(locale, 'hub.nav.login');
     </div>
   </Container>
 
-  <MobileMenu client:idle />
-  <HeaderScroll client:idle />
+  <MobileMenu />
+  <HeaderScroll />
 </header>
 
 <style>

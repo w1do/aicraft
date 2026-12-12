@@ -1,6 +1,5 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import Analytics from '../src/features/analytics-goals/Analytics';
 import DemoCanvas from '../src/features/demo-canvas/DemoCanvas';
 import DemoCanvasLazy from '../src/features/demo-canvas/DemoCanvasLazy';
 import LeadForm from '../src/features/lead-form/LeadForm';
@@ -25,14 +24,12 @@ describe('SSR островов', () => {
     expect(popup).toContain('data-cta="lead:channel:telegram"');
   });
 
-  it('DemoCanvasLazy и Analytics на сервере отдают заглушки', () => {
+  it('DemoCanvasLazy на сервере отдаёт заглушку', () => {
     const lazy = renderToString(<DemoCanvasLazy locale="en" />);
     expect(lazy).toContain('Loading the demo');
     expect(lazy).toContain('aria-busy="true"');
 
     const canvas = renderToString(<DemoCanvas locale="ru" />);
     expect(canvas).toContain('Загружаем демо');
-
-    expect(renderToString(<Analytics locale="ru" />)).toBe('');
   });
 });

@@ -1,0 +1,17 @@
+---
+import type { AnalyticsConfig } from '../../shared/lib/analytics';
+
+interface Props {
+  config?: AnalyticsConfig | null;
+}
+
+const { config = null } = Astro.props;
+---
+
+<script type="application/json" data-analytics-config is:inline set:html={JSON.stringify(config)}></script>
+<script>
+  import { initAnalytics } from '../../shared/lib/analytics';
+  import { readAnalyticsConfig } from '../../shared/lib/analytics-config';
+
+  initAnalytics({ config: readAnalyticsConfig(document) });
+</script>

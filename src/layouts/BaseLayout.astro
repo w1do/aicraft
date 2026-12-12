@@ -1,13 +1,13 @@
 ---
-import Analytics from '../features/analytics-goals/Analytics';
+import Analytics from '../features/analytics-goals/Analytics.astro';
 import BackToTop from '../features/back-to-top/BackToTop';
-import ConsentGate from '../features/consent-gate/ConsentGate';
+import ConsentGate from '../features/consent-gate/ConsentGate.astro';
 import CookieConsent from '../features/cookie-consent/CookieConsent';
-import ExitIntent from '../features/exit-intent/ExitIntent';
+import ExitIntent from '../features/exit-intent/ExitIntent.astro';
 import LeadPopup from '../features/lead-popup/LeadPopup';
-import ScrollDepth from '../features/scroll-depth/ScrollDepth';
+import ScrollDepth from '../features/scroll-depth/ScrollDepth.astro';
 import StickyCtaBar from '../features/sticky-cta-bar/StickyCtaBar';
-import UtmCapture from '../features/utm-capture/UtmCapture';
+import UtmCapture from '../features/utm-capture/UtmCapture.astro';
 import Footer from '../widgets/site-footer/Footer.astro';
 import Header from '../widgets/site-header/Header.astro';
 import SeoHead from '../shared/seo/seo-head/SeoHead.astro';
@@ -71,7 +71,7 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     </div>
     <StickyCtaBar client:idle label={t(locale, 'hub.lead.popup_cta')} note={text.stickyCta.note} />
     <BackToTop client:idle label={text.backToTop.label} />
-    <ExitIntent client:idle />
+    <ExitIntent />
     <CookieConsent
       client:idle
       texts={{
@@ -84,10 +84,10 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
       policyHref={legalPath(locale)}
       policyLabel={t(locale, 'hub.cookie.policy')}
     />
-    <ConsentGate client:idle config={analyticsConfig} />
-    <ScrollDepth client:idle />
-    <UtmCapture client:idle />
-    <Analytics client:idle config={analyticsConfig} locale={locale} />
+    <ConsentGate config={analyticsConfig} />
+    <ScrollDepth />
+    <UtmCapture />
+    <Analytics config={analyticsConfig} />
     <script>
       import { initMotion } from '../shared/lib/motion';
 
