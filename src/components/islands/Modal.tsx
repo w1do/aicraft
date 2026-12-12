@@ -82,7 +82,7 @@ export function Modal({ open, onClose, labelledBy, describedBy, children }: Moda
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-cocoa-950/45 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-night-950/45 p-4 backdrop-blur-sm sm:items-center"
       onMouseDown={onBackdropDown}
       role="presentation"
     >
@@ -93,7 +93,7 @@ export function Modal({ open, onClose, labelledBy, describedBy, children }: Moda
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         tabIndex={-1}
-        className="w-full max-w-md rounded-xl border border-line bg-paper p-6 text-ink shadow-3 outline-none"
+        className="w-full max-w-md rounded-xl border border-line bg-paper p-6 text-ink shadow-[var(--shadow-dropdown)] outline-none"
       >
         {children}
       </div>

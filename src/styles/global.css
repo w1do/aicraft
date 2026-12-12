@@ -210,26 +210,6 @@
   --color-focus-dark: var(--focus-dark);
   --color-on-night-line: var(--on-night-line);
 
-  /*
-   * legacy: удалить на этапе 11 — прежние имена палитры и шкал, на которые ещё ссылаются
-   * Hero, Header, Form-острова, doodle и другие блоки, переделываемые на этапах 2–7.
-   * Значения уже из новой палитры, чтобы какао на странице не оставалось.
-   */
-  --color-frame: var(--page);
-  --color-paper-soft: var(--tint);
-  --color-paper-warm: var(--tint-2);
-  --color-cocoa-950: var(--night-950);
-  --color-cocoa-900: var(--night-900);
-  --color-cocoa-800: var(--night-800);
-  --color-terracotta: var(--warm);
-  --color-terracotta-ink: var(--primary);
-  --color-sand: var(--tint-2);
-  --color-sticker-red: var(--danger);
-  --color-sticker-yellow: var(--warm);
-  --color-sticker-green: var(--success);
-  --color-sticker-orange: var(--warm);
-  --color-ring-on-cocoa: var(--focus-dark);
-
   /* Типографика (design.md D3): fluid-шкала, минимальный кегль 14px. */
   --text-h1: clamp(2.5rem, 1.94rem + 2.29vw, 4rem); /* 40 → 64px */
   --text-h1--line-height: 1.06;
@@ -258,17 +238,14 @@
   --radius-md: 16px;
   --radius-lg: 20px;
   --radius-pill: 999px;
-  --radius-xl: 1.75rem; /* legacy: удалить на этапе 11 (rounded-xl в Section/Modal) */
+  /* 28px — радиус модалки (rounded-xl в Modal.tsx): в шкалу D4 не входит, оставлен как есть. */
+  --radius-xl: 1.75rem;
 
-  /* legacy: удалить на этапе 11 — классы shadow-1/2/3 у ещё не переделанных блоков. */
+  /* 1px-тень кнопки-острова RegisterCta: канона в шкале теней D4 нет, значение прежнее. */
   --shadow-1: 0 1px 2px rgb(16 24 40 / 0.06);
-  --shadow-2: 0 8px 20px -14px rgb(16 24 40 / 0.12);
-  --shadow-3: var(--shadow-dropdown);
-  --shadow-cocoa: var(--shadow-modal);
 
   /* Контейнер: max-w-page = 1296px, боковые отступы — var(--gutter). */
   --container-page: var(--container);
-  --container-max: var(--container); /* legacy: удалить на этапе 11 */
 }
 
 @layer base {
@@ -438,11 +415,7 @@
     transform: translateY(1rem);
   }
 
-  /*
-   * legacy: удалить на этапе 11 — прежние утилиты какао-темы. Ещё используются
-   * Section.astro, Card.astro, Footer, Pricing, PostList, Testimonials, ErrorPage;
-   * переделываются на .panel/.card/.section--* на этапах 2–7.
-   */
+  /* Прежние утилиты какао-темы: .surface — Testimonials, .card-light — ErrorPage и Pricing. */
   .surface {
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -465,29 +438,6 @@
     }
   }
 
-  .card-cocoa {
-    border: 1px solid var(--night-800);
-    border-radius: var(--radius-lg);
-    background-color: var(--night-900);
-    color: var(--paper);
-  }
-
-  .card-cocoa :focus-visible,
-  .section-cocoa :focus-visible {
-    outline-color: var(--focus-dark);
-  }
-
-  .section-light {
-    background-color: var(--paper);
-    color: var(--ink);
-    padding-block: var(--section-py);
-  }
-
-  .section-cocoa {
-    background-color: var(--night-900);
-    color: var(--paper);
-    padding-block: var(--section-py);
-  }
 }
 
 /*

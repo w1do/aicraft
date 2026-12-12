@@ -7,8 +7,7 @@
  */
 import type { HTMLAttributes } from 'astro/types';
 
-// cocoa — прежнее имя dark: удалить на этапе 11.
-type Variant = 'light' | 'tint' | 'accent' | 'dark' | 'photo' | 'cocoa';
+type Variant = 'light' | 'tint' | 'accent' | 'dark' | 'photo';
 
 interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
   variant?: Variant;
@@ -19,11 +18,9 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
   class?: string;
 }
 
-const { variant: variantProp = 'light', as, href, class: className, ...attrs } = Astro.props;
+const { variant = 'light', as, href, class: className, ...attrs } = Astro.props;
 
-const variant: Exclude<Variant, 'cocoa'> = variantProp === 'cocoa' ? 'dark' : variantProp;
-
-const variants: Record<Exclude<Variant, 'cocoa'>, string> = {
+const variants: Record<Variant, string> = {
   light: 'card',
   tint: 'card card--tint',
   accent: 'card card--accent',

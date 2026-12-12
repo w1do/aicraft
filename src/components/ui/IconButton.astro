@@ -6,8 +6,7 @@
  */
 import type { HTMLAttributes } from 'astro/types';
 
-// cocoa — прежнее имя on-dark: удалить на этапе 11.
-type Variant = 'light' | 'on-dark' | 'cocoa';
+type Variant = 'light' | 'on-dark';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'class' | 'aria-label' | 'aria-disabled'> {
   /** Подпись кнопки для скринридера; текст в разметку не выводится. */
@@ -33,13 +32,11 @@ const isDisabled = Boolean(disabled);
 const base =
   'grid size-11 shrink-0 place-items-center rounded-[var(--radius-btn)] border transition-[background-color,border-color,color,box-shadow] duration-[var(--duration-fast)] ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40';
 
-const baseVariants: Record<Exclude<Variant, 'cocoa'>, string> = {
+const variants: Record<Variant, string> = {
   light: 'border-line bg-paper text-ink hover:border-line-strong hover:bg-tint active:bg-tint-2',
   'on-dark':
     'border-on-night-line bg-night-800 text-paper hover:bg-night-900 focus-visible:outline-focus-dark',
 };
-
-const variants: Record<Variant, string> = { ...baseVariants, cocoa: baseVariants['on-dark'] };
 
 const classes = [base, variants[variant], className];
 ---

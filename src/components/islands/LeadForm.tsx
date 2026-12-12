@@ -150,7 +150,7 @@ export default function LeadForm({
 
   if (sent) {
     return (
-      <div className="rounded-md border border-line bg-paper-soft p-6 text-ink">
+      <div className="rounded-md border border-line bg-tint p-6 text-ink">
         <h3 id={titleId} className="text-lg font-semibold">
           {t.successTitle}
         </h3>

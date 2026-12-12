@@ -135,7 +135,7 @@ export default function RegisterCta({
         type="button"
         data-cta={dataCta ?? `register:${source}`}
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-1 transition duration-[var(--duration-fast)] ease-out hover:bg-primary-hover active:bg-cocoa-950"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-1 transition duration-[var(--duration-fast)] ease-out hover:bg-primary-hover active:bg-night-950"
       >
         {label ?? t.cta}
       </button>
@@ -154,7 +154,7 @@ export default function RegisterCta({
             type="button"
             onClick={close}
             aria-label={t.close}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-line-strong text-sm text-ink-muted transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-paper-warm hover:text-ink"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-line-strong text-sm text-ink-muted transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-tint-2 hover:text-ink"
           >
             ✕
           </button>
@@ -213,14 +213,14 @@ export default function RegisterCta({
             <button
               type="submit"
               disabled={pending || blockedSeconds > 0}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground transition duration-[var(--duration-fast)] ease-out hover:bg-primary-hover active:bg-cocoa-950 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground transition duration-[var(--duration-fast)] ease-out hover:bg-primary-hover active:bg-night-950 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitLabel}
             </button>
             <button
               type="button"
               onClick={close}
-              className="inline-flex min-h-11 items-center justify-center rounded-pill border border-line-strong px-5 text-sm text-ink transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-paper-soft"
+              className="inline-flex min-h-11 items-center justify-center rounded-pill border border-line-strong px-5 text-sm text-ink transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-tint"
             >
               {t.cancel}
             </button>
