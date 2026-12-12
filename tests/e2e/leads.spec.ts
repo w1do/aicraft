@@ -30,6 +30,22 @@ test.describe('заявки', () => {
     expect(state.leads[0]).toMatchObject({ phone: '+7 900 111-22-33', source: 'footer' });
   });
 
+  test('заявка из формы секции #lead уходит в платформу без ловушки', async ({ page, request }) => {
+    await page.goto('/assistant');
+
+    await hydrateIsland(page, '#lead astro-island');
+    const form = page.locator('#lead form');
+    await form.locator('input[name="phone"]').fill('+7 900 222-33-44');
+    await form.getByRole('button', { name: 'Отправить' }).click();
+
+    await expect(page.locator('#lead').getByText('Заявка отправлена')).toBeVisible();
+
+    const state = await readMockState(request);
+    expect(state.leads).toHaveLength(1);
+    expect(state.leads[0]).toMatchObject({ phone: '+7 900 222-33-44', source: 'hub' });
+    expect(state.leads[0]).not.toHaveProperty('website');
+  });
+
   test('заявка из попапа на странице канала в разработке', async ({ page, request }) => {
     await page.goto('/assistant/max');
 

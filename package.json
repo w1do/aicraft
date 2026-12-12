@@ -19,6 +19,7 @@
     "check:islands": "node scripts/check-islands.mjs",
     "check:budget": "node scripts/check-budget.mjs",
     "check:cls": "node scripts/check-cls.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "lhci": "node scripts/lighthouse.mjs",
     "typecheck": "astro check"
   },
