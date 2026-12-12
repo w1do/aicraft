@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { entry } from './seo-fixtures';
 import { t } from '../src/lib/dictionary';
@@ -231,6 +232,64 @@ describe('секции шаблонов', () => {
       'cta',
       'lead',
     ]);
+  });
+
+  it('держит 16 безусловных секций хаба', () => {
+    const order = templateSections('hub')
+      .filter((spec) => !spec.conditional)
+      .map((spec) => spec.section);
+
+    expect(order).toEqual([
+      'hero',
+      'stats',
+      'problem',
+      'channels',
+      'features',
+      'steps',
+      'demo',
+      'scenarios',
+      'niches',
+      'comparison',
+      'security',
+      'guides',
+      'about',
+      'faq',
+      'cta',
+      'lead',
+    ]);
+  });
+
+  it('показывает условные секции на своих местах только при данных', () => {
+    const data = Object.fromEntries(templateSections('hub').map((spec) => [spec.section, 'секция']));
+    const visible = visibleSections('hub', { ...data, testimonials: [{}], pricing: [{}] }).map(
+      (spec) => spec.section,
+    );
+
+    expect(visible.slice(visible.indexOf('niches'), visible.indexOf('security'))).toEqual([
+      'niches',
+      'testimonials',
+      'comparison',
+      'pricing',
+    ]);
+    expect(visible).toHaveLength(18);
+  });
+
+  it('убирает условные секции без данных', () => {
+    const data = Object.fromEntries(templateSections('hub').map((spec) => [spec.section, 'секция']));
+    const visible = visibleSections('hub', { ...data, testimonials: [], pricing: [] }).map((spec) => spec.section);
+
+    expect(visible).toHaveLength(16);
+    expect(visible).not.toContain('testimonials');
+    expect(visible).not.toContain('pricing');
+  });
+
+  it('разметка хаба собирает виджеты реестра в том же порядке', () => {
+    const source = readFileSync(new URL('../src/components/templates/LandingHub.astro', import.meta.url), 'utf8');
+    const markup = source.replace(/^---[\s\S]*?---/, '');
+    const components = [...markup.matchAll(/<([A-Z][A-Za-z0-9]*)/g)].flatMap((match) => (match[1] ? [match[1]] : []));
+    const expected = templateSections('hub').map((spec) => spec.component.slice(spec.component.lastIndexOf('/') + 1));
+
+    expect(components).toEqual(expected);
   });
 
   it('каждая секция реестра указывает компонент и поля API', () => {
