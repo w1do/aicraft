@@ -17,6 +17,7 @@
     "test:visual": "playwright test -c playwright.visual.config.ts",
     "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
     "check:islands": "node scripts/check-islands.mjs",
+    "check:budget": "node scripts/check-budget.mjs",
     "lhci": "node scripts/lighthouse.mjs",
     "typecheck": "astro check"
   },
