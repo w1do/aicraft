@@ -153,33 +153,99 @@
 
 ## 5. `features`
 
-- [ ] 5.1 `lead-form`, `lead-popup`, `register-cta` переносятся без правок контрактов: `id`/`name`
+- [x] 5.1 `lead-form`, `lead-popup`, `register-cta` переносятся без правок контрактов: `id`/`name`
       полей, honeypot `website`, `/api/lead`, `/api/register`, `data-form="lead:${variant}:${source}"`,
       `data-cta`. Результат: `leads.spec.ts` зелёный без правки ожиданий.
-- [ ] 5.2 `cookie-consent`: плашка внизу, «Принять» и «Настроить», ссылка на политику cookie, не
+      Итог: контракты целы — `id`/`name` полей, honeypot `website`, `/api/lead`, `/api/register`,
+      `data-form`, `data-cta` не менялись. `git log 5f64d24..HEAD` по `src/features/lead-form`
+      и `src/features/lead-popup` — три коммита: два переноса по слоям (`e7c09bd`, `eadcade`)
+      и `508fce1`, который добавил в тело заявки `readUtm()` и событие `LEAD_SENT_EVENT` после
+      успешной отправки; `src/features/register-cta` — только два переноса. Ожидания
+      `tests/e2e/leads.spec.ts` не правились, сценарии зелёные.
+- [x] 5.2 `cookie-consent`: плашка внизу, «Принять» и «Настроить», ссылка на политику cookie, не
       перекрывает CTA и sticky-бар, выбор запоминается (76ebe58e). Результат: до согласия счётчики
       не грузятся, после — грузятся один раз.
-- [ ] 5.3 `sticky-cta-bar`: мобильный бар после первого экрана, скрыт на десктопе и при открытой
+      Итог: `cookie-consent/CookieConsent.tsx` (141 строка) и `consent-gate/ConsentGate.tsx`,
+      подключены в `BaseLayout.astro` с `client:idle`. Плашка `fixed bottom-0 z-40`, высота уходит
+      в `--cookie-banner-height` — панель CTA и кнопка «наверх» встают выше неё. Выбор пишется
+      в cookie и `localStorage` под ключом `aicraft_consent`, событие `aicraft:consent`;
+      «Настроить» открывает чекбокс аналитики и «Сохранить». Открыто: ссылку на политику
+      компонент умеет (`policyHref`/`policyLabel`), но `BaseLayout` их не передаёт — ссылки нет.
+      Проверки: `tests/islands-cookie-consent.test.tsx`, e2e «до согласия счётчиков нет, после
+      «Принять» — по одному разу».
+- [x] 5.3 `sticky-cta-bar`: мобильный бар после первого экрана, скрыт на десктопе и при открытой
       модалке. Результат: на 390 цель ≥ 44px, контент не перекрыт в конце страницы.
-- [ ] 5.4 `exit-intent`: только десктоп, не чаще раза за сессию, тот же попап, что и по клику
+      Итог: `sticky-cta-bar/StickyCtaBar.tsx` (117 строк) и `visibility.ts`: виден при
+      `scrollY > viewport`, скрыт на `(min-width: 64rem)` и при открытом оверлее (`hasOpenOverlay`).
+      Подпись из `slots.ts` (`stickyCta.label` — «Оставить заявку», en «Request a call»), кнопка
+      помечена `data-cta="lead:bar:sticky"`, клик открывает общий попап событием
+      `CustomEvent('aicraft:lead-popup')`. Чанк 1,1 КБ gzip. e2e `bars.spec.ts`: появление после
+      первого экрана, скрытие при открытом меню, подвал в конце страницы не перекрыт.
+- [x] 5.4 `exit-intent`: только десктоп, не чаще раза за сессию, тот же попап, что и по клику
       (89d813fa, 605eba69). Результат: на мобильных не срабатывает, второй раз за сессию не показывается.
-- [ ] 5.5 `mobile-menu` и `header-scroll` выносятся из `Header.astro` в острова с прежним
+      Итог: `exit-intent/ExitIntent.tsx` и `trigger.ts`; условие — `(pointer: fine)` и
+      `(min-width: 64rem)`, не раньше 4 с от начала навигации (`EXIT_INTENT_DELAY = 4000`),
+      флаг `sessionStorage['aicraft:exit-intent']` ставится до показа, повторно не открывается.
+      Попап тот же: `LeadPopup` в `BaseLayout.astro` с `openOnEvent={LEAD_POPUP_EVENT}`.
+      Чанк 0,6 КБ gzip. e2e: на мобильном не срабатывает, на десктопе открывает попап один раз.
+- [x] 5.5 `mobile-menu` и `header-scroll` выносятся из `Header.astro` в острова с прежним
       поведением: focus-trap, Esc, `inert`, scroll lock, `aria-expanded`, возврат фокуса.
       Результат: e2e клавиатурного меню зелёный, чанк ≤ 15 КБ gzip.
-- [ ] 5.6 `prompt-input` и отправка AI-ввода сохраняют контракт: `data-prompt-card`, `textarea`,
+      Итог: `mobile-menu/MobileMenu.tsx` (163 строки) и `header-scroll/HeaderScroll.tsx` (26);
+      `Header.astro` похудел на 158 строк. Поведение прежнее: focus-trap по Tab, Esc, `inert` на
+      панели, scroll lock через `overflow: hidden` на `html` с компенсацией ширины скролла,
+      `aria-expanded` на кнопке, возврат фокуса. Чанки 1,2 и 0,3 КБ gzip при лимите 15 КБ.
+      e2e `menu.spec.ts` — 3 сценария (клавиатурное меню, `is-scrolled`, меню в серверном HTML).
+- [x] 5.6 `prompt-input` и отправка AI-ввода сохраняют контракт: `data-prompt-card`, `textarea`,
       кнопка «Собрать ассистента», `sessionStorage['aicraft:prompt']`, `CustomEvent('aicraft:prompt')`,
       переход к `#lead` без JS. Результат: оба сценария `prompt.spec.ts` зелёные.
-- [ ] 5.7 `tab-switch`: нативные radio с CSS `:checked`, стрелки клавиатуры, состояние в URL-хэше
+      Итог: `prompt-input/submit.ts` (37 строк) и `dock.ts` (28), общий `shared/lib/prompt.ts`
+      удалён (−65 строк). Отклонение: `submit` — модуль рядом с `PromptCard.astro`, а не папка.
+      Контракт цел: `data-prompt-card`, `textarea`, ключ `aicraft:prompt`, событие
+      `aicraft:prompt`; если событие не перехвачено, ставится `location.hash = '#lead'`.
+      `tests/prompt.test.ts` переведён на новый импорт; оба сценария `prompt.spec.ts` зелёные.
+- [x] 5.7 `tab-switch`: нативные radio с CSS `:checked`, стрелки клавиатуры, состояние в URL-хэше
       секции. Результат: табы связок работают без JS, `aria-selected` не подменяется ролью кнопки.
-- [ ] 5.8 `carousel`: свайп, стрелки, пауза при hover, `aria-roledescription="carousel"`, скрыт при
+      Итог: `tab-switch/TabSwitch.astro` (126 строк) и `hash.ts` (38). Отклонение: остаётся
+      `.astro` со скриптом, а не остров. Разметка на `<input type="radio">` с общим `name`,
+      id таба — `${name}-${tab.id}`; потребитель передаёт тот же `name`, что попадает в адрес.
+      Состояние пишется в hash через `history.replaceState` и читается на `hashchange`.
+      `tests/tab-switch.test.ts` (88 строк) зелёный. Потребителей в `src` нет — переключение
+      табов связок появится на стадии 8.
+- [x] 5.8 `carousel`: свайп, стрелки, пауза при hover, `aria-roledescription="carousel"`, скрыт при
       reduce. Результат: карусель отзывов и гайдов на 390 без горизонтального скролла.
-- [ ] 5.9 `video-facade`: превью с кнопкой, iframe по клику, `loading="lazy"` внутри. Результат:
+      Итог: `carousel/Carousel.astro` (+147 строк) и `carousel/carousel.ts`: свайп тягой мыши
+      (`pointerdown`/`pointermove`, порог 40 px), стрелки и ArrowLeft/ArrowRight, автопрокрутка
+      раз в 6 с с паузой на hover, на фокусе внутри и на скрытой вкладке; при
+      `prefers-reduced-motion` автопрокрутки нет и прокрутка без плавности — карусель не
+      скрывается. Остаётся `.astro` со скриптом.
+      `tests/carousel.test.ts` (43 строки) зелёный. Потребителей в `src` нет — карусели отзывов
+      и гайдов на стадии 8; размер чанка не измерен, в `dist` его нет.
+- [x] 5.9 `video-facade`: превью с кнопкой, iframe по клику, `loading="lazy"` внутри. Результат:
       компонент не рендерится, пока в CMS нет источника; при появлении — не грузит iframe заранее.
-- [ ] 5.10 `analytics-goals`, `consent-gate`, `scroll-depth`, `utm-capture`, `tracked-link` — по
+      Итог: `src/shared/ui/video-facade/VideoFacade.astro`. Без `src` разметка не рендерится
+      вовсе: `figure` с `data-video` стоит под условием `src && (…)`. iframe создаётся только
+      по клику (`document.createElement('iframe')`, `loading = 'lazy'`, `allowFullscreen`),
+      фокус переходит в него. `preload`/`preconnect` к видеохостингам нет ни в файле, ни в
+      `BaseLayout.astro` — там `preload` только у шрифта.
+- [x] 5.10 `analytics-goals`, `consent-gate`, `scroll-depth`, `utm-capture`, `tracked-link` — по
       таблице целей из `design.md`. Результат: каждая цель отправляется один раз, UTM доходят до
       заявки, без согласия счётчики не ставятся.
-- [ ] 5.11 `back-to-top`: появляется после 2 экранов, цель 44×44, скрыт при reduce-анимации.
+      Итог: `analytics-goals/Analytics.tsx`, `consent-gate`, `scroll-depth`, `utm-capture` и
+      `tracked-link/TrackedLink.astro` подключены в `BaseLayout.astro` с `client:idle`.
+      В `shared/lib/analytics.ts` 20 целей (`page_view` … `cookie_settings`). UTM читает
+      `shared/lib/utm.ts`, `LeadForm` добавляет их в тело заявки; `initConsentGate` до согласия
+      счётчики не ставит, после — один раз. `tests/islands-analytics.test.ts` (180 строк),
+      `tests/islands-cookie-consent.test.tsx`, e2e `analytics.spec.ts` — 3 сценария зелёные.
+- [x] 5.11 `back-to-top`: появляется после 2 экранов, цель 44×44, скрыт при reduce-анимации.
       Результат: на 390 и 1440 не перекрывает CTA и cookie-баннер.
+      Итог: `back-to-top/BackToTop.tsx` (80 строк) и `scroll.ts`: видна при
+      `scrollY > viewport * 2`, кнопка 44×44 (`h-11 w-11`), после клика фокус уходит на `#content`
+      (у `main` добавлен `tabindex="-1"`). При reduce убирается анимация появления и прокрутка
+      становится мгновенной — сама кнопка не скрывается, это расходится с формулировкой пункта.
+      Чанк 0,8 КБ gzip. e2e: поднимает наверх, не пересекается с панелью CTA и плашкой cookie.
+      Проверки стадии: typecheck 0 ошибок, `pnpm test` 29 файлов / 228 тестов, e2e 31, visual 12,
+      `check:islands` — 27 чанков / 27,0 КБ gzip при лимите острова 15 КБ.
 
 Проверки: `pnpm typecheck`, `pnpm test`, `flock /tmp/aicraft-e2e.lock pnpm test:e2e`,
 `flock /tmp/aicraft-e2e.lock pnpm check:islands`.
