@@ -469,10 +469,41 @@
       en-страница хаба; эталоны блога на 390/768 сменились из-за длинного блока «По теме» в моке;
       подпись колонки в мобильной карточке сравнения идёт через `attr(data-label)` и не защищена от
       переноса — на 360–390 помещается.
-- [ ] 8.5 Партия 5: `prose-section` (тело по H2, колонка ≤ 68ch), `faq-section` (две колонки на
+- [x] 8.5 Партия 5: `prose-section` (тело по H2, колонка ≤ 68ch), `faq-section` (две колонки на
       десктопе, `id="section-faq"`, FAQPage), `cta-section` (кикер `--warm`, dark-панель),
       `lead-section` (форма). Результат: FAQ в две колонки на 1440, вопрос 20/500 и на мобиле,
       кикер `--warm` виден, `#cta` и `#lead` на месте.
+      Итог: коммит e86cb8b (`feat(hub): проза, FAQ, CTA и заявка`).
+      Компоненты: новый `widgets/prose-section/ProseSection.astro` — `Section id="about"` с `Prose`
+      (колонка ≤ 68ch, без текста не рендерится); `faq-section/Faq.astro` → `FaqSection.astro`
+      (H2 `hub.faq.title`, подзаголовок `hub.faq.hint`, две независимые колонки с 64rem, первая
+      половина пар в левой, `id="section-faq"`); `cta-section/CtaStrip.astro` → `CtaSection.astro`
+      (кикер `Eyebrow` из `hub.cta.kicker`, на `.panel--night` цвет `--warm`);
+      `lead-section/LeadSection.astro` без изменений: 5 видимых полей name / phone / email /
+      telegram / message плюс honeypot. `shared/ui/prose/Prose.astro` стал колонкой без своего
+      `<section>`; в `Accordion` вопрос 20px/500 на всех ширинах.
+      Реестр: в `src/lib/slots.ts` секция `body` стала `about`, компоненты обновлены во всех
+      шаблонах; `hubTailTones({guides, about})` выбирает фоны хвоста. Тоны ru: comparison page ·
+      security panel · guides page · about panel · section-faq page · cta night · lead panel;
+      en (гайдов нет): comparison page · security panel · about page · section-faq panel ·
+      cta night · lead panel.
+      Словарь: добавлен `hub.cta.kicker` (ru «Оплата за успешные ответы», en «Pay per successful
+      answer»), подключён `hub.faq.hint`; удалены 7 ключей-дублей строк острова и холста:
+      `hub.prose.title`, `hub.lead.form_title`, `hub.lead.form_text`, `hub.lead.submit`,
+      `hub.lead.contacts_hint`, `hub.lead.success.title`, `hub.demo.hint`.
+      Объём текста (слов) на реальном CMS: `#about` ru 336 / en 416 при бюджете 170;
+      `#section-faq` 286 / 366 при 380; `#cta` 29 / 36 при 60; `#lead` 35 / 40 при 60.
+      Гейты на e86cb8b: typecheck 259 файлов 0/0/0; unit 34 файла / 286 тестов; острова 27 чанков /
+      27,1 KB gzip, всего в браузер 232,5 KB gzip; e2e 51 passed; visual 20 passed. Пересняты
+      эталоны `assistant`, `assistant-telegram`, `blog-kak-zapustit-bota-v-telegram` на 390 /
+      768 / 1024 / 1440.
+      Отклонения: `#about` вдвое больше бюджета — тело страницы 28 в CMS содержит четыре
+      прозаических H2 («Что это», «Каналы», «Ниши», «Что мы не обещаем») вместо двух по
+      `design.md:228`; правка — контент CMS, не код. `Faq.astro` → `FaqSection.astro` git записал
+      как delete + create (сходство 33%). Тоны хвоста считаются только на хабе. Моковый CMS даёт
+      2 пары FAQ, реальные 12 пар проверены отдельными снимками. Ключи `hub.lead.again`,
+      `hub.lead.sending`, `hub.register.*`, `hub.errors.*` пока не используются — отдельная
+      партия.
 - [ ] 8.6 Условные секции: `pricing-section`, `testimonials-section` рендерятся только при непустых
       данных, иначе отсутствуют в HTML без пустых обёрток. Результат: `grep -c "section-pricing"`
       на текущих данных = 0.
