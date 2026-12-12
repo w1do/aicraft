@@ -1,12 +1,12 @@
 ---
 import Analytics from '../features/analytics-goals/Analytics.astro';
-import BackToTop from '../features/back-to-top/BackToTop';
+import BackToTop from '../features/back-to-top/BackToTop.astro';
 import ConsentGate from '../features/consent-gate/ConsentGate.astro';
-import CookieConsent from '../features/cookie-consent/CookieConsent';
+import CookieConsent from '../features/cookie-consent/CookieConsent.astro';
 import ExitIntent from '../features/exit-intent/ExitIntent.astro';
 import LeadPopup from '../features/lead-popup/LeadPopup';
 import ScrollDepth from '../features/scroll-depth/ScrollDepth.astro';
-import StickyCtaBar from '../features/sticky-cta-bar/StickyCtaBar';
+import StickyCtaBar from '../features/sticky-cta-bar/StickyCtaBar.astro';
 import UtmCapture from '../features/utm-capture/UtmCapture.astro';
 import Footer from '../widgets/site-footer/Footer.astro';
 import Header from '../widgets/site-header/Header.astro';
@@ -69,11 +69,10 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     <div hidden data-lead-overlay>
       <LeadPopup client:idle locale={locale} source="overlay" trigger="hidden" openOnEvent={LEAD_POPUP_EVENT} />
     </div>
-    <StickyCtaBar client:idle label={t(locale, 'hub.lead.popup_cta')} note={text.stickyCta.note} />
-    <BackToTop client:idle label={text.backToTop.label} />
+    <StickyCtaBar label={t(locale, 'hub.lead.popup_cta')} note={text.stickyCta.note} />
+    <BackToTop label={text.backToTop.label} />
     <ExitIntent />
     <CookieConsent
-      client:idle
       texts={{
         ...text.cookie,
         title: t(locale, 'hub.cookie.title'),
