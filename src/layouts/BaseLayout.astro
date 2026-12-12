@@ -12,7 +12,7 @@ import Footer from '../widgets/site-footer/Footer.astro';
 import Header from '../widgets/site-header/Header.astro';
 import SeoHead from '../shared/seo/seo-head/SeoHead.astro';
 import { LEAD_POPUP_EVENT } from '../shared/lib/analytics';
-import { blogPath, hubPath } from '../shared/lib/links';
+import { blogPath, hubPath, legalPath } from '../shared/lib/links';
 import { loadAnalyticsConfig } from '../components/templates/data';
 import type { BuiltMeta } from '../shared/seo/meta/meta';
 import { uiText, type Locale } from '../lib/slots';
@@ -80,7 +80,7 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     <StickyCtaBar client:idle label={text.stickyCta.label} note={text.stickyCta.note} />
     <BackToTop client:idle label={text.backToTop.label} />
     <ExitIntent client:idle />
-    <CookieConsent client:idle texts={text.cookie} />
+    <CookieConsent client:idle texts={text.cookie} policyHref={legalPath(locale)} policyLabel={text.cookie.policyLabel} />
     <ConsentGate client:idle config={analyticsConfig} />
     <ScrollDepth client:idle />
     <UtmCapture client:idle />

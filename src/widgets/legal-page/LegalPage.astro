@@ -1,0 +1,52 @@
+---
+import Breadcrumbs from '../../shared/ui/breadcrumbs/Breadcrumbs.astro';
+import Container from '../../shared/ui/container/Container.astro';
+import { renderMarkdown } from '../../lib/content/markdown';
+import type { Crumb } from '../../shared/lib/links';
+
+interface Props {
+  title: string;
+  markdown: string | null;
+  crumbs: Crumb[];
+}
+
+const { title, markdown, crumbs } = Astro.props;
+const html = renderMarkdown(markdown)
+  .replaceAll('<table>', '<div class="legal-page__table"><table>')
+  .replaceAll('</table>', '</table></div>');
+---
+
+<Breadcrumbs items={crumbs} />
+
+<article class="legal-page">
+  <Container>
+    <div class="legal-page__column">
+      <h1 class="legal-page__title">{title}</h1>
+      {html && <div class="prose-landing legal-page__body" set:html={html} />}
+    </div>
+  </Container>
+</article>
+
+<style>
+  .legal-page {
+    padding-block: clamp(1rem, 2.5vw, 2rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .legal-page__column {
+    max-width: 68ch;
+  }
+
+  .legal-page__title {
+    margin-top: 0.5rem;
+    color: var(--ink);
+    font-size: var(--text-h1);
+    font-weight: var(--text-h1--font-weight);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .legal-page__body {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+</style>

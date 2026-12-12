@@ -1,0 +1,47 @@
+---
+import ErrorPage from '../../../widgets/error-page/ErrorPage.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LegalPage from '../../../widgets/legal-page/LegalPage.astro';
+import { getLegalPage } from '../../../lib/server/cms';
+import { legalHead } from '../../../lib/seo/legal-head';
+import { legalLocale, type Locale } from '../../../lib/routes';
+import { hubPath, legalPath, type Crumb } from '../../../shared/lib/links';
+import { uiText } from '../../../lib/slots';
+
+export const prerender = false;
+
+const locale: Locale = 'en';
+const otherLocale: Locale = 'ru';
+const text = uiText(locale);
+const slug = Astro.params.slug ?? '';
+const allowed = legalLocale(slug) === locale;
+const [page, sibling] = allowed ? await Promise.all([getLegalPage(locale), getLegalPage(otherLocale)]) : [null, null];
+
+const found = page !== null;
+if (!found) {
+  Astro.response.status = 404;
+  Astro.response.statusText = 'Not Found';
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+
+const path = legalPath(locale);
+const crumbs: Crumb[] = [
+  { label: text.breadcrumbs.home, href: hubPath(locale) },
+  { label: page?.title ?? text.cookie.policyLabel },
+];
+const head = page ? legalHead({ page, locale, path, crumbs, sibling }) : null;
+---
+
+{
+  page && head ? (
+    <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
+      <LegalPage title={page.title} markdown={page.body} crumbs={crumbs} />
+    </BaseLayout>
+  ) : (
+    <ErrorPage
+      code="404"
+      title="Page not found"
+      message="There is no page at this address: it may have been unpublished or the link is out of date."
+    />
+  )
+}

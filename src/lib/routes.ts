@@ -13,7 +13,16 @@ export const DEFAULT_LOCALE: Locale = 'ru';
 /** Список локалей сайта; шаблоны и слоты используют это имя. */
 export const LOCALES = SITE_LOCALES;
 
-export type RouteKind = 'hub' | 'channel' | 'niche' | 'combo' | 'feature' | 'blog' | 'blogCategory' | 'post';
+export type RouteKind =
+  | 'hub'
+  | 'channel'
+  | 'niche'
+  | 'combo'
+  | 'feature'
+  | 'blog'
+  | 'blogCategory'
+  | 'post'
+  | 'legal';
 
 /**
  * Слаг страницы хаба в CMS по локали: slug страниц платформы уникален глобально,
@@ -22,6 +31,11 @@ export type RouteKind = 'hub' | 'channel' | 'niche' | 'combo' | 'feature' | 'blo
 export const HUB_PAGE_SLUGS: Record<Locale, string> = {
   ru: 'assistant',
   en: 'assistant-en',
+};
+
+export const LEGAL_PAGE_SLUGS: Record<Locale, string> = {
+  ru: 'cookies',
+  en: 'cookies-en',
 };
 
 export interface RouteParams {
@@ -54,6 +68,17 @@ export function isLocale(value: unknown): value is Locale {
 /** Слаг страницы хаба для локали; адрес страницы при этом общий: pathFor('hub', {}, locale). */
 export function hubPageSlug(locale: Locale): string {
   return HUB_PAGE_SLUGS[locale];
+}
+
+export function legalPageSlug(locale: Locale): string {
+  return LEGAL_PAGE_SLUGS[locale];
+}
+
+export function legalLocale(slug: string): Locale | null {
+  for (const locale of SITE_LOCALES) {
+    if (LEGAL_PAGE_SLUGS[locale] === slug) return locale;
+  }
+  return null;
 }
 
 function encodeSegment(value: string | undefined, field: string): string {
@@ -113,6 +138,8 @@ export function pathFor(kind: RouteKind, params: RouteParams = {}, locale: Local
         `blog/${encodeSegment(params.category, 'category')}/${encodeSegment(params.slug, 'slug')}`,
         locale,
       );
+    case 'legal':
+      return withLocalePrefix(`docs/${encodeSegment(params.slug, 'slug')}`, locale);
     default:
       throw new Error(`pathFor: неизвестный тип страницы ${String(kind)}`);
   }

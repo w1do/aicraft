@@ -115,6 +115,7 @@ export interface UiText {
     analytics: string;
     analyticsHint: string;
     save: string;
+    policyLabel: string;
   };
   stickyCta: { label: string; note: string };
   backToTop: { label: string };
@@ -166,6 +167,7 @@ export const UI: Record<Locale, UiText> = {
       analytics: 'Аналитика посещений',
       analyticsHint: 'Яндекс Метрика и Google Analytics: обезличенные просмотры и переходы.',
       save: 'Сохранить выбор',
+      policyLabel: 'Политика cookie',
     },
     stickyCta: { label: 'Оставить заявку', note: 'Перезвоним в рабочее время' },
     backToTop: { label: 'Наверх' },
@@ -223,6 +225,7 @@ export const UI: Record<Locale, UiText> = {
       analytics: 'Usage analytics',
       analyticsHint: 'Yandex Metrica and Google Analytics: anonymised page views and transitions.',
       save: 'Save choice',
+      policyLabel: 'Cookie policy',
     },
     stickyCta: { label: 'Request a call', note: 'We call back during business hours' },
     backToTop: { label: 'Back to top' },

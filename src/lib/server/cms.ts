@@ -3,7 +3,7 @@ import type { Category, CollectionEntry, Company, ContentPage, Envelope, Post } 
 import { ApiError } from '../api/errors';
 import { serverApi } from '../api/server';
 import { entryLocale } from '../content/entry';
-import { hubPageSlug, type Locale } from '../routes';
+import { hubPageSlug, legalPageSlug, type Locale } from '../routes';
 import { apiCache } from './cache';
 
 /**
@@ -50,6 +50,16 @@ export async function getHubPage(locale: Locale, client?: ApiClient): Promise<Co
     return page.status === 'published' && page.locale === locale ? page : null;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function getLegalPage(locale: Locale, client?: ApiClient): Promise<ContentPage | null> {
+  try {
+    const page = await getPage(legalPageSlug(locale), client);
+    return page.status === 'published' && page.locale === locale ? page : null;
+  } catch (error) {
+    if (error instanceof ApiError) return null;
     throw error;
   }
 }

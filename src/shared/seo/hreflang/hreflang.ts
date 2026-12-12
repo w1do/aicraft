@@ -1,4 +1,12 @@
-import { absoluteUrl, DEFAULT_LOCALE, isLocale, pathFor, SITE_LOCALES, type Locale } from '../../../lib/routes';
+import {
+  absoluteUrl,
+  DEFAULT_LOCALE,
+  isLocale,
+  legalPageSlug,
+  pathFor,
+  SITE_LOCALES,
+  type Locale,
+} from '../../../lib/routes';
 import type { MetaAlternate } from '../meta/meta';
 
 export interface TranslationPair {
@@ -21,6 +29,14 @@ export function hubTranslationPairs(pages: HubPages): TranslationPair[] {
   const pairs: TranslationPair[] = [];
   for (const locale of SITE_LOCALES) {
     if (pages[locale]) pairs.push({ locale, path: pathFor('hub', {}, locale) });
+  }
+  return pairs;
+}
+
+export function legalTranslationPairs(pages: HubPages): TranslationPair[] {
+  const pairs: TranslationPair[] = [];
+  for (const locale of SITE_LOCALES) {
+    if (pages[locale]) pairs.push({ locale, path: pathFor('legal', { slug: legalPageSlug(locale) }, locale) });
   }
   return pairs;
 }

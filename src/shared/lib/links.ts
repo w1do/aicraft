@@ -1,4 +1,4 @@
-import { pathFor, type Locale } from '../../lib/routes';
+import { legalPageSlug, pathFor, type Locale } from '../../lib/routes';
 
 export interface Crumb {
   label: string;
@@ -35,4 +35,8 @@ export function categoryPath(locale: Locale, slug: string): string {
 
 export function postPath(locale: Locale, category: string, slug: string): string {
   return pathFor('post', { category, slug }, locale);
+}
+
+export function legalPath(locale: Locale): string {
+  return pathFor('legal', { slug: legalPageSlug(locale) }, locale);
 }

@@ -133,6 +133,22 @@ export function softwareApplicationJsonLd(record: SeoRecord, ctx: ArticleContext
   return data;
 }
 
+export function webPageJsonLd(record: SeoRecord, ctx: ArticleContext): JsonLd {
+  const url = absoluteUrl(ctx.path, ctx.siteUrl);
+  const data: JsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': url,
+    url,
+    name: (record.seoTitle ?? record.title).trim() || siteNameOf(ctx),
+    inLanguage: record.locale,
+    isPartOf: { '@id': `${absoluteUrl('/', ctx.siteUrl)}#website` },
+  };
+  const description = record.description?.trim() || record.lead?.trim();
+  if (description) data.description = description;
+  return data;
+}
+
 export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value)
     .replace(/</g, '\\u003c')

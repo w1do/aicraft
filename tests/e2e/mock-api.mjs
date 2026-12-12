@@ -230,6 +230,67 @@ const HUB_PAGE = {
   seo: seoFor('ИИ-ассистент для бизнеса — AiCRAFT', DESCRIPTION, COVER),
 };
 
+const COOKIE_PAGE = {
+  id: 130,
+  title: 'Политика cookie',
+  slug: 'cookies',
+  body: [
+    'Здесь описано, какие cookie и записи в браузере оставляет сайт aicraft.agency и зачем они нужны.',
+    '## Что работает без согласия',
+    [
+      '| Название | Где хранится | Зачем | Срок |',
+      '| --- | --- | --- | --- |',
+      '| aicraft_consent | cookie и localStorage | помнит, что вы выбрали в плашке cookie | 1 год |',
+      '| aicraft_attribution | cookie | хранит метки ссылки, по которой вы пришли | 30 дней |',
+    ].join('\n'),
+    '## Что включается только после согласия',
+    'Если вы нажали «Принять» или включили аналитику в настройках плашки, подключаются Яндекс Метрика и Google Analytics 4.',
+    'Пока согласия нет, ни один из счётчиков не загружается.',
+    '## Вопросы',
+    'Пишите через форму на [странице ассистента](/assistant#lead), ответим в рабочее время.',
+  ].join('\n\n'),
+  locale: 'ru',
+  status: 'published',
+  published_at: '2026-12-12T10:51:58+00:00',
+  is_index: false,
+  path: '/docs/cookies',
+  url: `${SITE}/docs/cookies`,
+  seo: null,
+};
+
+const COOKIE_PAGE_EN = {
+  id: 131,
+  title: 'Cookie policy',
+  slug: 'cookies-en',
+  body: [
+    'This page lists the cookies and browser storage entries that aicraft.agency uses and why.',
+    '## What works without consent',
+    [
+      '| Name | Stored in | Purpose | Lifetime |',
+      '| --- | --- | --- | --- |',
+      '| aicraft_consent | cookie and localStorage | remembers your choice in the cookie banner | 1 year |',
+      '| aicraft_attribution | cookie | keeps the tags of the link you came from | 30 days |',
+    ].join('\n'),
+    '## What turns on only after consent',
+    'If you press «Accept» or enable analytics in the banner settings, Yandex Metrica and Google Analytics 4 are loaded.',
+    '## Questions',
+    'Use the form on the [assistant page](/en/assistant#lead), we reply during business hours.',
+  ].join('\n\n'),
+  locale: 'en',
+  status: 'published',
+  published_at: '2026-12-12T10:51:58+00:00',
+  is_index: false,
+  path: '/docs/cookies-en',
+  url: `${SITE}/docs/cookies-en`,
+  seo: null,
+};
+
+const PAGES = {
+  [HUB_PAGE.slug]: HUB_PAGE,
+  [COOKIE_PAGE.slug]: COOKIE_PAGE,
+  [COOKIE_PAGE_EN.slug]: COOKIE_PAGE_EN,
+};
+
 const CATEGORIES = [
   {
     id: 26,
@@ -384,8 +445,9 @@ function contentRoute(res, url, rest) {
   const kind = rest[0];
   if (kind === 'pages') {
     const slug = rest[1];
-    if (slug !== HUB_PAGE.slug) return failure(res, 404, 'not_found', `Страницы ${slug} нет`);
-    return send(res, 200, envelope(HUB_PAGE));
+    const page = PAGES[slug];
+    if (!page) return failure(res, 404, 'not_found', `Страницы ${slug} нет`);
+    return send(res, 200, envelope(page));
   }
   if (kind === 'posts') {
     const slug = rest[1];

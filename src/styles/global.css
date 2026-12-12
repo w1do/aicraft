@@ -581,6 +581,11 @@
   margin: 2rem 0;
 }
 
+.legal-page__table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 /* ui primitives */
 
 /*
