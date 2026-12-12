@@ -1,5 +1,5 @@
 import type { ApiClient, EntriesQuery, PostsQuery, QueryParams } from '../api/client';
-import type { Category, CollectionEntry, Company, ContentPage, Envelope, Post } from '../api/types';
+import type { Category, CollectionEntry, Company, ContentPage, Envelope, Plan, Post } from '../api/types';
 import { ApiError } from '../api/errors';
 import { serverApi } from '../api/server';
 import { entryLocale } from '../content/entry';
@@ -19,6 +19,7 @@ export const tags = {
   categories: (): string => 'list:categories',
   entriesList: (collection: string): string => `list:entries:${collection}`,
   company: (): string => 'company',
+  plans: (): string => 'list:plans',
 } as const;
 
 async function cached<T>(
@@ -117,6 +118,10 @@ export async function listPosts(locale: string, client?: ApiClient): Promise<Pos
 
 export function getCompany(client?: ApiClient): Promise<Company> {
   return cached('/api/v1/site/company', undefined, [tags.company()], (api) => api.company(), client);
+}
+
+export function getPlans(client?: ApiClient): Promise<Plan[]> {
+  return cached('/api/v1/pay/plans', undefined, [tags.plans()], (api) => api.plans(), client);
 }
 
 function entriesQueryParams(query: EntriesQuery): QueryParams {

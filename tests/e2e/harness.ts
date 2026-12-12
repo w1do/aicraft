@@ -1,5 +1,5 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
-import { MOCK, type MockMode } from './config';
+import { APP_ORIGIN, E2E_REVALIDATE_SECRET, MOCK, type MockMode } from './config';
 
 /** Служебное состояние мока: счётчики и принятые заявки/регистрации. */
 export interface MockState {
@@ -11,6 +11,7 @@ export interface MockState {
   registers: Record<string, unknown>[];
   collects: number;
   events: { name: string | null; props: Record<string, unknown> | null }[];
+  fixtures: { plans: boolean; testimonials: boolean };
 }
 
 export async function readMockState(request: APIRequestContext): Promise<MockState> {
@@ -27,6 +28,22 @@ export async function setMockMode(request: APIRequestContext, mode: MockMode): P
 export async function resetMock(request: APIRequestContext): Promise<void> {
   const response = await request.post(MOCK.reset);
   expect(response.ok()).toBe(true);
+}
+
+export async function setMockFixtures(
+  request: APIRequestContext,
+  fixtures: { plans?: boolean; testimonials?: boolean },
+): Promise<void> {
+  const response = await request.post(MOCK.fixtures, { data: fixtures });
+  expect(response.ok(), 'мок должен переключить фикстуры').toBe(true);
+}
+
+export async function flushAppCaches(request: APIRequestContext): Promise<void> {
+  const response = await request.post(`${APP_ORIGIN}/api/revalidate`, {
+    headers: { 'X-Revalidate-Secret': E2E_REVALIDATE_SECRET },
+    data: { all: true },
+  });
+  expect(response.ok(), 'вебхук ревалидации должен сбросить кеши').toBe(true);
 }
 
 /**

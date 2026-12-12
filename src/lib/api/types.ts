@@ -129,6 +129,15 @@ export interface MoneyValue {
   currency: string;
 }
 
+export interface Plan {
+  code: string;
+  name: string;
+  price_minor: number;
+  currency: string;
+  interval: 'day' | 'month' | 'year';
+  features?: string[];
+}
+
 /** Значение поля записи коллекции: типизировано схемой коллекции. */
 export type EntryValue =
   | string

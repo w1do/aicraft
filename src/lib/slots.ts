@@ -577,6 +577,7 @@ export interface SectionSpec {
   component: string;
   /** Поля записи или пост-модели, из которых секция берёт данные. */
   fields: string[];
+  conditional?: boolean;
 }
 
 /**
@@ -602,7 +603,19 @@ export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
       fields: ['collection:combos', 'collection:niches'],
     },
     { section: 'niches', component: 'widgets/niches-section/NichesSection', fields: ['collection:niches'] },
+    {
+      section: 'testimonials',
+      component: 'widgets/testimonials-section/TestimonialsSection',
+      fields: ['collection:testimonials'],
+      conditional: true,
+    },
     { section: 'comparison', component: 'widgets/comparison-section/ComparisonSection', fields: [] },
+    {
+      section: 'pricing',
+      component: 'widgets/pricing-section/PricingSection',
+      fields: ['plans_list'],
+      conditional: true,
+    },
     { section: 'security', component: 'widgets/security-section/SecuritySection', fields: [] },
     { section: 'guides', component: 'widgets/guides-section/GuidesSection', fields: ['posts'] },
     { section: 'about', component: 'widgets/prose-section/ProseSection', fields: ['body'] },

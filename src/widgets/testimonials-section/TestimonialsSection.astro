@@ -1,0 +1,111 @@
+---
+import Carousel from '../../shared/ui/carousel/Carousel.astro';
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+import { uiText } from '../../lib/slots';
+import type { TestimonialItem } from '../../lib/content/testimonials';
+
+interface Props {
+  locale: Locale;
+  items: TestimonialItem[];
+  id?: string;
+}
+
+const { locale, items, id = 'testimonials' } = Astro.props;
+const arrows = uiText(locale).carousel;
+---
+
+{
+  items.length > 0 && (
+    <Section id={id} tone="night" class="section-testimonials">
+      <SectionHeading tone="dark" title={t(locale, 'hub.testimonials.title')} hint={t(locale, 'hub.testimonials.hint')} />
+      <Carousel
+        id={`${id}-carousel`}
+        label={t(locale, 'hub.testimonials.carousel')}
+        prevLabel={arrows.prev}
+        nextLabel={arrows.next}
+        autoplay={false}
+        class="testimonials__carousel"
+      >
+        {items.map((item) => (
+          <figure class="testimonial card" data-reveal>
+            <blockquote class="testimonial__quote">{item.quote}</blockquote>
+            <figcaption class="testimonial__author">
+              <span class="testimonial__name">{item.author}</span>
+              {item.role && <span class="testimonial__role">{item.role}</span>}
+            </figcaption>
+            {item.source && (
+              <a class="testimonial__source" href={item.source} target="_blank" rel="nofollow noopener">
+                {t(locale, 'hub.testimonials.source')}
+              </a>
+            )}
+          </figure>
+        ))}
+      </Carousel>
+    </Section>
+  )
+}
+
+<style>
+  .testimonials__carousel {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100%;
+  }
+
+  .testimonial__quote {
+    quotes: auto;
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .testimonial__quote::before {
+    content: open-quote;
+  }
+
+  .testimonial__quote::after {
+    content: close-quote;
+  }
+
+  .testimonial__author {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin-top: auto;
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  .testimonial__name {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .testimonial__role {
+    color: var(--ink-muted);
+  }
+
+  .testimonial__source {
+    align-self: flex-start;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (hover: hover) {
+    .testimonial__source:hover {
+      color: var(--ink);
+    }
+  }
+</style>

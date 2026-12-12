@@ -1,3 +1,4 @@
+import { PANEL_URL } from 'astro:env/server';
 import { ApiError } from '../../lib/api/errors';
 import type { Category, CollectionEntry, ContentPage, Post } from '../../lib/api/types';
 import type { Translatable } from '../../shared/seo/hreflang/hreflang';
@@ -21,7 +22,11 @@ import {
 import type { AnalyticsConfig } from '../../lib/api/types';
 import { serverApi } from '../../lib/api/server';
 import { apiCache } from '../../lib/server/cache';
-import { getCategories, getHubPage, getPost, getPosts, listEntries, listPosts } from '../../lib/server/cms';
+import { getCategories, getHubPage, getPlans, getPost, getPosts, listEntries, listPosts } from '../../lib/server/cms';
+import { optionalList } from '../../lib/content/optional';
+import { planItems } from '../../lib/content/plans';
+import { testimonialItems, type TestimonialItem } from '../../lib/content/testimonials';
+import type { PlanCardItem } from '../../entities/plan-card/types';
 import { recordFromPage, type SeoRecord } from '../../shared/seo/record/record';
 import { crossPath, featurePath, landingPath, nichePath, postPath } from '../../shared/lib/links';
 import type { CatalogCounts } from '../../widgets/stats-section/counters';
@@ -332,4 +337,14 @@ export async function loadGuides(locale: Locale): Promise<GuideFeed> {
   const comparison = posts.find((post) => post.slug === COMPARISON_SLUG);
   const comparisonHref = comparison ? postHref(locale, comparison, categories) : null;
   return { items, comparisonHref };
+}
+
+export async function loadPlans(): Promise<PlanCardItem[]> {
+  const plans = await optionalList(() => getPlans());
+  return planItems(plans).map((plan) => ({ ...plan, href: PANEL_URL }));
+}
+
+export async function loadTestimonials(locale: Locale): Promise<TestimonialItem[]> {
+  const entries = await optionalList(() => listEntries('testimonials', { locale }));
+  return testimonialItems(entries, locale);
 }

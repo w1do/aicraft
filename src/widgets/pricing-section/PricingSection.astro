@@ -1,0 +1,77 @@
+---
+import PlanCard from '../../entities/plan-card/PlanCard.astro';
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+import { formatMoney } from '../../shared/lib/money';
+import type { PlanCardItem, PlanPeriod } from '../../entities/plan-card/types';
+
+interface Props {
+  locale: Locale;
+  plans: PlanCardItem[];
+  id?: string;
+}
+
+const { locale, plans, id = 'pricing' } = Astro.props;
+
+const periodLabels: Record<PlanPeriod, Record<Locale, string>> = {
+  day: { ru: 'в день', en: 'per day' },
+  month: { ru: 'в месяц', en: 'per month' },
+  year: { ru: 'в год', en: 'per year' },
+};
+---
+
+{
+  plans.length > 0 && (
+    <Section id={id} tone="night" class="section-pricing">
+      <SectionHeading tone="dark" title={t(locale, 'hub.pricing.title')} hint={t(locale, 'hub.pricing.hint')} />
+      <ul class="pricing__grid">
+        {plans.map((plan) => (
+          <li class="pricing__item">
+            <PlanCard
+              name={plan.name}
+              priceLabel={formatMoney(plan.priceMinor, plan.currency, locale)}
+              periodLabel={periodLabels[plan.period][locale]}
+              features={plan.features}
+              href={plan.href}
+              data-reveal
+              linkAttrs={{ 'data-cta': `pricing-${plan.code}` }}
+            />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+<style>
+  .pricing__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pricing__item {
+    display: flex;
+  }
+
+  .pricing__item :global(.plan-card) {
+    width: 100%;
+  }
+
+  @media (min-width: 48rem) {
+    .pricing__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .pricing__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

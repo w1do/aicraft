@@ -108,6 +108,8 @@
   "hub.niches.hint": "The assistant is not tied to one industry, but scenarios in similar industries look alike: auto repair, beauty salons, clinics.",
   "hub.niches.note": "Pick your industry — we build the scenario around your business.",
   "hub.niches.title": "AI for business: industries with ready scenarios",
+  "hub.pricing.hint": "Subscription price and what it includes.",
+  "hub.pricing.title": "Pricing",
   "hub.problem.hint": "A customer writes in the evening, one manager is on shift, the same question comes for the tenth time — that is where a dialogue dies before the request.",
   "hub.problem.title": "When replies run late: what an AI assistant handles",
   "hub.register.description": "An assist account: scenarios, channels and leads in one place.",
@@ -136,5 +138,9 @@
   "hub.stats.posts": "article|articles",
   "hub.stats.title": "What the AI builder already has",
   "hub.steps.hint": "From sign-up to launch in Telegram: documents, scenario, test chat. No developer needed.",
-  "hub.steps.title": "How to build your own AI assistant in five steps"
+  "hub.steps.title": "How to build your own AI assistant in five steps",
+  "hub.testimonials.carousel": "Reviews carousel",
+  "hub.testimonials.hint": "Published only with the author's consent and a link to the source.",
+  "hub.testimonials.source": "Source",
+  "hub.testimonials.title": "Customer reviews"
 }

@@ -9,16 +9,20 @@ import GuidesSection from '../../widgets/guides-section/GuidesSection.astro';
 import Hero from '../../widgets/hero-section/Hero.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import NichesSection from '../../widgets/niches-section/NichesSection.astro';
+import PricingSection from '../../widgets/pricing-section/PricingSection.astro';
 import ProblemSection from '../../widgets/problem-section/ProblemSection.astro';
 import ProseSection from '../../widgets/prose-section/ProseSection.astro';
 import ScenariosSection from '../../widgets/scenarios-section/ScenariosSection.astro';
 import SecuritySection from '../../widgets/security-section/SecuritySection.astro';
 import StatsSection from '../../widgets/stats-section/StatsSection.astro';
 import StepsSection from '../../widgets/steps-section/StepsSection.astro';
+import TestimonialsSection from '../../widgets/testimonials-section/TestimonialsSection.astro';
 import type { ChannelCardItem } from '../../entities/channel/types';
 import type { ComboCardItem } from '../../entities/combo/types';
 import type { NicheCardItem } from '../../entities/niche/types';
+import type { PlanCardItem } from '../../entities/plan-card/types';
 import type { PostCardItem } from '../../entities/post-card/types';
+import type { TestimonialItem } from '../../lib/content/testimonials';
 import { t } from '../../lib/dictionary';
 import { hubTailTones, type FeatureCard, type LandingContent, type Locale, type ProblemItem } from '../../lib/slots';
 import type { CatalogCounts } from '../../widgets/stats-section/counters';
@@ -31,7 +35,9 @@ interface Props {
   features: Array<FeatureCard & { href: string }>;
   guides: PostCardItem[];
   niches: NicheCardItem[];
+  plans: PlanCardItem[];
   problems: ProblemItem[];
+  testimonials: TestimonialItem[];
   comparisonHref?: string | null;
   counts: CatalogCounts;
 }
@@ -44,7 +50,9 @@ const {
   features,
   guides,
   niches,
+  plans,
   problems,
+  testimonials,
   comparisonHref = null,
   counts,
 } = Astro.props;
@@ -86,7 +94,11 @@ const tail = hubTailTones({ guides: guides.length > 0, about: content.body.trim(
 
 <NichesSection locale={locale} items={niches} ctaText={content.ctaText} />
 
+<TestimonialsSection locale={locale} items={testimonials} />
+
 <ComparisonSection locale={locale} sourceHref={comparisonHref} />
+
+<PricingSection locale={locale} plans={plans} />
 
 <SecuritySection locale={locale} />
 

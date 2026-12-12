@@ -22,7 +22,10 @@ export const PANEL_ORIGIN = 'https://assist.w1do.ru';
 export const MOCK = {
   state: `${MOCK_ORIGIN}/__state`,
   mode: `${MOCK_ORIGIN}/__mode`,
+  fixtures: `${MOCK_ORIGIN}/__fixtures`,
   reset: `${MOCK_ORIGIN}/__reset`,
 } as const;
+
+export const E2E_REVALIDATE_SECRET = 'e2e-revalidate-secret';
 
 export type MockMode = 'ok' | 'unavailable' | 'rate_limited';

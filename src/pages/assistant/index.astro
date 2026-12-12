@@ -2,7 +2,15 @@
 import ErrorPage from '../../widgets/error-page/ErrorPage.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LandingHub from '../../components/templates/LandingHub.astro';
-import { hubRecord, loadCatalogSizes, loadCatalogs, loadGuides, loadHubPage } from '../../components/templates/data';
+import {
+  hubRecord,
+  loadCatalogSizes,
+  loadCatalogs,
+  loadGuides,
+  loadHubPage,
+  loadPlans,
+  loadTestimonials,
+} from '../../components/templates/data';
 import { blogPath, crossPath, featurePath, hubPath, landingPath, nichePath } from '../../shared/lib/links';
 import { breadcrumbItems, hubAlternates, loadCompany, pageHead } from '../../components/templates/seo';
 import type { Locale } from '../../lib/slots';
@@ -30,6 +38,8 @@ const company = found ? await loadCompany() : null;
 const problems = found ? problemItems(catalogs.ru.niches) : [];
 const counts = found ? await loadCatalogSizes(catalogs, locale) : null;
 const guides = found ? await loadGuides(locale) : { items: [], comparisonHref: null };
+const plans = found ? await loadPlans() : [];
+const testimonials = found ? await loadTestimonials(locale) : [];
 const head =
   found && page
     ? pageHead(
@@ -72,7 +82,9 @@ const combos = comboCards(catalogs.ru.combos).map((card) => ({
         features={features}
         guides={guides.items}
         niches={niches}
+        plans={plans}
         problems={problems}
+        testimonials={testimonials}
         comparisonHref={guides.comparisonHref}
         counts={counts}
       />

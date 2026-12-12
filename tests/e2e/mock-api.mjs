@@ -41,6 +41,7 @@ const state = {
   registers: [],
   collects: 0,
   events: [],
+  fixtures: { plans: false, testimonials: false },
 };
 
 // ── Фикстуры ─────────────────────────────────────────────────────────────────
@@ -290,7 +291,91 @@ const FEATURES = [
   ),
 ];
 
-const COLLECTIONS = { channels: CHANNELS, niches: NICHES, combos: COMBOS, features: FEATURES };
+const TESTIMONIALS = [
+  entry(
+    'testimonials',
+    'anna-salon',
+    {
+      locale: 'ru',
+      author: 'Анна Ковалёва',
+      role: 'Владелец салона красоты',
+      quote:
+        'Ассистент отвечает по прайсу и свободным окнам, а вечерние сообщения больше не теряются. Администратор разбирает только те диалоги, где нужен человек.',
+      source: 'https://example.com/otzyv/salon',
+      consent: true,
+    },
+    { id: 341, title: 'Анна Ковалёва' },
+  ),
+  entry(
+    'testimonials',
+    'ivan-autoservice',
+    {
+      locale: 'ru',
+      author: 'Иван Мельник',
+      role: 'Руководитель автосервиса',
+      quote:
+        'Первую неделю сравнивали ответы бота с работой мастера приёмки: расхождений по регламенту не было. Записали на диагностику 34 клиента за месяц без единого звонка.',
+      source: 'https://example.com/otzyv/avtoservis',
+      consent: true,
+    },
+    { id: 342, title: 'Иван Мельник' },
+  ),
+  entry(
+    'testimonials',
+    'petr-without-consent',
+    {
+      locale: 'ru',
+      author: 'Пётр Соколов',
+      role: 'Владелец клиники',
+      quote:
+        'Диалоги стали ровнее и быстрее, но публиковать этот отзыв в открытом виде мы пока не готовы: согласование с юристом ещё идёт.',
+      source: null,
+      consent: false,
+    },
+    { id: 343, title: 'Пётр Соколов' },
+  ),
+  entry(
+    'testimonials',
+    'mary-clinic',
+    {
+      locale: 'en',
+      author: 'Mary Whitfield',
+      role: 'Clinic manager',
+      quote:
+        'The assistant answers appointment questions from our own documents and hands urgent cases to the front desk. The first month brought 28 booked visits without extra staff.',
+      source: 'https://example.com/review/clinic',
+      consent: true,
+    },
+    { id: 344, title: 'Mary Whitfield' },
+  ),
+];
+
+const PLANS = [
+  {
+    code: 'month',
+    name: 'Месяц',
+    price_minor: 199000,
+    currency: 'RUB',
+    interval: 'month',
+    features: ['Ответы по документам', 'Заявки в Telegram'],
+  },
+  {
+    code: 'year',
+    name: 'Год',
+    price_minor: 1990050,
+    currency: 'RUB',
+    interval: 'year',
+    features: ['Всё из месячного тарифа', 'Поддержка при запуске'],
+  },
+];
+
+const COLLECTIONS = {
+  channels: CHANNELS,
+  niches: NICHES,
+  combos: COMBOS,
+  features: FEATURES,
+  testimonials: [],
+};
 
 const HUB_PAGE = {
   id: 100,
@@ -662,7 +747,7 @@ function contentRoute(res, url, rest) {
   if (kind === 'categories') return send(res, 200, envelope(CATEGORIES));
   if (kind === 'collections') {
     const collection = rest[1];
-    const entries = COLLECTIONS[collection];
+    const entries = collection === 'testimonials' && state.fixtures.testimonials ? TESTIMONIALS : COLLECTIONS[collection];
     if (!entries) return failure(res, 404, 'not_found', `Коллекции ${collection} нет`);
     const slug = rest[3];
     if (slug) {
@@ -689,6 +774,7 @@ async function route(req, res, url) {
       registers: state.registers,
       collects: state.collects,
       events: state.events,
+      fixtures: state.fixtures,
     });
   }
   if (path === '/__mode') {
@@ -701,6 +787,16 @@ async function route(req, res, url) {
     state.mode = body.mode;
     return send(res, 200, { mode: state.mode });
   }
+  if (path === '/__fixtures') {
+    const body = await readBody(req);
+    if (!body || typeof body !== 'object') {
+      return failure(res, 422, 'validation_failed', 'Ожидался объект фикстур', {
+        fixtures: ['plans', 'testimonials'],
+      });
+    }
+    state.fixtures = { plans: body.plans === true, testimonials: body.testimonials === true };
+    return send(res, 200, { fixtures: state.fixtures });
+  }
   if (path === '/__reset') {
     state.mode = 'ok';
     state.requests = 0;
@@ -710,7 +806,8 @@ async function route(req, res, url) {
     state.registers = [];
     state.collects = 0;
     state.events = [];
-    return send(res, 200, { mode: state.mode });
+    state.fixtures = { plans: false, testimonials: false };
+    return send(res, 200, { mode: state.mode, fixtures: state.fixtures });
   }
 
   if (!path.startsWith('/api/v1/')) return failure(res, 404, 'not_found', `Мок не знает ${path}`);
@@ -745,7 +842,7 @@ async function route(req, res, url) {
 
   if (group === 'site' && rest[0] === 'company' && req.method === 'GET') return send(res, 200, envelope(COMPANY));
   if (group === 'pay' && rest[0] === 'plans' && req.method === 'GET') {
-    return send(res, 200, envelope([], entriesMeta(0)));
+    return send(res, 200, envelope(state.fixtures.plans ? PLANS : []));
   }
   if (group === 'analytics' && rest[0] === 'config' && req.method === 'GET') {
     return send(

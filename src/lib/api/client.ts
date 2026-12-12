@@ -11,6 +11,7 @@ import type {
   LeadCreated,
   LeadInput,
   Post,
+  Plan,
   RegisterInput,
 } from './types';
 
@@ -321,6 +322,11 @@ export class ApiClient {
 
   async analyticsConfig(): Promise<AnalyticsConfig> {
     const result = await this.request<AnalyticsConfig>('/api/v1/analytics/config');
+    return result.data;
+  }
+
+  async plans(): Promise<Plan[]> {
+    const result = await this.request<Plan[]>('/api/v1/pay/plans');
     return result.data;
   }
 
