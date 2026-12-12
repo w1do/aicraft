@@ -369,11 +369,12 @@
       Итог: коммиты 71894b0 (`feat(hub): счётчики каталога, секция проблем и мокап hero на HTML`),
       5d028d1 (`fix(hub): текст hero из ключа hub.hero.note, мокап без наложений`) и 67aaa0b
       (`fix(hub): формы числа в счётчиках и диалог в мокапе hero`).
-      Счётчики — длины каталогов CMS и `listPosts(locale)`: `loadCatalogSizes` в
-      `src/components/templates/data.ts`. На проде 12 возможностей, 6 каналов, 16 ниш, 16 связок,
-      6 статей — в `design.md` «Карта секций» было 6/3/8/8/6. Подписи склоняет `plural()` в
-      `src/lib/dictionary/index.ts` через `Intl.PluralRules`, ключи `hub.stats.*` в CMS хранят
-      формы через `|` (ru one|few|many, en one|other).
+      Счётчики — длины каталогов CMS и `listPosts(locale)`: `loadCatalogSizes` берёт каталог
+      своей локали (`catalogs[locale]`) в `src/components/templates/data.ts`. Всего в CMS 12
+      возможностей, 6 каналов, 16 ниш, 16 связок по обеим локалям, а опубликовано на локаль
+      6/3/8/8 и 6 статей: хаб показывает 6/3/8/8/6, как в `design.md` «Карта секций». Подписи
+      склоняет `plural()` в `src/lib/dictionary/index.ts` через `Intl.PluralRules`, ключи
+      `hub.stats.*` в CMS хранят формы через `|` (ru one|few|many, en one|other).
       Словарь: 116 ключей `hub.*`; новые `hub.hero.note` (CMS id 114), `hub.hero.chat.client`
       (115), `hub.hero.chat.bot` (116).
       Гейты: typecheck 0 ошибок; unit 32 файла / 255 тестов; e2e 37 passed; visual 12 passed;
@@ -384,9 +385,32 @@
       и с пропом `fill` — только хаб, страницы каналов и ниш без изменений; общий мокап поменял
       и эталоны `/assistant/telegram`; фоны: stats — night-900, problem — paper; новых твинов
       нет, числа анимирует существующий `motion.ts`.
-- [ ] 8.2 Партия 2: `channels-section` (bento, `channel_status` = «Скоро»), `features-section`
+- [x] 8.2 Партия 2: `channels-section` (bento, `channel_status` = «Скоро»), `features-section`
       (6 карточек с иконками), `steps-section` (5 шагов из тела, кадр 16:9 при наличии). Результат:
       ссылки карточек ведут на существующие страницы, `data-cta` сохранены.
+      Итог: коммиты d25542f (`feat(hub): секции каналов, возможностей и шагов`) и 973e492
+      (`fix(hub): шаги без пустой ячейки, свои иконки возможностей`).
+      Порядок хаба в `TEMPLATE_SECTIONS.hub` (`src/lib/slots.ts`): hero → stats → problem →
+      channels → features → steps → demo → проза → niches → faq → cta → lead.
+      `channels-section`: bento, первая плитка широкая, работающие каналы первыми, бейджи
+      «Работает»/«Скоро» из `hub.channels.live`/`hub.channels.soon`, фон page.
+      `features-section`: 6 карточек по `position` (в CMS ровно 6 на локаль), иконка — по слагу
+      записи с запасным ключом CMS, в `src/shared/ui/icon` два новых глифа `funnel` и `handover`;
+      клик — `card_click` через префикс `feature-card-` в `CARD_CTAS`, ссылка — `featurePath`.
+      `steps-section`: 5 шагов из тела страницы CMS, H3 — первое предложение шага; раскладка
+      1 колонка / 2+2+1 / 3+2 с центрированным вторым рядом от 64rem; кадр 16:9 — необязательный
+      `cover` в `StepCard`, медиа у шагов в CMS нет, кадров на странице 0.
+      `splitBody` теперь вынимает нумерованный список в начале раздела: в «Как работает» после
+      списка идёт абзац, из-за него шаги раньше не рендерились.
+      `#demo` переведена на Panel paper ради чередования фонов, кадр внутри — tint, у hero
+      появился `id="hero"`. `.marquee { max-width: 100% }` в `src/styles/global.css` снял
+      горизонтальный скролл хаба, e2e на 390 и 1024 проверяют `scrollWidth === clientWidth`.
+      Новых ключей словаря нет.
+      Гейты: typecheck 241 файл, 0 ошибок, 0 предупреждений, 0 подсказок; unit 33 файла /
+      265 тестов; e2e 40 passed; visual 12 passed; острова 27 чанков / 27,0 KB gzip.
+      Отклонения: лимит 6 карточек и 5 шагов зашит в коде, а не в CMS; старый `Steps.astro`
+      остался у страниц каналов и ниш, `ChannelCards.astro` удалён; эталоны визуальной
+      регрессии обновились только у `/assistant`, остальные страницы не изменились.
 - [ ] 8.3 Партия 3: `demo-section` (плеер сценария, статичная схема на мобиле), `scenarios-section`
       (8 связок, табы), `niches-section` (8 ниш, лента названий). Результат: у `#demo` снят
       эталонный кадр, табы работают без JS, на 390 одна колонка.
