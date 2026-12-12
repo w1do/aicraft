@@ -58,12 +58,28 @@ describe('карточки возможностей', () => {
     expect(card).toMatchObject({ lead: 'Лид с разметкой.', icon: 'leads' });
   });
 
-  it('неизвестный или пустой ключ иконки даёт общую иконку', () => {
-    expect(featureIcon('knowledge-base')).toBe('document');
-    expect(featureIcon('scenarios')).toBe('scenario');
-    expect(featureIcon('leads')).toBe('lead');
-    expect(featureIcon('broadcasts')).toBe('clock');
-    expect(featureIcon(null)).toBe('clock');
+  const PRODUCTION = [
+    { slug: 'baza-znaniy', icon: 'knowledge-base' },
+    { slug: 'sbor-zayavok', icon: 'leads' },
+    { slug: 'konstruktor-scenariev', icon: 'scenarios' },
+    { slug: 'kvalifikaciya-lidov', icon: 'leads' },
+    { slug: 'peredacha-menedzheru', icon: 'leads' },
+    { slug: 'rabota-24-7', icon: null },
+  ];
+
+  it('шесть записей прод-набора дают шесть разных иконок', () => {
+    const icons = PRODUCTION.map((item) => featureIcon(item.slug, item.icon));
+
+    expect(icons).toHaveLength(6);
+    expect(new Set(icons).size).toBe(6);
+  });
+
+  it('иконка выбирается по слагу, ключ CMS — запасной', () => {
+    expect(featureIcon('peredacha-menedzheru', 'leads')).toBe('handover');
+    expect(featureIcon('kvalifikaciya-lidov', 'leads')).toBe('funnel');
+    expect(featureIcon('baza-znaniy', null)).toBe('document');
+    expect(featureIcon('new-record', 'leads')).toBe('lead');
+    expect(featureIcon('new-record', null)).toBe('clock');
   });
 });
 

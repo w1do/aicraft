@@ -43,11 +43,27 @@ const cards = stepCards(items);
     .steps__list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .steps__list > :global(.step-card:last-child:nth-child(odd)) {
+      grid-column: 1 / -1;
+    }
   }
 
   @media (min-width: 64rem) {
     .steps__list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .steps__list > :global(.step-card) {
+      grid-column: span 2;
+    }
+
+    .steps__list > :global(.step-card:nth-child(4)) {
+      grid-column: 2 / span 2;
+    }
+
+    .steps__list > :global(.step-card:last-child:nth-child(odd)) {
+      grid-column: span 2;
     }
   }
 </style>

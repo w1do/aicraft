@@ -25,7 +25,7 @@ const { locale, items, id = 'features' } = Astro.props;
             title={item.title}
             text={item.lead}
             href={item.href}
-            icon={featureIcon(item.icon)}
+            icon={featureIcon(item.slug, item.icon)}
             tone="tint"
             data-reveal
             linkAttrs={{ 'data-cta': `feature-card-${item.slug}` }}

@@ -1,4 +1,14 @@
-export type FeatureIcon = 'channel' | 'step' | 'send' | 'attach' | 'document' | 'scenario' | 'lead' | 'clock';
+export type FeatureIcon =
+  | 'channel'
+  | 'step'
+  | 'send'
+  | 'attach'
+  | 'document'
+  | 'scenario'
+  | 'lead'
+  | 'funnel'
+  | 'handover'
+  | 'clock';
 
 export interface FeatureCardItem {
   title: string;

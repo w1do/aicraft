@@ -79,6 +79,7 @@ test.describe('первый экран хаба', () => {
     );
 
     expect(order).toEqual([
+      'hero',
       'stats',
       'problem',
       'channels',
@@ -90,6 +91,19 @@ test.describe('первый экран хаба', () => {
       'cta',
       'lead',
     ]);
+
+    const hero = await page.evaluate(() => {
+      const section = document.querySelector('#hero');
+      const header = document.querySelector('header');
+      return {
+        top: section ? Math.round(section.getBoundingClientRect().top) : null,
+        header: header ? Math.round(header.getBoundingClientRect().height) : null,
+        scrollMargin: section ? Number.parseFloat(getComputedStyle(section).scrollMarginTop) : null,
+      };
+    });
+
+    expect(hero.top).toBe(hero.header);
+    expect(hero.scrollMargin).toBeGreaterThan(0);
   });
 });
 
