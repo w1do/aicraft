@@ -1,0 +1,126 @@
+---
+interface Tab {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  name: string;
+  tabs: Tab[];
+  class?: string;
+}
+
+const { name, tabs, class: className } = Astro.props;
+
+const elements = await Promise.all(
+  tabs.map(async (tab, index) => ({
+    ...tab,
+    domId: `${name}-${tab.id}`,
+    first: index === 0,
+    html: Astro.slots.has(tab.id) ? await Astro.slots.render(tab.id) : '',
+  })),
+);
+---
+
+<div class:list={['tab-switch', className]} data-tab-switch={name}>
+  {
+    elements.map((tab) => (
+      <>
+        <input
+          type="radio"
+          class="tab-switch__input"
+          id={tab.domId}
+          name={name}
+          value={tab.id}
+          checked={tab.first}
+        />
+        <label class="tab-switch__tab" for={tab.domId} id={`${tab.domId}-label`}>
+          {tab.label}
+        </label>
+        <div class="tab-switch__panel" id={`${tab.domId}-panel`} aria-labelledby={`${tab.domId}-label`} data-tab-switch-panel>
+          <Fragment set:html={tab.html} />
+        </div>
+      </>
+    ))
+  }
+</div>
+
+<script>
+  import { initTabSwitch } from './hash';
+
+  initTabSwitch();
+</script>
+
+<style>
+  .tab-switch {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tab-switch__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+
+  .tab-switch__tab {
+    order: 1;
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    overflow: hidden;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background-color: var(--tint);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .tab-switch__tab:hover {
+      border-color: var(--line-strong);
+    }
+  }
+
+  .tab-switch__input:checked + .tab-switch__tab {
+    color: var(--ink);
+    background-color: var(--paper);
+    border-color: var(--line-strong);
+  }
+
+  .tab-switch__input:focus-visible + .tab-switch__tab {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .tab-switch__panel {
+    order: 2;
+    display: none;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .tab-switch__input:checked + .tab-switch__tab + .tab-switch__panel {
+    display: block;
+  }
+</style>
