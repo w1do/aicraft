@@ -392,6 +392,12 @@ export interface CrossCard {
   niche: string;
 }
 
+export interface ProblemItem {
+  id: number;
+  title: string;
+  text: string;
+}
+
 export function channelCard(entry: CollectionEntry): ChannelCard {
   return {
     id: entry.id,
@@ -434,11 +440,47 @@ export function nicheCards(entries: CollectionEntry[]): NicheCard[] {
   return entries.map(nicheCard);
 }
 
+export function firstSection(markdown: string | null | undefined): { title: string; text: string } | null {
+  if (!markdown) return null;
+
+  let title: string | null = null;
+  const paragraph: string[] = [];
+  for (const line of lines(markdown)) {
+    if (title === null) {
+      const heading = /^\s*##\s+(.*)$/.exec(line);
+      if (heading) title = (heading[1] ?? '').trim();
+      continue;
+    }
+    if (/^\s*#{2,}\s+/.test(line)) break;
+    if (isBlank(line)) {
+      if (paragraph.length > 0) break;
+      continue;
+    }
+    paragraph.push(line.trim());
+  }
+
+  if (!title) return null;
+  return { title, text: markdownToPlainText(paragraph.join(' ')) };
+}
+
+export function problemItems(entries: CollectionEntry[], limit = 4): ProblemItem[] {
+  const items: ProblemItem[] = [];
+  for (const entry of entries) {
+    const section = firstSection(entryString(entry, 'body'));
+    if (!section) continue;
+    items.push({ id: entry.id, title: section.title, text: section.text });
+    if (items.length === limit) break;
+  }
+  return items;
+}
+
 // ── Реестр шаблонов: секция → компонент → поля API ────────────────────────────
 
 export type SectionName =
   | 'breadcrumbs'
   | 'hero'
+  | 'stats'
+  | 'problem'
   | 'body'
   | 'benefits'
   | 'channels'
@@ -482,6 +524,12 @@ export interface SectionSpec {
 export const TEMPLATE_SECTIONS: Record<TemplateName, readonly SectionSpec[]> = {
   hub: [
     { section: 'hero', component: 'widgets/hero-section/Hero', fields: ['title', 'body#lead'] },
+    {
+      section: 'stats',
+      component: 'widgets/stats-section/StatsSection',
+      fields: ['collection:features', 'collection:channels', 'collection:niches', 'collection:combos', 'posts'],
+    },
+    { section: 'problem', component: 'widgets/problem-section/ProblemSection', fields: ['collection:niches#body'] },
     { section: 'channels', component: 'widgets/channels-section/ChannelCards', fields: ['collection:channels'] },
     { section: 'niches', component: 'widgets/niches-section/NicheCards', fields: ['collection:niches'] },
     { section: 'demo', component: 'widgets/demo-section/DemoSection', fields: [] },

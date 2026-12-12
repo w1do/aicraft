@@ -2,11 +2,11 @@
 import ErrorPage from '../../widgets/error-page/ErrorPage.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LandingHub from '../../components/templates/LandingHub.astro';
-import { hubRecord, loadCatalogs, loadHubPage } from '../../components/templates/data';
+import { hubRecord, loadCatalogSizes, loadCatalogs, loadHubPage } from '../../components/templates/data';
 import { blogPath, hubPath, landingPath, nichePath } from '../../shared/lib/links';
 import { breadcrumbItems, hubAlternates, loadCompany, pageHead } from '../../components/templates/seo';
 import type { Locale } from '../../lib/slots';
-import { channelCards, nicheCards, pageContent, uiText } from '../../lib/slots';
+import { channelCards, nicheCards, pageContent, problemItems, uiText } from '../../lib/slots';
 
 export const prerender = false;
 
@@ -27,6 +27,8 @@ if (!found) {
 const path = hubPath(locale);
 const content = found ? pageContent(page, locale) : null;
 const company = found ? await loadCompany() : null;
+const problems = found ? problemItems(catalogs.ru.niches) : [];
+const counts = found ? await loadCatalogSizes(catalogs, locale) : null;
 const head =
   found && page
     ? pageHead(
@@ -51,9 +53,16 @@ const niches = nicheCards(catalogs.ru.niches).map((card) => ({ ...card, href: ni
 ---
 
 {
-  found && head && content ? (
+  found && head && content && counts ? (
     <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
-      <LandingHub locale={locale} content={content} channels={channels} niches={niches} />
+      <LandingHub
+        locale={locale}
+        content={content}
+        channels={channels}
+        niches={niches}
+        problems={problems}
+        counts={counts}
+      />
     </BaseLayout>
   ) : (
     <ErrorPage

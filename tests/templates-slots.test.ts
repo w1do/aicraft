@@ -11,6 +11,7 @@ import {
   parseSteps,
   pageContent,
   postSections,
+  problemItems,
   relatedPosts,
   splitBody,
   templateSections,
@@ -48,6 +49,18 @@ describe('разбор Markdown-полей записи', () => {
     });
 
     expect(nicheScenarios(niche)).toEqual(['Запись на диагностику', 'Ответ по прайсу']);
+  });
+
+  it('берёт первый H2 тела ниши и его абзац, тело без H2 карточку не даёт', () => {
+    const niche = entry('salon', {
+      locale: 'ru',
+      body: 'Вводный абзац без заголовка.\n\n## Молчание в чате\n\nКлиент пишет вечером, **а** ответ приходит утром.\n\n## Второй раздел\n\nНе берётся.',
+    });
+
+    expect(problemItems([niche])).toEqual([
+      { id: 1, title: 'Молчание в чате', text: 'Клиент пишет вечером, а ответ приходит утром.' },
+    ]);
+    expect(problemItems([entry('empty', { locale: 'ru' })])).toEqual([]);
   });
 
   it('собирает модель контента канала по ключам записи', () => {
@@ -185,7 +198,19 @@ describe('секции шаблонов', () => {
   it('держит фиксированный порядок секций из реестра', () => {
     const order = templateSections('hub').map((spec) => spec.section);
 
-    expect(order).toEqual(['hero', 'channels', 'niches', 'demo', 'body', 'steps', 'faq', 'cta', 'lead']);
+    expect(order).toEqual([
+      'hero',
+      'stats',
+      'problem',
+      'channels',
+      'niches',
+      'demo',
+      'body',
+      'steps',
+      'faq',
+      'cta',
+      'lead',
+    ]);
   });
 
   it('каждая секция реестра указывает компонент и поля API', () => {

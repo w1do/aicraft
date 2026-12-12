@@ -1,252 +1,197 @@
 ---
+import Icon from '../../shared/ui/icon/Icon.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale, PromptChoice } from '../../lib/slots';
+
 interface Props {
+  locale: Locale;
+  channels?: PromptChoice[];
   class?: string;
 }
 
-const { class: className } = Astro.props;
+const { locale, channels = [], class: className } = Astro.props;
+
+const brand = t(locale, 'hub.nav.brand');
+const placeholder = t(locale, 'hub.hero.prompt.placeholder');
+const nodes = [
+  { title: t(locale, 'hub.demo.node.start'), hint: t(locale, 'hub.demo.node_hint.start') },
+  { title: t(locale, 'hub.demo.node.reply'), hint: t(locale, 'hub.demo.node_hint.reply') },
+  { title: t(locale, 'hub.demo.node.capture'), hint: t(locale, 'hub.demo.node_hint.capture') },
+  { title: t(locale, 'hub.demo.node.operator'), hint: t(locale, 'hub.demo.node_hint.operator') },
+];
 ---
 
 <div class:list={['mock', className]} aria-hidden="true">
-  <svg
-    class="mock__chat"
-    viewBox="0 0 1000 625"
-    preserveAspectRatio="xMinYMid slice"
-    focusable="false"
-    aria-hidden="true"
-  >
-    <rect class="mock__area" x="620" y="24" width="356" height="577" rx="20" />
-
-    <circle class="mock__avatar" cx="60" cy="56" r="22" />
-    <text class="mock__avatar-mark" x="60" y="63">A</text>
-    <text class="mock__name" x="96" y="50">AiCraft</text>
-    <text class="mock__meta" x="96" y="72">ассистент · онлайн</text>
-    <line class="mock__line" x1="28" x2="592" y1="96" y2="96" />
-
-    <rect class="mock__bubble" x="28" y="120" width="380" height="74" rx="16" />
-    <text class="mock__text" x="52" y="152">Здравствуйте! Сколько стоит</text>
-    <text class="mock__text" x="52" y="174">ассистент для кофейни?</text>
-
-    <rect class="mock__bubble-on" x="200" y="212" width="392" height="66" rx="16" />
-    <text class="mock__text-on" x="224" y="240">Соберу сценарий под ваше меню</text>
-    <text class="mock__text-on" x="224" y="262">и подключу сбор заявок</text>
-
-    <rect class="mock__bubble" x="28" y="296" width="300" height="52" rx="16" />
-    <text class="mock__text" x="52" y="328">Заявки придут в Telegram?</text>
-
-    <rect class="mock__bubble" x="28" y="366" width="104" height="44" rx="22" />
-    <circle class="mock__dot" cx="56" cy="388" r="5" />
-    <circle class="mock__dot" cx="76" cy="388" r="5" />
-    <circle class="mock__dot" cx="96" cy="388" r="5" />
-
-    <rect class="mock__pill" x="28" y="430" width="176" height="40" rx="12" />
-    <text class="mock__text-strong" x="48" y="455">Показать меню</text>
-    <rect class="mock__pill" x="216" y="430" width="196" height="40" rx="12" />
-    <text class="mock__text-strong" x="236" y="455">Собрать заявку</text>
-    <rect class="mock__pill" x="424" y="430" width="160" height="40" rx="12" />
-    <text class="mock__text-strong" x="444" y="455">Позвать оператора</text>
-
-    <rect class="mock__input" x="28" y="516" width="564" height="60" rx="30" />
-    <text class="mock__meta" x="64" y="552">Напишите сообщение…</text>
-    <circle class="mock__send" cx="552" cy="546" r="22" />
-    <path class="mock__send-icon" d="M552 554v-18m-7 7 7-7 7 7" />
-  </svg>
-
-  <div class="mock__scenario">
-    <svg viewBox="0 0 300 190" focusable="false" aria-hidden="true">
-      <text class="mock__eyebrow" x="0" y="14">Сценарий</text>
-
-      <rect class="mock__node" x="0" y="30" width="300" height="52" rx="12" />
-      <circle class="mock__node-dot" cx="24" cy="56" r="7" />
-      <text class="mock__node-title" x="42" y="61">Ответ</text>
-      <text class="mock__node-note" x="232" y="61">3 варианта</text>
-
-      <path class="mock__connector" d="M150 82v26m0 0 6-6m-6 6-6-6" />
-
-      <rect class="mock__node-on" x="0" y="108" width="300" height="52" rx="12" />
-      <circle class="mock__node-on-dot" cx="24" cy="134" r="7" />
-      <text class="mock__node-on-title" x="42" y="139">Сбор заявки</text>
-
-      <text class="mock__eyebrow" x="0" y="182" style="letter-spacing: 0">2 шага</text>
-    </svg>
+  <div class="mock__bar">
+    <p class="mock__brand">{brand}</p>
+    {
+      channels.length > 0 && (
+        <ul class="mock__channels">
+          {channels.slice(0, 3).map((channel) => (
+            <li class="mock__channel">{channel.label}</li>
+          ))}
+        </ul>
+      )
+    }
   </div>
+
+  <ol class="mock__flow">
+    {
+      nodes.map((node) => (
+        <li class="mock__node">
+          <p class="mock__node-title">{node.title}</p>
+          <p class="mock__node-hint">{node.hint}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <p class="mock__input">
+    <span class="mock__placeholder">{placeholder}</span>
+    <span class="mock__send">
+      <Icon name="send" size={18} />
+    </span>
+  </p>
 </div>
 
 <style>
   .mock {
-    position: relative;
     width: 100%;
     max-width: 46rem;
     margin-inline: auto;
     overflow: hidden;
-    aspect-ratio: 16 / 10;
+    text-align: left;
     background-color: var(--paper);
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
   }
 
-  .mock__chat {
-    display: block;
-    width: 100%;
-    height: 100%;
+  .mock__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem clamp(1rem, 2vw, 1.5rem);
+    background-color: var(--tint);
+    border-bottom: 1px solid var(--line);
   }
 
-  .mock__scenario {
-    position: absolute;
-    top: 18%;
-    right: 4%;
-    width: 33%;
-    padding: 1rem 1rem 0.75rem;
+  .mock__brand {
+    color: var(--ink);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: var(--text-body--line-height);
+  }
+
+  .mock__channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mock__channel {
+    padding: 0.25rem 0.75rem;
+    color: var(--ink-soft);
+    font-size: var(--text-body);
+    line-height: 1.3;
     background-color: var(--paper);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-input);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
   }
 
-  .mock__scenario svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-  }
-
-  .mock__area {
-    fill: var(--tint);
-  }
-
-  .mock__avatar {
-    fill: var(--primary);
-  }
-
-  .mock__avatar-mark {
-    fill: var(--primary-fg);
-    font-size: 20px;
-    font-weight: 600;
-    text-anchor: middle;
-  }
-
-  .mock__name {
-    fill: var(--ink);
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  .mock__meta {
-    fill: var(--ink-muted);
-    font-size: 13px;
-  }
-
-  .mock__line {
-    stroke: var(--line);
-    stroke-width: 1;
-  }
-
-  .mock__bubble {
-    fill: var(--tint);
-  }
-
-  .mock__bubble-on {
-    fill: var(--primary);
-  }
-
-  .mock__text {
-    fill: var(--ink-soft);
-    font-size: 15px;
-  }
-
-  .mock__text-on {
-    fill: var(--primary-fg);
-    font-size: 15px;
-  }
-
-  .mock__text-strong {
-    fill: var(--ink);
-    font-size: 14px;
-    font-weight: 500;
-  }
-
-  .mock__dot {
-    fill: var(--line-strong);
-  }
-
-  .mock__pill {
-    fill: var(--paper);
-    stroke: var(--line);
-    stroke-width: 1;
-  }
-
-  .mock__input {
-    fill: var(--paper);
-    stroke: var(--line-strong);
-    stroke-width: 1.5;
-  }
-
-  .mock__send {
-    fill: var(--primary);
-  }
-
-  .mock__send-icon {
-    fill: none;
-    stroke: var(--primary-fg);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .mock__eyebrow {
-    fill: var(--ink-muted);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .mock__flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    list-style: none;
+    counter-reset: step;
   }
 
   .mock__node {
-    fill: var(--paper);
-    stroke: var(--line-strong);
-    stroke-width: 1;
+    display: grid;
+    grid-template-areas:
+      'mark title'
+      'mark hint';
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding: 0.75rem;
+    background-color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-input);
+    counter-increment: step;
   }
 
-  .mock__node-on {
-    fill: var(--primary);
-  }
-
-  .mock__node-dot {
-    fill: var(--primary);
-  }
-
-  .mock__node-on-dot {
-    fill: var(--primary-fg);
+  .mock__node::before {
+    display: grid;
+    grid-area: mark;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--primary-fg);
+    font-size: var(--text-body);
+    line-height: 1;
+    content: counter(step);
+    background-color: var(--primary);
+    border-radius: var(--radius-pill);
   }
 
   .mock__node-title {
-    fill: var(--ink);
-    font-size: 14px;
+    grid-area: title;
+    color: var(--ink);
+    font-size: var(--text-body);
     font-weight: 600;
+    line-height: 1.35;
   }
 
-  .mock__node-on-title {
-    fill: var(--primary-fg);
-    font-size: 14px;
-    font-weight: 600;
+  .mock__node-hint {
+    grid-area: hint;
+    margin-top: 0.125rem;
+    color: var(--ink-soft);
+    font-size: var(--text-body);
+    line-height: 1.4;
+    text-wrap: pretty;
   }
 
-  .mock__node-note {
-    fill: var(--ink-muted);
-    font-size: 12px;
+  .mock__node:last-child {
+    border-color: var(--primary);
   }
 
-  .mock__connector {
-    fill: none;
-    stroke: var(--line-strong);
-    stroke-width: 1.5;
-    stroke-linecap: round;
+  .mock__input {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin: 0 clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2vw, 1.5rem);
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .mock__placeholder {
+    flex: 1;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    line-height: 1.4;
+  }
+
+  .mock__send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--primary-fg);
+    background-color: var(--primary);
+    border-radius: var(--radius-pill);
   }
 
   @media (max-width: 47.99rem) {
-    .mock {
-      aspect-ratio: 1 / 1;
-    }
-
-    .mock__scenario {
+    .mock__input {
       display: none;
     }
   }

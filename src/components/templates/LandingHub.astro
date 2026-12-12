@@ -6,41 +6,51 @@ import Faq from '../../widgets/faq-section/Faq.astro';
 import Hero from '../../widgets/hero-section/Hero.astro';
 import LeadSection from '../../widgets/lead-section/LeadSection.astro';
 import NicheCards from '../../widgets/niches-section/NicheCards.astro';
+import ProblemSection from '../../widgets/problem-section/ProblemSection.astro';
 import Prose from '../../shared/ui/prose/Prose.astro';
+import StatsSection from '../../widgets/stats-section/StatsSection.astro';
 import Steps from '../../widgets/steps-section/Steps.astro';
 import type { ChannelCardItem } from '../../entities/channel/types';
 import type { NicheCardItem } from '../../entities/niche/types';
 import { t } from '../../lib/dictionary';
-import type { LandingContent, Locale } from '../../lib/slots';
+import type { LandingContent, Locale, ProblemItem } from '../../lib/slots';
+import type { CatalogCounts } from '../../widgets/stats-section/counters';
 
 interface Props {
   locale: Locale;
   content: LandingContent;
   channels: ChannelCardItem[];
   niches: NicheCardItem[];
+  problems: ProblemItem[];
+  counts: CatalogCounts;
 }
 
-const { locale, content, channels, niches } = Astro.props;
+const { locale, content, channels, niches, problems, counts } = Astro.props;
 const source = 'hub';
 // Чипсы prompt card — только данные CMS: каналы и ниши хаба, без придуманных пунктов.
 const channelChoices = channels.map((card) => ({ value: card.slug, label: card.title }));
 const nicheChoices = niches.map((card) => ({ value: card.slug, label: card.title }));
 ---
-{/* Порядок секций — как в референсе (design.md D5, задача 5.9): Hero → #channels → #niches
+{/* Порядок секций — по карте секций design.md: Hero → #stats → #problem → #channels → #niches
     → #demo → проза → #steps → #section-faq → #cta → #lead. Секция без данных не рендерится. */}
 
 <Hero
   locale={locale}
   h1={content.h1}
-  lead={content.lead}
+  lead={t(locale, 'hub.hero.subtitle')}
+  note={t(locale, 'hub.steps.hint')}
+  eyebrow={t(locale, 'hub.hero.eyebrow')}
   ctaText={content.ctaText}
   cover={content.cover}
   source={source}
-  secondary={{ href: '#channels', label: t(locale, 'hub.nav.channels') }}
   channels={channelChoices}
   niches={nicheChoices}
   hasSteps={content.steps.length > 0}
 />
+
+<StatsSection locale={locale} counts={counts} />
+
+<ProblemSection locale={locale} items={problems} />
 
 <ChannelCards locale={locale} title={t(locale, 'hub.channels.title')} items={channels} id="channels" />
 

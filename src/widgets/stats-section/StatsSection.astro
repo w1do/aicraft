@@ -1,0 +1,63 @@
+---
+import Section from '../../shared/ui/section/Section.astro';
+import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import StatCard from '../../entities/stat/StatCard.astro';
+import { t } from '../../lib/dictionary';
+import type { Locale } from '../../lib/slots';
+import { statCounters, type CatalogCounts } from './counters';
+
+interface Props {
+  locale: Locale;
+  counts: CatalogCounts;
+  id?: string;
+}
+
+const { locale, counts, id = 'stats' } = Astro.props;
+const items = statCounters(counts, locale);
+---
+
+{
+  items.length > 0 && (
+    <Section id={id} tone="night" class="stats">
+      <SectionHeading tone="dark" title={t(locale, 'hub.stats.title')} hint={t(locale, 'hub.stats.hint')} />
+      <ul class="stats__grid">
+        {items.map((item) => (
+          <li class="stats__item" data-reveal>
+            <StatCard value={item.value} label={item.label} />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+<style>
+  .stats__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .stats__item {
+    display: flex;
+  }
+
+  .stats__item :global(.stat-card) {
+    width: 100%;
+  }
+
+  @media (min-width: 36rem) {
+    .stats__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .stats__grid {
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    }
+  }
+</style>

@@ -6,30 +6,32 @@ interface Props {
   eyebrow?: string | null;
   hint?: string | null;
   level?: 2 | 3;
+  tone?: 'light' | 'dark';
   id?: string;
   class?: string;
 }
 
-const { title, eyebrow = null, hint = null, level = 2, id, class: className } = Astro.props;
+const { title, eyebrow = null, hint = null, level = 2, tone = 'light', id, class: className } = Astro.props;
 
 const normalize = (value: string): string => value.trim().toLocaleLowerCase('ru');
 const showEyebrow = Boolean(eyebrow) && normalize(eyebrow ?? '') !== normalize(title);
+const dark = tone === 'dark';
 ---
 
 <header class:list={['flex flex-col gap-3', className]}>
   {showEyebrow && <Eyebrow text={eyebrow} />}
   {
     level === 3 ? (
-      <h3 id={id} class="section-heading__title section-heading__title--small">
+      <h3 id={id} class:list={['section-heading__title section-heading__title--small', dark && 'section-heading__title--dark']}>
         {title}
       </h3>
     ) : (
-      <h2 id={id} class="section-heading__title">
+      <h2 id={id} class:list={['section-heading__title', dark && 'section-heading__title--dark']}>
         {title}
       </h2>
     )
   }
-  {hint && <p class="section-heading__hint">{hint}</p>}
+  {hint && <p class:list={['section-heading__hint', dark && 'section-heading__hint--dark']}>{hint}</p>}
 </header>
 
 <style>
@@ -56,5 +58,10 @@ const showEyebrow = Boolean(eyebrow) && normalize(eyebrow ?? '') !== normalize(t
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
     text-wrap: pretty;
+  }
+
+  .section-heading__title--dark,
+  .section-heading__hint--dark {
+    color: var(--paper);
   }
 </style>

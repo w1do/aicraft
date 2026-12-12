@@ -9,17 +9,21 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
   value: number;
   label: string;
   suffix?: string;
-  icon?: IconName;
+  icon?: IconName | null;
   class?: string;
 }
 
-const { value, label, suffix = '', icon = 'step', class: className, ...attrs } = Astro.props;
+const { value, label, suffix = '', icon = null, class: className, ...attrs } = Astro.props;
 ---
 
 <div class:list={['stat-card card', className]} {...attrs}>
-  <span class="stat-card__icon" aria-hidden="true">
-    <Icon name={icon} size={20} />
-  </span>
+  {
+    icon && (
+      <span class="stat-card__icon" aria-hidden="true">
+        <Icon name={icon} size={20} />
+      </span>
+    )
+  }
   <StatCounter value={value} suffix={suffix} label={label} />
 </div>
 

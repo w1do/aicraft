@@ -5,7 +5,6 @@ import LeadPopup from '../../features/lead-popup/LeadPopup';
 import HeroMock from './HeroMock.astro';
 import PromptCard from '../../features/prompt-input/PromptCard.astro';
 import Container from '../../shared/ui/container/Container.astro';
-import Button from '../../shared/ui/button/Button.astro';
 import Image from '../../shared/ui/image/Image.astro';
 import { PROMPT_EVENT } from '../../shared/lib/prompt';
 import type { MediaAsset } from '../../lib/api/types';
@@ -16,12 +15,12 @@ interface Props {
   locale: Locale;
   h1: string;
   lead?: string | null;
+  note?: string | null;
   ctaText?: string | null;
   ctaKind?: 'register' | 'waitlist';
   source: string;
   cover?: MediaAsset | null;
   eyebrow?: string | null;
-  secondary?: { href: string; label: string } | null;
   dataCta?: string;
   channels?: PromptChoice[];
   niches?: PromptChoice[];
@@ -32,12 +31,12 @@ const {
   locale,
   h1,
   lead,
+  note = null,
   ctaText,
   ctaKind = 'register',
   source,
   cover = null,
   eyebrow = null,
-  secondary = null,
   dataCta = 'hero',
   channels = [],
   niches = [],
@@ -102,23 +101,11 @@ const accentText = words.slice(words.length - accentCount).join(' ');
             />
           )
         }
-        {
-          secondary && (
-            <Button
-              variant="outline"
-              size="lg"
-              href={secondary.href}
-              data-cta={`${dataCta}-secondary`}
-              class="hero__secondary"
-            >
-              {secondary.label}
-            </Button>
-          )
-        }
       </div>
+      {note && <p class="hero__note">{note}</p>}
     </div>
 
-    <HeroMock class="hero__mock" />
+    <HeroMock class="hero__mock" locale={locale} channels={channels} />
 
     {
       showCover && (
@@ -211,8 +198,13 @@ const accentText = words.slice(words.length - accentCount).join(' ');
     border-radius: var(--radius-btn);
   }
 
-  .hero__actions :global(.hero__secondary) {
-    height: 3.5rem;
+  .hero__note {
+    max-width: 52ch;
+    margin-top: 1rem;
+    color: var(--ink-soft);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-wrap: pretty;
   }
 
   .hero__waitlist {
@@ -286,11 +278,6 @@ const accentText = words.slice(words.length - accentCount).join(' ');
       height: 3rem;
       min-height: 3rem;
       padding-inline: 1.5rem;
-    }
-
-    .hero__actions :global(.hero__secondary) {
-      width: 100%;
-      height: 3rem;
     }
   }
 

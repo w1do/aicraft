@@ -22,6 +22,7 @@ import { apiCache } from '../../lib/server/cache';
 import { getCategories, getHubPage, getPost, getPosts, listEntries, listPosts } from '../../lib/server/cms';
 import { recordFromPage, type SeoRecord } from '../../shared/seo/record/record';
 import { crossPath, featurePath, landingPath, nichePath, postPath } from '../../shared/lib/links';
+import type { CatalogCounts } from '../../widgets/stats-section/counters';
 
 /**
  * Загрузка данных шаблонов поверх кеширующего CMS-слоя.
@@ -59,6 +60,18 @@ export async function loadCatalogs(): Promise<LandingCatalogs> {
 
 export function catalogOf(catalogs: LandingCatalogs, locale: Locale): CatalogLists {
   return catalogs[locale];
+}
+
+export async function loadCatalogSizes(catalogs: LandingCatalogs, locale: Locale): Promise<CatalogCounts> {
+  const lists = catalogs[locale];
+  const posts = await listPosts(locale);
+  return {
+    features: lists.features.length,
+    channels: lists.channels.length,
+    niches: lists.niches.length,
+    combos: lists.combos.length,
+    posts: posts.length,
+  };
 }
 
 /**

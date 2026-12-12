@@ -1,0 +1,84 @@
+import { expect, test, type Page } from '@playwright/test';
+
+interface Gap {
+  size: number;
+  from: number;
+  to: number;
+  after: string;
+}
+
+function collectGaps(page: Page, viewportHeight: number): Promise<Gap[]> {
+  return page.evaluate((height) => {
+    const MEDIA = new Set(['IMG', 'SVG', 'VIDEO', 'CANVAS', 'INPUT', 'TEXTAREA', 'SELECT', 'PICTURE']);
+    const hasOwnText = (element: Element): boolean =>
+      [...element.childNodes].some(
+        (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim().length > 0,
+      );
+
+    const spans: { top: number; bottom: number; label: string }[] = [];
+    for (const element of document.body.querySelectorAll('*')) {
+      const style = getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.position === 'fixed') continue;
+      if (!hasOwnText(element) && !MEDIA.has(element.tagName.toUpperCase())) continue;
+
+      const rect = element.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) continue;
+      if (rect.bottom < 1 || rect.top > height) continue;
+
+      spans.push({
+        top: Math.max(rect.top, 0),
+        bottom: Math.min(rect.bottom, height),
+        label: (element.textContent ?? '').trim().slice(0, 40),
+      });
+    }
+
+    spans.sort((left, right) => left.top - right.top);
+    const gaps: Gap[] = [];
+    let covered = 0;
+    let last = 'начало страницы';
+    for (const span of spans) {
+      if (span.top - covered > 0) {
+        gaps.push({ size: Math.round(span.top - covered), from: Math.round(covered), to: Math.round(span.top), after: last });
+      }
+      covered = Math.max(covered, span.bottom);
+      last = span.label;
+    }
+    if (height - covered > 0) {
+      gaps.push({ size: Math.round(height - covered), from: Math.round(covered), to: height, after: last });
+    }
+    return gaps.filter((gap) => gap.size > 0);
+  }, viewportHeight);
+}
+
+test.describe('первый экран хаба', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+
+  test('на 1440×900 нет вертикального промежутка больше 120px', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+    const gaps = await collectGaps(page, 900);
+    const wide = gaps.filter((gap) => gap.size > 120);
+
+    expect(wide, JSON.stringify(gaps)).toEqual([]);
+  });
+});
+
+test.describe('хаб на узком экране', () => {
+  test.use({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
+
+  test('на 360 нет горизонтального скролла', async ({ page }) => {
+    await page.goto('/assistant');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('load');
+
+    const width = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+
+    expect(width.scroll).toBe(width.client);
+  });
+});

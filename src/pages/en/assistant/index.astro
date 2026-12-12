@@ -2,11 +2,11 @@
 import ErrorPage from '../../../widgets/error-page/ErrorPage.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LandingHub from '../../../components/templates/LandingHub.astro';
-import { hubRecord, loadCatalogs, loadHubPage } from '../../../components/templates/data';
+import { hubRecord, loadCatalogSizes, loadCatalogs, loadHubPage } from '../../../components/templates/data';
 import { hubPath, landingPath, nichePath } from '../../../shared/lib/links';
 import { hubAlternates, loadCompany, pageHead } from '../../../components/templates/seo';
 import type { Locale } from '../../../lib/slots';
-import { channelCard, nicheCard, pageContent, uiText } from '../../../lib/slots';
+import { channelCard, nicheCard, pageContent, problemItems, uiText } from '../../../lib/slots';
 
 export const prerender = false;
 
@@ -32,6 +32,8 @@ const path = hubPath(locale);
 const content = translated && page ? pageContent(page, locale) : null;
 const catalogs = translated ? await loadCatalogs() : null;
 const company = translated ? await loadCompany() : null;
+const problems = catalogs ? problemItems(catalogs[locale].niches) : [];
+const counts = catalogs ? await loadCatalogSizes(catalogs, locale) : null;
 const head =
   translated && page && content
     ? pageHead(
@@ -58,13 +60,15 @@ const niches = (catalogs?.en.niches ?? []).map((entry) => {
 ---
 
 {
-  translated && head && content ? (
+  translated && head && content && counts ? (
     <BaseLayout locale={locale} meta={head.meta} jsonLd={head.jsonLd}>
       <LandingHub
         locale={locale}
         content={content}
         channels={channels}
         niches={niches}
+        problems={problems}
+        counts={counts}
       />
     </BaseLayout>
   ) : (
