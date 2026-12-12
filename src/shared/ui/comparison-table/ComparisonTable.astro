@@ -4,10 +4,11 @@ import { keepHyphenCompounds } from '../../lib/typography';
 interface Props {
   columns: string[];
   caption?: string | null;
+  corner?: string | null;
   class?: string;
 }
 
-const { columns, caption = null, class: className } = Astro.props;
+const { columns, caption = null, corner = null, class: className } = Astro.props;
 const hasColumns = columns.length > 0;
 ---
 
@@ -18,7 +19,9 @@ const hasColumns = columns.length > 0;
         {caption && <caption class="comparison-table__caption">{caption}</caption>}
         <thead>
           <tr>
-            <th scope="col" class="comparison-table__corner" />
+            <th scope="col" class="comparison-table__corner">
+              {corner && <span class="comparison-table__corner-label">{corner}</span>}
+            </th>
             {columns.map((column) => (
               <th scope="col" class="comparison-table__head">
                 <Fragment set:html={keepHyphenCompounds(column)} />
@@ -36,6 +39,15 @@ const hasColumns = columns.length > 0;
 
 <style>
   .comparison-table__caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .comparison-table__corner-label {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -24,7 +24,7 @@ const rows = comparisonRows(locale);
 <Section id={id} tone="page" class="comparison">
   <SectionHeading title={title} hint={t(locale, 'hub.comparison.hint')} />
   <div class="comparison__table" data-reveal>
-    <ComparisonTable columns={columns} caption={title}>
+    <ComparisonTable columns={columns} caption={title} corner={t(locale, 'hub.comparison.corner')}>
       {rows.map((row) => <ComparisonRow row={row} columns={columns} />)}
     </ComparisonTable>
   </div>
