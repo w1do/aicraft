@@ -151,20 +151,36 @@
 
 ## 6. Структура CMS (после «да» владельца)
 
-- [ ] 6.1 Показать владельцу план структуры: список ключей словаря `hub.*` по секциям, используемые
+- [x] 6.1 Показать владельцу план структуры: список ключей словаря `hub.*` по секциям, используемые
       коллекции `features`/`channels`/`niches`/`combos`, необходимость новых полей (если есть).
       Результат: письменное «да», список ключей зафиксирован в задаче трекера.
-- [ ] 6.2 Создать ключи словаря через `translations_upsert` по одному вызову: `hub.nav.*`,
+      Итог: план показан, ответ «Да, весь план»; план зафиксирован в задаче трекера `#61`
+      (сообщение `#861`), изменяющих вызовов — 121.
+- [x] 6.2 Создать ключи словаря через `translations_upsert` по одному вызову: `hub.nav.*`,
       `hub.hero.*`, `hub.stats.*`, `hub.problem.*`, `hub.channels.*`, `hub.features.*`, `hub.steps.*`,
       `hub.demo.*`, `hub.scenarios.*`, `hub.niches.*`, `hub.comparison.*`, `hub.security.*`,
       `hub.guides.*`, `hub.prose.*`, `hub.faq.*`, `hub.cta.*`, `hub.lead.*`, `hub.cookie.*`,
       `hub.footer.*`, `hub.errors.*`. Результат: `translations_list(locale="ru")` отдаёт ключи,
       значения — русский текст из согласованного брифа.
-- [ ] 6.3 Завести отсутствующие поля коллекций только при необходимости (например `accent` у
+      Итог: 77 ключей `hub.*` в `ru` и `en`, наборы совпадают, пустых значений нет: nav 10,
+      hero 3, stats 7, problem 2, channels 3, features 2, steps 2, demo 4, scenarios 2, niches 3,
+      comparison 3, security 3, guides 2, prose 1, faq 2, cta 4, lead 5, cookie 6, footer 5,
+      errors 8. `hub.errors.rateLimited` содержит плейсхолдер `{seconds}` — число подставляет код.
+- [x] 6.3 Завести отсутствующие поля коллекций только при необходимости (например `accent` у
       `features`) через `fields_create`, с hint. Результат: `collections_show` показывает поля,
       существующие записи не сломаны.
-- [ ] 6.4 Проверить дубли: `pages_list`, `posts_list`, `categories_list` — новых страниц под главную
+      Итог: в `niches` добавлено поле `icon`; заведены пустые коллекции условных секций —
+      `testimonials` (6 полей), `cases` (5), `clients` (4), `press` (4), `awards` (4), `team` (5),
+      `integrations` (5), записей 0. Конфликты имён: у `cases`, `press` и `awards` поле `title`
+      не заводилось (есть платформенное), `integrations.status` — как `integration_status`
+      (select `available|planned`, по аналогии с `channel_status`). Существующие записи целы:
+      `features` 12, `channels` 6, `niches` 16, `combos` 16; всего 11 коллекций.
+- [x] 6.4 Проверить дубли: `pages_list`, `posts_list`, `categories_list` — новых страниц под главную
       не заводим, каннибализации с постами нет (4a144284). Результат: у каждого кластера один адрес.
+      Итог: дублей нет — `pages_list` 2 страницы (28 `assistant` с canonical `/assistant`,
+      29 `assistant-en`), новых под главную не заводили; `categories_list` 3 рубрики (guides,
+      niches, news); постов 6, каннибализации с главной нет. Повторные `translations_list`,
+      `collections_list` и `pages_list` расхождений не дали.
 
 Проверки: повторный `translations_list`, `collections_list`, `pages_list`; расхождений нет.
 
