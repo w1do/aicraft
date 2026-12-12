@@ -59,10 +59,6 @@ export interface SplitBody {
   faq: FaqItem[];
 }
 
-/**
- * Подписи интерфейса без ключа в словаре: переключатель локали, крошки, карусели,
- * настройки cookie, служебные подписи. Остальные строки — из словаря CMS (hub.*).
- */
 export interface UiText {
   localeSwitch: { label: string; title: string };
   breadcrumbs: { home: string };
