@@ -11,6 +11,7 @@ const FONT_LIMIT = Number(process.env['BUDGET_FONTS'] ?? 2);
 const SETTLE_MS = Number(process.env['BUDGET_SETTLE_MS'] ?? 2500);
 const APP_PORT = Number(process.env['BUDGET_PORT'] ?? 4612);
 const MOCK_PORT = Number(process.env['BUDGET_MOCK_PORT'] ?? 4611);
+const TOP_LIMIT = 5;
 
 const MOBILE_UA =
   'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
@@ -32,6 +33,13 @@ function kb(bytes) {
 
 function sum(rows) {
   return rows.reduce((total, row) => total + row.gzip, 0);
+}
+
+function top(rows) {
+  return rows
+    .slice(0, TOP_LIMIT)
+    .map((item) => `${item.file} ${kb(item.gzip)}`)
+    .join(', ');
 }
 
 function inlineCss(html) {
@@ -82,7 +90,13 @@ async function main() {
 
     const css = inlineCss(documentHtml);
     const cssGzip = gzipSync(css, { level: 9 }).length;
-    const stylesheets = assets.filter((asset) => asset.type === 'stylesheet');
+    const stylesheets = assets
+      .filter((asset) => asset.type === 'stylesheet')
+      .map((asset) => ({ ...asset, file: asset.pathname.split('/').pop() ?? asset.pathname }))
+      .sort((left, right) => right.gzip - left.gzip);
+    const cssFiles = [{ file: `inline CSS ${PAGE}`, gzip: cssGzip }, ...stylesheets]
+      .filter((item) => item.gzip > 0)
+      .sort((left, right) => right.gzip - left.gzip);
     const scripts = assets
       .filter((asset) => asset.type === 'script')
       .map((asset) => ({ ...asset, file: asset.pathname.split('/').pop() ?? asset.pathname, group: groupOf(asset.pathname.split('/').pop() ?? '') }))
@@ -142,9 +156,9 @@ async function main() {
       for (const script of scripts.filter((item) => item.group === 'island' && item.gzip > 15 * 1024)) {
         failures.push(`остров ${script.file}: ${kb(script.gzip)} > 15 KB`);
       }
-      failures.push(`JS первого экрана: ${kb(islandJs)} > ${kb(JS_BUDGET)}`);
+      failures.push(`JS первого экрана: ${kb(islandJs)} > ${kb(JS_BUDGET)}; тяжёлые чанки: ${top(scripts)}`);
     }
-    if (cssTotal > CSS_BUDGET) failures.push(`CSS: ${kb(cssTotal)} > ${kb(CSS_BUDGET)}`);
+    if (cssTotal > CSS_BUDGET) failures.push(`CSS: ${kb(cssTotal)} > ${kb(CSS_BUDGET)}; тяжёлые файлы: ${top(cssFiles)}`);
     if (screen > SCREEN_BUDGET) failures.push(`первый экран: ${kb(screen)} > ${kb(SCREEN_BUDGET)}`);
     if (fetchedFonts.length > FONT_LIMIT) {
       failures.push(`шрифтов ${fetchedFonts.length} > ${FONT_LIMIT}: ${fetchedFonts.join(', ')}`);

@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
+import { screenEmulationMetrics, throttling } from 'lighthouse/core/config/constants.js';
 import path from 'node:path';
 import { freePort, killTree, root, spawnChild, startApp, stopAll, waitFor } from './lib/app-server.mjs';
 
@@ -23,6 +24,12 @@ const THRESHOLDS = {
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
 const URLS = (process.env['LH_URLS'] ?? '/assistant,/assistant/telegram,/blog/guides/kak-zapustit-bota-v-telegram').split(',');
 const REPORT_DIR = path.join(root, '.lighthouse');
+const PROFILE = {
+  formFactor: 'mobile',
+  screenEmulation: screenEmulationMetrics.mobile,
+  throttlingMethod: 'simulate',
+  throttling: throttling.mobileSlow4G,
+};
 
 let chrome;
 
@@ -99,6 +106,14 @@ function line(row) {
   ].join('  ');
 }
 
+function profile(settings) {
+  return (
+    `\nLighthouse, ${settings.formFactor}, ширина эмуляции ${settings.screenEmulation.width} px, ` +
+    `${RUNS} прогона на URL, порог сравнивается с медианой: ` +
+    'медиана устойчива к одиночному выбросу и совпадает с агрегацией Lighthouse CI'
+  );
+}
+
 async function main() {
   mkdirSync(REPORT_DIR, { recursive: true });
   const { appOrigin } = await startApp({ appPort: APP_PORT, mockPort: MOCK_PORT });
@@ -121,11 +136,7 @@ async function main() {
 
   const summary = [];
   let violated = false;
-
-  console.log(
-    `\nLighthouse, mobile, ${RUNS} прогона на URL, порог сравнивается с медианой: ` +
-      'медиана устойчива к одиночному выбросу и совпадает с агрегацией Lighthouse CI',
-  );
+  let profilePrinted = false;
 
   for (const url of URLS) {
     const runs = [];
@@ -136,10 +147,15 @@ async function main() {
         onlyCategories: CATEGORIES,
         logLevel: 'error',
         maxWaitForLoad: MAX_WAIT_FOR_LOAD_MS,
+        ...PROFILE,
       });
       if (!result) throw new Error(`Lighthouse не вернул результат для ${url}`);
       const slug = url.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'root';
       writeFileSync(path.join(REPORT_DIR, `${slug}-${run}.json`), result.report);
+      if (!profilePrinted) {
+        profilePrinted = true;
+        console.log(profile(result.lhr.configSettings));
+      }
       runs.push(report(result));
     }
 
