@@ -646,15 +646,26 @@ pnpm check:islands`.
 
 ## 12. e2e и визуальные эталоны
 
-- [ ] 12.1 Обновить контракты тестов под 16 секций: `tests/templates-slots.test.ts:185-197` — новый
-      порядок реестра; `tests/e2e/funnel.spec.ts:16-24` — H1 и переход в канал сохранены;
-      `tests/e2e/prompt.spec.ts:44-52` — AI-ввод без JS ведёт к `#lead`.
-- [ ] 12.2 Формы: `tests/e2e/leads.spec.ts:18-19` (`lead:footer:hub`), `:33-37` (попап «В лист
-      ожидания» на `data-cta` в `#cta`), `:51-52` (honeypot), `:66-67` (429 и Retry-After) —
-      зелёные без изменения ожиданий.
-- [ ] 12.3 Reveal и edge-cases: `tests/e2e/reveal.spec.ts:37-46,66-81` (контент виден без JS и при
-      reduce), `tests/e2e/edge-cases.spec.ts:45-53,74-89` (EN-редирект, отсутствие чанков gsap) —
-      зелёные.
+- [x] 12.1 Обновить контракты тестов под 16 секций: `tests/templates-slots.test.ts:212-235` —
+      порядок реестра; `:237` — 16 безусловных секций; `:262-292` — условные на своих местах и
+      разметка хаба; `tests/e2e/funnel.spec.ts:20,23-25` — H1 и переход в канал;
+      `tests/e2e/prompt.spec.ts:44-52` — AI-ввод без JS ведёт к `#lead`. Результат: 21 юнит и
+      4 e2e зелёные, реестр хаба даёт 18 секций, из них 16 безусловных.
+      Итог: коммит bd50b5f сверяет порядок реестра с разметкой `LandingHub.astro` и считает 16/18;
+      prompt card и отправка без JS — fd00b49. Отклонение: строки `:185-197` и `:16-24` устарели.
+- [x] 12.2 Формы: `tests/e2e/leads.spec.ts:18-30` (отправка из подвала), `:33-48` (попап «В лист
+      ожидания» в `#cta`), `:51-63` (honeypot), `:66-78` (429 и Retry-After) — зелёные без изменения
+      ожиданий. Результат: 4 e2e зелёные, `git diff main -- tests/e2e/leads.spec.ts` пуст.
+      Итог: `lead:footer:hub` — `data-form` формы `#lead` хаба (`src/features/lead-form/LeadForm.tsx:174`),
+      его проверяет юнит `tests/islands-lead-form.test.tsx:56`, а e2e на `:30` ждёт тело
+      `{ phone, source: 'footer' }`. Отклонение: `:18-19` — место проверки юнита, не e2e;
+      `data-cta` попап не использует, кнопка ищется по имени внутри `#cta`.
+- [x] 12.3 Reveal и edge-cases: `tests/e2e/reveal.spec.ts:37-58,60-74,76-84` (видимость после
+      прокрутки, упавший чанк gsap, SSR без JS), `tests/e2e/edge-cases.spec.ts:45-49,69-83`
+      (EN-редирект, reduce без чанков) — зелёные. Результат: 9 e2e зелёные.
+      Итог: reveal закрыт e50ea41; edge-cases — b029d62 заменил `glass-panel` на `card-light` (`:23`),
+      03314ac убрал проверки 301 для `/en/assistant` (`main:50-53`): в мок добавили `assistant-en`.
+      Отклонение: reduce в edge-cases, не в reveal; строки `:37-46,66-81` и `:45-53,74-89` устарели.
 - [ ] 12.4 Визуальная регрессия: `tests/visual/pages.spec.ts` и 12 эталонов
       `tests/visual/__screenshots__/{390,768,1024,1440}/` обновляются одним коммитом после приёмки;
       добавить кадр `#demo` и кадр секции `#comparison`. Результат: `pnpm test:visual` 12 → 14
