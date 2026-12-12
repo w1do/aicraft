@@ -87,19 +87,38 @@
 
 ## 3. `shared/ui`
 
-- [ ] 3.1 Новые примитивы: `section-heading` (кикер + H2 + нота), `eyebrow`, `divider`,
+- [x] 3.1 Новые примитивы: `section-heading` (кикер + H2 + нота), `eyebrow`, `divider`,
       `comparison-table`, `anchor-nav`. Результат: у заголовка секции один компонент, кикер берётся
       из словаря, H2 не дублирует текст кикера.
-- [ ] 3.2 Медиа: `image` (srcset, width/height, `loading`, `decoding`), `mock-frame`, `video-facade`
+      Итог: пять примитивов в `src/shared/ui`: `section-heading`, `eyebrow`, `divider`,
+      `comparison-table`, `anchor-nav`; кикер из пропса и не дублирует заголовок;
+      у таблицы `th scope`, горизонтальная прокрутка внутри блока.
+- [x] 3.2 Медиа: `image` (srcset, width/height, `loading`, `decoding`), `mock-frame`, `video-facade`
       (рендерится только при наличии источника). Результат: `grep -rn "<img" src` пуст, у всех
       изображений есть размеры и `alt`.
-- [ ] 3.3 Списки и счётчики: `stat-counter` (анимация числа при появлении, число в HTML), `accordion`
+      Итог: `image` — обязательные `src`/`alt`/`width`/`height`, `srcset`/`sizes`, `loading=lazy`
+      по умолчанию, `decoding=async`; `mock-frame` — `aspect-ratio`; `video-facade` — постер и
+      кнопка, iframe по клику с `loading=lazy`, без источника не рендерится; прямые `<img`
+      в Hero, PostList, Steps, BlogPost заменены на `Image`; `grep -rn "<img" src` пуст.
+- [x] 3.3 Списки и счётчики: `stat-counter` (анимация числа при появлении, число в HTML), `accordion`
       (нативный `<details>`). Результат: `curl` без JS отдаёт числа и текст ответов.
-- [ ] 3.4 Состояния: `skeleton`, `toast`, `empty-state`. Результат: демо держит высоту скелетоном,
+      Итог: `stat-counter` — финальное число в серверном HTML, анимация через `[data-count]`
+      в `src/shared/lib/motion.ts`, при `prefers-reduced-motion` не запускается; `accordion` —
+      нативный `<details>`, ответ в HTML. Проверка `curl` без JS переносится на стадию 8:
+      примитивы подключаются к виджетам там.
+- [x] 3.4 Состояния: `skeleton`, `toast`, `empty-state`. Результат: демо держит высоту скелетоном,
       CLS = 0; пустое состояние не рисует пустую панель.
-- [ ] 3.5 Убрать из `shared/ui` всё, что не используется: `Pricing.astro`, `Testimonials.astro`
+      Итог: `skeleton` — высота из пропса; `toast` — остров, `role=status`/`alert`;
+      `empty-state` без контента не рисуется; `pnpm test:visual` 12/12 без смены эталонов.
+- [x] 3.5 Убрать из `shared/ui` всё, что не используется: `Pricing.astro`, `Testimonials.astro`
       переезжают в `widgets` как условные, `Carousel` остаётся под отзывы и гайды. Результат:
       `grep -rn "Pricing\|Testimonials" src/shared` пуст.
+      Итог: `Pricing.astro` и `Testimonials.astro` уже в `src/widgets` (перенесены на стадии 2),
+      `Carousel` остался в `shared/ui`; `grep -rn "Pricing\|Testimonials" src/shared` пуст.
+      Долг стадии 2 закрыт: `components/templates/links.ts` → `src/shared/lib/links.ts`,
+      обновлено 24 импорта; `pnpm typecheck` 0 ошибок, `pnpm test` 192 теста, build ок,
+      `check:islands` 14 чанков / 18.5 KB gzip, `test:visual` 12 passed; коммиты `84a29d1`,
+      `e0114b7`, `4b6e037`.
 
 Проверки: `pnpm typecheck`, `pnpm test`, точечный `test:visual` по 390 и 1440.
 
