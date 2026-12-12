@@ -8,7 +8,7 @@ import {
   serializeJsonLd,
   softwareApplicationJsonLd,
   websiteJsonLd,
-} from '../src/lib/seo/jsonld';
+} from '../src/shared/seo/json-ld/jsonld';
 import { seoRecord } from './seo-fixtures';
 
 const SITE = 'https://aicraft.agency';

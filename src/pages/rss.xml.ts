@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from 'astro:env/server';
 import { absoluteUrl } from '../lib/routes';
-import { buildRss, rssChannel, rssItemsFor } from '../lib/seo/rss';
-import { feedErrorResponse, xmlResponse } from '../lib/seo/xml';
+import { buildRss, rssChannel, rssItemsFor } from '../shared/seo/rss/rss';
+import { feedErrorResponse, xmlResponse } from '../shared/seo/xml/xml';
 import { getCategories, listPosts } from '../lib/server/cms';
 
 /** RSS RU-блога: последние 50 постов. */

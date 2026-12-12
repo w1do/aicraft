@@ -1,0 +1,47 @@
+---
+import '../../styles/global.css';
+
+/**
+ * Страница ошибки (design.md D8): светлое поле --page, знак бренда сверху, белая
+ * карточка radius 20 с кодом 24/600 --primary, H1 32/600 и primary lg. Страница
+ * автономна — шапки и подвала нет, поэтому токены берутся прямо из global.css.
+ * Класс card-light на <main> остаётся контрактом e2e (edge-cases.spec.ts): вид
+ * задают правила блока «этап 8: ошибки» в global.css.
+ */
+import Button from '../../shared/ui/button/Button.astro';
+import SparkLogo from '../../shared/ui/spark-logo/SparkLogo.astro';
+
+interface Props {
+  code: string;
+  title: string;
+  message: string;
+  actionHref?: string;
+  actionLabel?: string;
+}
+
+const { code, title, message, actionHref = '/assistant', actionLabel = 'На главную' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#F1F5F9" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{title}</title>
+  </head>
+  <body class="error-page">
+    <SparkLogo size="lg" class="text-primary" />
+    <main class="card-light error-page__card">
+      <p class="error-page__code">{code}</p>
+      <h1 class="error-page__title">{title}</h1>
+      <p class="error-page__message">{message}</p>
+      <Button href={actionHref} size="lg" data-cta={`error-${code}`} class="error-page__action">
+        {actionLabel}
+      </Button>
+    </main>
+  </body>
+</html>

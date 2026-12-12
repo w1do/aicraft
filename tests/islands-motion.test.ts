@@ -2,8 +2,8 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-type MotionModule = typeof import('../src/lib/client/motion');
-type MotionDeps = import('../src/lib/client/motion').MotionDeps;
+type MotionModule = typeof import('../src/shared/lib/motion');
+type MotionDeps = import('../src/shared/lib/motion').MotionDeps;
 type LenisLoad = NonNullable<MotionDeps['loadLenis']>;
 type GsapLoad = NonNullable<MotionDeps['loadGsap']>;
 
@@ -101,7 +101,7 @@ describe('initMotion', () => {
     vi.resetModules();
     document.body.innerHTML = '';
     document.documentElement.classList.remove('motion-ok');
-    motion = await import('../src/lib/client/motion');
+    motion = await import('../src/shared/lib/motion');
   });
 
   it('при prefers-reduced-motion не создаёт Lenis, параллакс и не ставит класс', async () => {

@@ -1,0 +1,152 @@
+---
+/**
+ * Перелинковка (design.md D8, задачи 6.3 и 7.4): белая панель radius 60 стоит на поле
+ * --page с тем же зазором, что и панели главной, поэтому в посте её полоса не липнет
+ * к FAQ. Карточки — примитив ui/Card варианта tint: radius 20, hover на -2px и
+ * --line-strong, без тени. data-cta="related-*" сохранён для аналитики.
+ */
+import Card from '../../shared/ui/card/Card.astro';
+import Icon from '../../shared/ui/icon/Icon.astro';
+import Panel from '../../shared/ui/panel/Panel.astro';
+
+interface LinkItem {
+  title: string;
+  href: string;
+  lead?: string | null;
+}
+
+interface Props {
+  title?: string | null;
+  items: LinkItem[];
+  id?: string;
+}
+
+const { title = null, items, id = 'related' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <Panel id={id} tone="paper" class="related">
+      {title && (
+        <h2 class="related__title" data-reveal>
+          {title}
+        </h2>
+      )}
+      <ul class="related__grid">
+        {items.map((item) => (
+          <li class="related__item">
+            <Card
+              variant="tint"
+              href={item.href}
+              class="related__card"
+              data-cta={`related-${item.href}`}
+              data-reveal
+            >
+              <span class="related__head">
+                <span class="related__name">{item.title}</span>
+                <span class="related__arrow" aria-hidden="true">
+                  <Icon name="arrow" size={18} />
+                </span>
+              </span>
+              {item.lead && <span class="related__lead">{item.lead}</span>}
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
+<style>
+  .related__title {
+    max-width: 28ch;
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: var(--text-h2--font-weight);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related__item {
+    display: flex;
+  }
+
+  /* Карточка-ссылка: заливку, радиус и hover даёт .card--tint, здесь — раскладка. */
+  .related__card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .related__head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .related__name {
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  /* Стрелка-шеврон: акцентная, темнеет и сдвигается на hover и focus-visible. */
+  .related__arrow {
+    display: inline-flex;
+    flex: none;
+    color: var(--primary);
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .related__card:focus-visible .related__arrow {
+    color: var(--primary-hover);
+    transform: translateX(3px);
+  }
+
+  @media (hover: hover) {
+    .related__card:hover .related__arrow {
+      color: var(--primary-hover);
+      transform: translateX(3px);
+    }
+  }
+
+  .related__lead {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  @media (min-width: 40rem) {
+    .related__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .related__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

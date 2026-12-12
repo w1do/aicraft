@@ -1,0 +1,95 @@
+---
+/**
+ * Хлебные крошки (design.md D8, задача 6.3): 14/400 --ink-muted в общем контейнере,
+ * ссылка — акцентная --primary, разделители декоративные — от скринридера скрыты.
+ * Последний пункт — текущая страница (aria-current).
+ */
+import Container from '../container/Container.astro';
+import type { Crumb } from '../../../components/templates/links';
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <Container class="breadcrumbs">
+      <nav aria-label="breadcrumbs">
+        <ol class="breadcrumbs__list">
+          {items.map((item, index) => (
+            <li class="breadcrumbs__item">
+              {item.href ? (
+                <a href={item.href} class="breadcrumbs__link">
+                  {item.label}
+                </a>
+              ) : (
+                <span class="breadcrumbs__current" aria-current="page">
+                  {item.label}
+                </span>
+              )}
+              {index < items.length - 1 && (
+                <span class="breadcrumbs__sep" aria-hidden="true">
+                  /
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </Container>
+  )
+}
+
+<style>
+  .breadcrumbs {
+    padding-top: 1.5rem;
+  }
+
+  .breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
+
+  .breadcrumbs__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+  }
+
+  .breadcrumbs__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--primary);
+    border-radius: var(--radius-sm);
+    transition: color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .breadcrumbs__link:hover {
+      color: var(--primary-hover);
+    }
+  }
+
+  .breadcrumbs__link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .breadcrumbs__current {
+    color: var(--ink);
+  }
+
+  .breadcrumbs__sep {
+    color: var(--line-strong);
+  }
+</style>

@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from 'astro:env/server';
-import { buildUrlset, collectSitemap } from '../lib/seo/sitemap';
-import { cmsSitemapSources } from '../lib/seo/sources';
-import { feedErrorResponse, xmlResponse } from '../lib/seo/xml';
+import { buildUrlset, collectSitemap } from '../shared/seo/sitemap/sitemap';
+import { cmsSitemapSources } from '../shared/seo/sources/sources';
+import { feedErrorResponse, xmlResponse } from '../shared/seo/xml/xml';
 
 /** Карта EN-страниц: только опубликованные записи, прошедшие validateSeo. */
 export const GET: APIRoute = async () => {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import LeadForm from '../src/components/islands/LeadForm';
+import LeadForm from '../src/features/lead-form/LeadForm';
 
 interface StubInit {
   status: number;

@@ -190,7 +190,7 @@ describe('секции шаблонов', () => {
   it('каждая секция реестра указывает компонент и поля API', () => {
     for (const template of ['hub', 'channel', 'niche', 'cross', 'feature'] as const) {
       for (const spec of templateSections(template)) {
-        expect(spec.component.startsWith('blocks/')).toBe(true);
+        expect(/^(?:widgets|features|entities|shared)\//.test(spec.component)).toBe(true);
         expect(Array.isArray(spec.fields)).toBe(true);
       }
     }

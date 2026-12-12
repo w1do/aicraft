@@ -1,11 +1,11 @@
 ---
-import ErrorPage from '../../../../components/ErrorPage.astro';
+import ErrorPage from '../../../../widgets/error-page/ErrorPage.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LandingEntry from '../../../../components/templates/LandingEntry.astro';
 import { loadCatalogs, resolveFeatureScope, translationsFor } from '../../../../components/templates/data';
 import { featurePath, hubPath } from '../../../../components/templates/links';
 import { breadcrumbItems, loadCompany, pageHead } from '../../../../components/templates/seo';
-import { recordFromEntry } from '../../../../lib/seo/record';
+import { recordFromEntry } from '../../../../shared/seo/record/record';
 import { entryContent, entryRouteSlug, uiText, type Locale } from '../../../../lib/slots';
 
 export const prerender = false;

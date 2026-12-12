@@ -5,8 +5,8 @@ import {
   buildUrlset,
   collectSitemap,
   type SitemapSources,
-} from '../src/lib/seo/sitemap';
-import { feedErrorResponse } from '../src/lib/seo/xml';
+} from '../src/shared/seo/sitemap/sitemap';
+import { feedErrorResponse } from '../src/shared/seo/xml/xml';
 import { category, entry, post, seoRecord } from './seo-fixtures';
 
 const SITE = 'https://aicraft.agency';

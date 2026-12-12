@@ -1,0 +1,257 @@
+---
+/**
+ * AI-ввод hero (design.md D6): пилюля 660×56 с полем описания, декоративными
+ * скрепкой и микрофоном и круглой кнопкой отправки. По фокусу раскрывается вторая
+ * строка с тремя чипсами (канал, ниша, «что нужно»), Escape сворачивает.
+ *
+ * На ≥ 64rem пилюля fixed внизу (`bottom 24px`, `z-index 60`) и видна, только пока
+ * hero в кадре — наблюдение в prompt.ts по атрибуту `data-prompt-out`. На < 64rem
+ * она в потоке в конце hero и не перекрывает CTA. Поле и чипсы — нативные контролы,
+ * поэтому карточка работает без JS: нативная отправка уводит к якорю #lead, а
+ * prompt.ts кладёт текст в sessionStorage и публикует событие для формы заявки.
+ * Контракт `data-prompt-card` / `textarea` / «Собрать ассистента» сохранён; скрепка
+ * и микрофон — иконки без кнопок (API загрузки и записи в продукте нет).
+ */
+import Chip from '../../shared/ui/chip/Chip.astro';
+import Icon from '../../shared/ui/icon/Icon.astro';
+import SparkLogo from '../../shared/ui/spark-logo/SparkLogo.astro';
+import { uiText, type Locale, type PromptChoice } from '../../lib/slots';
+
+interface Props {
+  locale: Locale;
+  /** Каналы из CMS: чипс «Канал». */
+  channels: PromptChoice[];
+  /** Ниши из CMS: чипс «Ниша». */
+  niches: PromptChoice[];
+  class?: string;
+}
+
+const { locale, channels, niches, class: className } = Astro.props;
+const text = uiText(locale);
+const fieldId = `prompt-${locale}-field`;
+const goals: PromptChoice[] = text.prompt.goals.map((goal) => ({ value: goal, label: goal }));
+---
+
+<div class:list={['prompt-card', className]} data-prompt-card>
+  <form class="prompt-card__form" action="#lead" method="get" data-prompt-form>
+    <label class="prompt-card__field-label" for={fieldId}>{text.prompt.placeholder}</label>
+    <div class="prompt-card__pill">
+      <span class="prompt-card__mark" aria-hidden="true">
+        <SparkLogo size="md" />
+      </span>
+      <textarea
+        id={fieldId}
+        class="prompt-card__field"
+        rows="1"
+        placeholder={text.prompt.placeholder}
+      ></textarea>
+      <span class="prompt-card__decor" aria-hidden="true">
+        <Icon name="attach" size={20} />
+        <Icon name="mic" size={20} />
+      </span>
+      <button
+        type="submit"
+        class="prompt-card__submit"
+        data-cta="prompt-submit"
+        aria-label={text.prompt.submit}
+      >
+        <Icon name="send" size={20} />
+      </button>
+    </div>
+    <div class="prompt-card__chips">
+      {channels.length > 0 && <Chip label={text.prompt.channel} options={channels} />}
+      {niches.length > 0 && <Chip label={text.prompt.niche} options={niches} />}
+      <Chip label={text.prompt.goal} options={goals} />
+    </div>
+  </form>
+</div>
+
+<script>
+  import { initPrompt, initPromptDock } from '../../shared/lib/prompt';
+
+  initPrompt();
+  initPromptDock();
+</script>
+
+<style>
+  .prompt-card {
+    position: relative;
+    z-index: 60;
+    width: 100%;
+    max-width: 41.25rem; /* 660px — ширина пилюли из ориентира */
+    margin-inline: auto;
+    padding: 0.25rem;
+    background-color: var(--paper);
+    border: 1px solid var(--line-strong);
+    /* Пилюля: радиус 28 в покое и 24 в раскрытом виде, как у ориентира. */
+    border-radius: 1.75rem;
+    box-shadow: var(--shadow-input);
+  }
+
+  /* В раскрытом виде карточка становится выше: под чипсами верхний радиус меньше. */
+  .prompt-card[data-prompt-open] {
+    border-radius: 1.5rem;
+  }
+
+  /* Фокус в поле: кольцо рисуется на пилюле, чтобы поле читалось как один контрол. */
+  .prompt-card:has(.prompt-card__field:focus) {
+    border-color: var(--primary);
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .prompt-card[data-prompt-open] .prompt-card__chips {
+    display: flex;
+  }
+
+  .prompt-card__form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Подпись скрыта визуально, но остаётся доступным именем поля. */
+  .prompt-card__field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .prompt-card__pill {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 3rem;
+    padding-left: 0.75rem;
+  }
+
+  .prompt-card__mark {
+    display: inline-flex;
+    flex: none;
+    color: var(--primary);
+  }
+
+  .prompt-card__field {
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    padding: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: 3rem;
+    resize: none;
+    background-color: transparent;
+    border: 0;
+    outline: none;
+  }
+
+  .prompt-card__field::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+
+  /* Скрепка и микрофон — только вид: API загрузки и записи в продукте нет. */
+  .prompt-card__decor {
+    display: inline-flex;
+    flex: none;
+    gap: 0.75rem;
+    align-items: center;
+    color: var(--ink-muted);
+  }
+
+  .prompt-card__submit {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--primary-fg);
+    background-color: var(--primary);
+    border: 0;
+    border-radius: var(--radius-pill);
+    transition:
+      background-color var(--transition-fast),
+      outline-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .prompt-card__submit:hover {
+      background-color: var(--primary-hover);
+    }
+  }
+
+  .prompt-card__submit:active {
+    background-color: var(--primary-active);
+  }
+
+  .prompt-card__submit:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .prompt-card__chips {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 0.5rem 0.5rem;
+  }
+
+  /* ── Позиция в hero: fixed внизу на ≥ 64rem, в потоке hero — на узком экране. ── */
+  @media (min-width: 64rem) {
+    .prompt-card {
+      position: fixed;
+      right: 0;
+      bottom: 1.5rem;
+      left: 0;
+      width: min(41.25rem, calc(100% - 2rem));
+      margin-inline: auto;
+      transition:
+        opacity var(--transition-base),
+        visibility var(--transition-base);
+    }
+
+    /* Hero ушёл из кадра: карточка не висит над остальными секциями. */
+    .prompt-card[data-prompt-out] {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  @media (max-width: 39.99rem) {
+    /* Мобильная пилюля — ровно 48px: поле 44 + 2px рамки + по 1px паддинга. */
+    .prompt-card {
+      padding: 1px;
+      border-radius: 1.5rem;
+    }
+
+    .prompt-card__pill {
+      min-height: 2.75rem;
+      padding-left: 0.5rem;
+    }
+
+    .prompt-card__field {
+      height: 2.75rem;
+      font-size: var(--text-small);
+      line-height: 2.75rem;
+    }
+
+    .prompt-card__chips {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .prompt-card__chips :global(label) {
+      width: 100%;
+    }
+
+    .prompt-card__chips :global(select) {
+      flex: 1;
+      max-width: none;
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRss, rssChannel, rssItemsFor, RSS_LIMIT } from '../src/lib/seo/rss';
+import { buildRss, rssChannel, rssItemsFor, RSS_LIMIT } from '../src/shared/seo/rss/rss';
 import { category, post } from './seo-fixtures';
 
 const SITE = 'https://aicraft.agency';

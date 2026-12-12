@@ -1,5 +1,5 @@
 ---
-import ErrorPage from '../../../../components/ErrorPage.astro';
+import ErrorPage from '../../../../widgets/error-page/ErrorPage.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import BlogPost from '../../../../components/templates/BlogPost.astro';
 import {
@@ -13,7 +13,7 @@ import {
 } from '../../../../components/templates/data';
 import { blogPath, categoryPath, hubPath, postPath } from '../../../../components/templates/links';
 import { breadcrumbItems, loadCompany, pageHead } from '../../../../components/templates/seo';
-import { recordFromPost } from '../../../../lib/seo/record';
+import { recordFromPost } from '../../../../shared/seo/record/record';
 import { postSections, uiText, type Locale } from '../../../../lib/slots';
 
 export const prerender = false;

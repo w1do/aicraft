@@ -1,5 +1,5 @@
 import type { Category, CollectionEntry, EntryValue, Post } from '../src/lib/api/types';
-import type { SeoRecord } from '../src/lib/seo/record';
+import type { SeoRecord } from '../src/shared/seo/record/record';
 
 /**
  * Записи для тестов SEO-слоя: ровно те поля, которые читают валидатор,

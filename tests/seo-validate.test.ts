@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { reportSeoIssues, validateSeo } from '../src/lib/seo/validate';
+import { reportSeoIssues, validateSeo } from '../src/shared/seo/validate/validate';
 import { DESCRIPTION, seoRecord } from './seo-fixtures';
 
 describe('validateSeo', () => {

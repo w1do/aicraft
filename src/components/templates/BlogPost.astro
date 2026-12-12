@@ -8,13 +8,13 @@
  * FAQ, связанные материалы, CTA и форма заявки приходят готовыми блоками:
  * их разметка, тексты и JSON-LD не меняются.
  */
-import Breadcrumbs from '../blocks/Breadcrumbs.astro';
-import CtaStrip from '../blocks/CtaStrip.astro';
-import Faq from '../blocks/Faq.astro';
-import LeadSection from '../blocks/LeadSection.astro';
-import PostToc from '../blocks/PostToc.astro';
-import RelatedLinks from '../blocks/RelatedLinks.astro';
-import Panel from '../ui/Panel.astro';
+import Breadcrumbs from '../../shared/ui/breadcrumbs/Breadcrumbs.astro';
+import CtaStrip from '../../widgets/cta-section/CtaStrip.astro';
+import Faq from '../../widgets/faq-section/Faq.astro';
+import LeadSection from '../../widgets/lead-section/LeadSection.astro';
+import PostToc from '../../widgets/post-toc/PostToc.astro';
+import RelatedLinks from '../../widgets/related-links/RelatedLinks.astro';
+import Panel from '../../shared/ui/panel/Panel.astro';
 import { renderMarkdown } from '../../lib/content/markdown';
 import type { Crumb } from './links';
 import { uiText, type FaqItem, type Locale, type PostSection } from '../../lib/slots';

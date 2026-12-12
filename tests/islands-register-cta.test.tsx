@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import RegisterCta from '../src/components/islands/RegisterCta';
+import RegisterCta from '../src/features/register-cta/RegisterCta';
 
 interface StubInit {
   status: number;

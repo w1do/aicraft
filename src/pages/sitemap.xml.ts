@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from 'astro:env/server';
 import { absoluteUrl } from '../lib/routes';
-import { buildSitemapIndex } from '../lib/seo/sitemap';
-import { xmlResponse } from '../lib/seo/xml';
+import { buildSitemapIndex } from '../shared/seo/sitemap/sitemap';
+import { xmlResponse } from '../shared/seo/xml/xml';
 
 /** Индекс карты сайта: RU и EN лежат отдельными файлами. */
 export const GET: APIRoute = () =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMeta, composeTitle, DEFAULT_SITE_NAME } from '../src/lib/seo/meta';
+import { buildMeta, composeTitle, DEFAULT_SITE_NAME } from '../src/shared/seo/meta/meta';
 import { DESCRIPTION, seoRecord } from './seo-fixtures';
 
 const SITE = 'https://aicraft.agency';

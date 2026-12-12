@@ -1,11 +1,11 @@
 ---
-import Analytics from '../components/islands/Analytics';
-import Footer from '../components/blocks/Footer.astro';
-import Header from '../components/blocks/Header.astro';
-import SeoHead from '../components/seo/SeoHead.astro';
+import Analytics from '../features/analytics-goals/Analytics';
+import Footer from '../widgets/site-footer/Footer.astro';
+import Header from '../widgets/site-header/Header.astro';
+import SeoHead from '../shared/seo/seo-head/SeoHead.astro';
 import { blogPath, hubPath } from '../components/templates/links';
 import { loadAnalyticsConfig } from '../components/templates/data';
-import type { BuiltMeta } from '../lib/seo/meta';
+import type { BuiltMeta } from '../shared/seo/meta/meta';
 import { uiText, type Locale } from '../lib/slots';
 import '../styles/global.css';
 
@@ -67,7 +67,7 @@ const fontPreload = locale === 'en' ? '/fonts/onest-latin.woff2' : '/fonts/onest
     <Footer locale={locale} nav={nav} />
     <Analytics client:idle config={analyticsConfig} locale={locale} />
     <script>
-      import { initMotion } from '../lib/client/motion';
+      import { initMotion } from '../shared/lib/motion';
 
       // Скрипт модуля может не загрузиться (500 в dev, обрыв сети): тогда класса
       // motion-ok нет вовсе, и страница остаётся видимой. Дальше за скрытие и его

@@ -6,7 +6,7 @@ import {
   readPrompt,
   PROMPT_EVENT,
   PROMPT_STORAGE_KEY,
-} from '../src/lib/client/prompt';
+} from '../src/shared/lib/prompt';
 
 /**
  * Prompt card hero без острова: описание и чипсы должны оказаться в sessionStorage,

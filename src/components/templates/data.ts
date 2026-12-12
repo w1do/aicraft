@@ -1,6 +1,6 @@
 import { ApiError } from '../../lib/api/errors';
 import type { Category, CollectionEntry, ContentPage, Post } from '../../lib/api/types';
-import type { Translatable } from '../../lib/seo/hreflang';
+import type { Translatable } from '../../shared/seo/hreflang/hreflang';
 import {
   comboChannel,
   comboNiche,
@@ -20,7 +20,7 @@ import type { AnalyticsConfig } from '../../lib/api/types';
 import { serverApi } from '../../lib/api/server';
 import { apiCache } from '../../lib/server/cache';
 import { getCategories, getHubPage, getPost, getPosts, listEntries, listPosts } from '../../lib/server/cms';
-import { recordFromPage, type SeoRecord } from '../../lib/seo/record';
+import { recordFromPage, type SeoRecord } from '../../shared/seo/record/record';
 import { crossPath, featurePath, landingPath, nichePath, postPath } from './links';
 
 /**

@@ -1,11 +1,11 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import Analytics from '../src/components/islands/Analytics';
-import DemoCanvas from '../src/components/islands/DemoCanvas';
-import DemoCanvasLazy from '../src/components/islands/DemoCanvasLazy';
-import LeadForm from '../src/components/islands/LeadForm';
-import LeadPopup from '../src/components/islands/LeadPopup';
-import RegisterCta from '../src/components/islands/RegisterCta';
+import Analytics from '../src/features/analytics-goals/Analytics';
+import DemoCanvas from '../src/features/demo-canvas/DemoCanvas';
+import DemoCanvasLazy from '../src/features/demo-canvas/DemoCanvasLazy';
+import LeadForm from '../src/features/lead-form/LeadForm';
+import LeadPopup from '../src/features/lead-popup/LeadPopup';
+import RegisterCta from '../src/features/register-cta/RegisterCta';
 
 /** SSR-рендер островов: templates монтируют их в страницах, сервер отдаёт разметку до гидрации. */
 describe('SSR островов', () => {

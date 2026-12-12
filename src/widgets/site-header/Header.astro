@@ -1,0 +1,727 @@
+---
+/**
+ * Шапка (design.md D5, D13): 80px (60px ≤ 48rem), контейнер 1296, меню по центру
+ * 16/500, справа «Войти» на PANEL_URL, CTA md 48 и пилюля RU/EN. С JS шапка fixed
+ * и на первом экране прозрачная; при scrollY > 8 класс is-scrolled даёт белую заливку,
+ * тень --shadow-header и границу --line. Без JS она остаётся sticky в потоке и сразу
+ * белой — меню доступно всегда, контент не уезжает под неё.
+ * Ниже 64rem навигация живёт в полноэкранном drawer'е: бургер — единственная точка
+ * входа, focus-trap/Esc/inert/scroll-lock/aria-expanded прежние.
+ */
+import { PANEL_URL } from 'astro:env/server';
+import RegisterCta from '../../features/register-cta/RegisterCta';
+import { uiText, type Locale } from '../../lib/slots';
+import { hubPath } from '../../components/templates/links';
+import Container from '../../shared/ui/container/Container.astro';
+import Icon from '../../shared/ui/icon/Icon.astro';
+import SparkLogo from '../../shared/ui/spark-logo/SparkLogo.astro';
+
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  locale: Locale;
+  nav: NavItem[];
+  /** Ссылка на EN-версию текущей страницы; null — перевода нет, переключатель скрыт. */
+  localeSwitch: { href: string; label: string; title: string } | null;
+  brand?: string;
+  ctaLabel?: string;
+}
+
+const { locale, nav, localeSwitch, brand = uiText(locale).brand, ctaLabel = uiText(locale).cta } = Astro.props;
+const text = uiText(locale);
+---
+
+<header class="site-header" data-site-header>
+  <Container>
+    <div class="site-header__bar">
+      <a href={hubPath(locale)} class="site-header__brand" data-cta="header-home">
+        <SparkLogo size="md" class="text-primary" />
+        <span class="site-header__wordmark">{brand}</span>
+      </a>
+
+      <div class="site-nav-shell">
+        <nav id="site-menu" class="site-nav" aria-label="main" data-site-menu>
+          <div class="site-nav__head">
+            <span class="site-nav__brand" aria-hidden="true">
+              <SparkLogo size="md" class="text-primary" />
+              <span class="site-header__wordmark">{brand}</span>
+            </span>
+            <button type="button" class="site-nav__close" data-menu-close aria-label={text.menu.close}>
+              <Icon name="close" />
+            </button>
+          </div>
+
+          <ul class="site-nav__list">
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={item.href} class="site-nav__link">
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="site-nav__meta">
+            {/*
+              Регистрация в drawer'е — обычная кнопка, а не второй остров: по клику она
+              нажимает кнопку острова в строке шапки, поэтому модалка и событие
+              register:header остаются те же, а аналитика не раздваивается.
+            */}
+            <button type="button" class="site-nav__action site-nav__action--primary" data-menu-register>
+              {ctaLabel}
+            </button>
+            <a href={PANEL_URL} class="site-nav__action site-nav__action--outline" data-cta="header-login">
+              {text.login}
+            </a>
+            {
+              localeSwitch && (
+                <a
+                  href={localeSwitch.href}
+                  hreflang={localeSwitch.label.toLowerCase()}
+                  title={localeSwitch.title}
+                  class="site-nav__lang"
+                >
+                  {localeSwitch.label}
+                </a>
+              )
+            }
+          </div>
+        </nav>
+      </div>
+
+      <div class="site-header__actions">
+        {
+          localeSwitch && (
+            <a
+              href={localeSwitch.href}
+              hreflang={localeSwitch.label.toLowerCase()}
+              title={localeSwitch.title}
+              class="site-header__lang"
+            >
+              {localeSwitch.label}
+            </a>
+          )
+        }
+        <a href={PANEL_URL} class="site-header__login" data-cta="header-login">{text.login}</a>
+        <RegisterCta client:visible locale={locale} label={ctaLabel} source="header" panelUrl={PANEL_URL} />
+        <button
+          type="button"
+          class="site-menu-toggle"
+          data-menu-toggle
+          aria-controls="site-menu"
+          aria-expanded="false"
+          aria-label={text.menu.label}
+        >
+          <svg
+            class="size-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </Container>
+</header>
+
+<script is:inline>
+  // Шапка и меню без острова и без зависимостей: один инлайновый ванильный скрипт,
+  // поэтому бюджет островов не растёт. Без JS остаётся sticky-шапка со списком ссылок.
+  (() => {
+    const header = document.querySelector('[data-site-header]');
+    if (!header) return;
+
+    // Фон и тень появляются после восьми пикселей скролла; rAF склеивает серию событий.
+    let ticking = false;
+    const syncHeader = () => {
+      ticking = false;
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+    syncHeader();
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(syncHeader);
+      },
+      { passive: true },
+    );
+
+    const toggle = header.querySelector('[data-menu-toggle]');
+    const panel = document.getElementById('site-menu');
+    if (!toggle || !panel) return;
+
+    const FOCUSABLE =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const closeButton = panel.querySelector('[data-menu-close]');
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    let open = false;
+
+    /** Видимые цели внутри drawer'а — по ним замыкается Tab. */
+    const targets = () => Array.from(panel.querySelectorAll(FOCUSABLE)).filter((node) => node.offsetParent !== null);
+
+    // Блокировка скролла: убираем полосу прокрутки и возвращаем её ширину отступом,
+    // иначе страница дёргается в бок на ширину скроллбара.
+    const lock = () => {
+      const gap = window.innerWidth - document.documentElement.clientWidth;
+      document.documentElement.style.overflow = 'hidden';
+      if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+    };
+    const unlock = () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.paddingRight = '';
+    };
+
+    const show = () => {
+      if (open) return;
+      open = true;
+      panel.removeAttribute('inert');
+      panel.classList.add('is-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      lock();
+      // Фокус переносим через два кадра: снятый inert применяется в обновлении
+      // рендеринга, и focus() в том же кадре браузер игнорирует.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const first = targets()[0];
+          if (first) first.focus();
+        });
+      });
+    };
+
+    /** restoreFocus = false — закрытие перед открытием модалки: бургеру фокус не возвращаем. */
+    const hide = (restoreFocus = true) => {
+      if (!open) return;
+      open = false;
+      panel.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      // На десктопе эта же навигация стоит в строке шапки — inert ей не ставим.
+      if (!desktop.matches) panel.setAttribute('inert', '');
+      unlock();
+      // Возврат фокуса на бургер: на десктопе он скрыт, тогда фокус просто не переносится.
+      if (restoreFocus && toggle.offsetParent !== null) toggle.focus();
+    };
+
+    if (!desktop.matches) panel.setAttribute('inert', '');
+    toggle.addEventListener('click', () => (open ? hide() : show()));
+    closeButton?.addEventListener('click', () => hide());
+
+    // Регистрация из drawer'а: меню закрываем без возврата фокуса на бургер и нажимаем
+    // кнопку острова в строке шапки — открывается та же модалка, уходит то же событие.
+    // Пока остров не гидрирован (astro-island[ssr]), клик ушёл бы в пустоту: ждём снятия
+    // атрибута по MutationObserver и только потом нажимаем; не дождались — ведём в панель.
+    const REGISTER = '.site-header__actions [data-cta^="register:"]';
+    const HYDRATION_TIMEOUT = 3000;
+    const panelHref = header.querySelector('.site-header__actions [data-cta="header-login"]')?.getAttribute('href');
+    const openRegister = () => {
+      hide(false);
+      const trigger = header.querySelector(REGISTER);
+      const island = trigger?.closest('astro-island') ?? null;
+      if (!trigger) {
+        if (panelHref) window.location.assign(panelHref);
+        return;
+      }
+      if (!island || !island.hasAttribute('ssr')) {
+        trigger.focus();
+        trigger.click();
+        return;
+      }
+      let done = false;
+      const proceed = () => {
+        if (done) return;
+        done = true;
+        observer.disconnect();
+        window.clearTimeout(timer);
+        // Остров так и не гидрировался — кнопка не откроет модалку, ведём в панель.
+        if (island.hasAttribute('ssr')) {
+          if (panelHref) window.location.assign(panelHref);
+          return;
+        }
+        trigger.focus();
+        trigger.click();
+      };
+      const observer = new MutationObserver(proceed);
+      observer.observe(island, { attributes: true, attributeFilter: ['ssr'] });
+      const timer = window.setTimeout(proceed, HYDRATION_TIMEOUT);
+    };
+    panel.querySelector('[data-menu-register]')?.addEventListener('click', openRegister);
+
+    // Переход по ссылке закрывает меню: якорь и переход на другую страницу — оба случая.
+    panel.addEventListener('click', (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('a')) hide();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!open) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        hide();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = targets();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    // Клик мимо панели (например, по CTA) закрывает drawer.
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!open || !(target instanceof Node)) return;
+      if (panel.contains(target) || toggle.contains(target)) return;
+      hide();
+    });
+
+    // На десктопе drawer не нужен: навигация возвращается в строку шапки.
+    // Смена брейкпоинта в открытом состоянии закрывает панель и снимает блокировку.
+    const onBreakpoint = () => {
+      if (desktop.matches) {
+        hide();
+        panel.removeAttribute('inert');
+      } else if (!open) {
+        panel.setAttribute('inert', '');
+      }
+    };
+    desktop.addEventListener('change', onBreakpoint);
+    onBreakpoint();
+  })();
+</script>
+
+<style>
+  /* Высоту шапки держит --header-h: по ней считаются и отступ main, и scroll-margin-top. */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: var(--header-h);
+    border-bottom: 1px solid var(--line);
+    background-color: var(--paper);
+    transition:
+      background-color var(--transition-base),
+      border-color var(--transition-base),
+      box-shadow var(--transition-base);
+  }
+
+  /* С JS шапка висит над контентом: на первом экране прозрачная, после скролла белая.
+     Отступ контенту даёт html.js .site-main в global.css. */
+  :global(html.js) .site-header {
+    position: fixed;
+    inset-inline: 0;
+    border-bottom-color: transparent;
+    background-color: transparent;
+  }
+
+  :global(html.js) .site-header.is-scrolled {
+    border-bottom-color: var(--line);
+    background-color: var(--paper);
+    box-shadow: var(--shadow-header);
+  }
+
+  /* Высота строки на 1px меньше header-h: нижняя граница рисуется на самой шапке,
+     и в border-box она входит в её min-height — так шапка ровно 80/60, без 81. */
+  .site-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    min-height: calc(var(--header-h) - 1px);
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+  }
+
+  .site-header__wordmark {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .site-header :where(a, button):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Действия справа: RU/EN-пилюля, «Войти», CTA-остров и бургер. */
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .site-header__lang,
+  .site-header__login {
+    display: none;
+    align-items: center;
+    min-height: 2.75rem;
+    border-radius: var(--radius-btn);
+    font-weight: 500;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .site-header__lang {
+    padding-inline: 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .site-header__lang:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+  }
+
+  .site-header__login {
+    padding-inline: 0.75rem;
+    color: var(--ink);
+    font-size: var(--text-body);
+    transition: color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .site-header__login:hover {
+      color: var(--primary);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .site-header__lang,
+    .site-header__login {
+      display: inline-flex;
+    }
+  }
+
+  /* Без JS бургера нет: навигация ниже остаётся обычным списком ссылок. */
+  .site-menu-toggle {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+    transition: background-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .site-menu-toggle:hover {
+      background-color: var(--tint);
+    }
+  }
+
+  /* Обёртка drawer'а: на десктопе растворяется, и nav становится ячейкой сетки шапки. */
+  .site-nav-shell {
+    display: contents;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+    font-size: 1.375rem;
+    font-weight: 500;
+    transition: color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .site-nav__link:hover {
+      color: var(--primary);
+    }
+  }
+
+  /* Голова и низ панели нужны только мобильному меню. */
+  .site-nav__head,
+  .site-nav__meta {
+    display: none;
+  }
+
+  .site-nav__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
+  }
+
+  .site-nav__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+    transition: background-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .site-nav__close:hover {
+      background-color: var(--tint);
+    }
+  }
+
+  /* Две кнопки мобильного меню: 56px на всю ширину, как в ориентире. */
+  .site-nav__action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    border-radius: var(--radius-btn);
+    font-size: var(--text-body);
+    font-weight: 500;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .site-nav__action--primary {
+    background-color: var(--primary);
+    color: var(--primary-fg);
+  }
+
+  @media (hover: hover) {
+    .site-nav__action--primary:hover {
+      background-color: var(--primary-hover);
+    }
+  }
+
+  .site-nav__action--primary:active {
+    background-color: var(--primary-active);
+  }
+
+  .site-nav__action--outline {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+  }
+
+  @media (hover: hover) {
+    .site-nav__action--outline:hover {
+      background-color: var(--primary-soft);
+    }
+  }
+
+  /* Языковой переключатель в drawer'е — компактная пилюля ≥ 44×44, а не третья кнопка 56. */
+  .site-nav__lang {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .site-nav__lang:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+  }
+
+  /* Узкие экраны: полноэкранная белая панель — в потоке без JS, drawer'ом с JS. */
+  @media (max-width: 63.9375rem) {
+    .site-nav {
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    :global(html.js) .site-menu-toggle {
+      display: grid;
+    }
+
+    /* Оболочка держит панель в пределах вьюпорта: закрытый drawer за кадром
+       не увеличивает scrollWidth страницы. */
+    :global(html.js) .site-nav-shell {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    :global(html.js) .site-nav {
+      /* visibility переключается без задержки при открытии (фокус должен сработать
+         сразу) и с задержкой при закрытии — чтобы панель успела уехать. */
+      --drawer-hide-delay: 240ms;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 0 var(--gutter) 2rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background-color: var(--paper);
+      box-shadow: var(--shadow-dropdown);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateX(100%);
+      transition:
+        transform var(--transition-base),
+        opacity var(--transition-fast),
+        visibility 0s linear var(--drawer-hide-delay);
+    }
+
+    /* Закрытая панель не перехватывает клики и фокус — её держит ещё и inert. */
+    :global(html.js) .site-nav:not(.is-open) {
+      pointer-events: none;
+    }
+
+    :global(html.js) .site-nav.is-open {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+      transition:
+        transform var(--transition-base),
+        opacity var(--transition-fast),
+        visibility 0s;
+    }
+
+    :global(html.js) .site-nav__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: var(--header-h);
+    }
+
+    .site-nav__meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+    }
+  }
+
+  /* Десктоп: та же навигация встаёт в строку шапки, по центру сетки. */
+  @media (min-width: 64rem) {
+    .site-header__bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    /* Ячейки 1fr не должны растягивать логотип и действия: кликабельной остаётся
+       только сама ссылка, а не вся колонка. */
+    .site-header__brand {
+      justify-self: start;
+    }
+
+    .site-header__actions {
+      margin-left: 0;
+      justify-self: end;
+    }
+
+    .site-nav {
+      width: 100%;
+    }
+
+    .site-nav__list {
+      flex-direction: row;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    /* Пункт 16/500 с полями по 16px: ширина меню как у ориентира, поэтому
+       центрированный блок не оставляет по краям пустых полос шире референса. */
+    .site-nav__link {
+      min-height: 2.75rem;
+      padding-inline: 1rem;
+      font-size: var(--text-body);
+    }
+  }
+</style>
+
+<style is:global>
+  /* Остров CTA рисует собственный <button> со старым радиусом и тенью: в шапке он —
+     primary md 48 по референсу. Правка живёт только внутри .site-header. */
+  .site-header [data-cta^='register:'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    border-radius: var(--radius-btn);
+    background-color: var(--primary);
+    color: var(--primary-fg);
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1;
+    box-shadow: none;
+    transition: background-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .site-header [data-cta^='register:']:hover {
+      background-color: var(--primary-hover);
+    }
+  }
+
+  .site-header [data-cta^='register:']:active {
+    background-color: var(--primary-active);
+  }
+
+  /* На узком экране кнопка сжимается до 44 и sm-кегля: строка шапки 60px. */
+  @media (max-width: 63.9375rem) {
+    .site-header [data-cta^='register:'] {
+      min-height: 2.75rem;
+      padding-inline: 0.875rem;
+      font-size: var(--text-small);
+    }
+  }
+</style>

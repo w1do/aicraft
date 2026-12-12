@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hreflangAlternates, translationPairs } from '../src/lib/seo/hreflang';
+import { hreflangAlternates, translationPairs } from '../src/shared/seo/hreflang/hreflang';
 
 const SITE = 'https://aicraft.agency';
 

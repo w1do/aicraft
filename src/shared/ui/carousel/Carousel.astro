@@ -1,0 +1,127 @@
+---
+/**
+ * Лента карточек на CSS scroll-snap (design.md D5, D8.5): свайп и трекпад работают
+ * без JS, стрелки и пересчёт disabled на краях добавляет клиентский скрипт ниже.
+ * Слайды передаются в слот обычной разметкой — каждый прямой потомок трека
+ * получает snap-поведение из .carousel-track (src/styles/global.css).
+ *
+ * Каждый слайд должен нести role="group" aria-roledescription="slide" и подпись
+ * «N из M» — роли слайдов задаёт вызывающий код, у примитива роль контейнера.
+ * Без JS стрелки скрыты (атрибут hidden), лента прокручивается руками.
+ */
+import IconButton from '../icon-button/IconButton.astro';
+
+interface Props {
+  /** Подпись карусели для скринридера. */
+  label: string;
+  prevLabel?: string;
+  nextLabel?: string;
+  /** Если задан, трек получает id, а кнопки — aria-controls. */
+  id?: string;
+  class?: string;
+}
+
+const {
+  label,
+  prevLabel = 'Назад',
+  nextLabel = 'Вперёд',
+  id,
+  class: className,
+} = Astro.props;
+
+const trackId = id ? `${id}-track` : undefined;
+---
+
+<div class:list={['relative', className]} data-carousel>
+  <div
+    id={trackId}
+    role="group"
+    aria-roledescription="carousel"
+    aria-label={label}
+    tabindex="0"
+    class="carousel-track focus-visible:outline-ring"
+    data-carousel-track
+  >
+    <slot />
+  </div>
+  <div class="mt-6 flex justify-end gap-3" data-carousel-controls hidden>
+    <IconButton label={prevLabel} data-carousel-prev aria-controls={trackId}>
+      <svg
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M15 18 9 12l6-6"></path>
+      </svg>
+    </IconButton>
+    <IconButton label={nextLabel} data-carousel-next aria-controls={trackId}>
+      <svg
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="m9 18 6-6-6-6"></path>
+      </svg>
+    </IconButton>
+  </div>
+</div>
+
+<script>
+  /**
+   * Стрелки карусели: шаг — ширина первой карточки плюс gap, disabled на краях.
+   * Скрипт идемпотентен на страницу: Astro собирает его в один обычный чанк
+   * (не React-остров), поэтому поиск идёт по всем лентам документа.
+   */
+  function initCarousel(root: HTMLElement): void {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    const controls = root.querySelector<HTMLElement>('[data-carousel-controls]');
+    if (!track || !prev || !next) return;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const step = (): number => {
+      const first = track.firstElementChild as HTMLElement | null;
+      const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+      return first ? first.getBoundingClientRect().width + gap : track.clientWidth;
+    };
+
+    const sync = (): void => {
+      const max = track.scrollWidth - track.clientWidth;
+      prev.disabled = track.scrollLeft <= 1;
+      next.disabled = max <= 1 || track.scrollLeft >= max - 1;
+    };
+
+    const move = (direction: number): void => {
+      track.scrollBy({ left: direction * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+
+    prev.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    track.addEventListener('scroll', sync, { passive: true });
+    // Стрелки листают ленту, пока фокус внутри неё: трек в tab-порядке (tabindex="0").
+    track.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      move(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    window.addEventListener('resize', sync, { passive: true });
+    sync();
+    if (controls) controls.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(initCarousel);
+</script>

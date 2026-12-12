@@ -8,7 +8,7 @@ import {
   translationPairs,
   type HubPages,
   type Translatable,
-} from '../../lib/seo/hreflang';
+} from '../../shared/seo/hreflang/hreflang';
 import {
   articleJsonLd,
   breadcrumbJsonLd,
@@ -18,10 +18,10 @@ import {
   websiteJsonLd,
   type BreadcrumbItem,
   type JsonLdContext,
-} from '../../lib/seo/jsonld';
-import { buildMeta, type BuiltMeta, type MetaAlternate } from '../../lib/seo/meta';
-import type { SeoRecord } from '../../lib/seo/record';
-import { reportSeoIssues } from '../../lib/seo/validate';
+} from '../../shared/seo/json-ld/jsonld';
+import { buildMeta, type BuiltMeta, type MetaAlternate } from '../../shared/seo/meta/meta';
+import type { SeoRecord } from '../../shared/seo/record/record';
+import { reportSeoIssues } from '../../shared/seo/validate/validate';
 import type { Locale } from '../../lib/routes';
 import type { Crumb } from './links';
 import { getCompany } from '../../lib/server/cms';

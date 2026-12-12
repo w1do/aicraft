@@ -1,0 +1,101 @@
+---
+/**
+ * Форма заявки (#lead, design.md D5, D7): белая панель radius 60, слева — заголовок
+ * и подсказка, справа — остров LeadForm в полном варианте. Заголовок панели он же
+ * служит доступным именем формы (aria-labelledby), поэтому второго такого же текста
+ * внутри формы нет — подсказка «Достаточно одного способа связи» остаётся одна.
+ * На ≤30rem кнопка primary занимает всю ширину колонки.
+ */
+import LeadForm from '../../features/lead-form/LeadForm';
+import Panel from '../../shared/ui/panel/Panel.astro';
+import { uiText, type Locale } from '../../lib/slots';
+
+interface Props {
+  locale: Locale;
+  title?: string | null;
+  text?: string | null;
+  source: string;
+  id?: string;
+}
+
+const { locale, title = null, text = null, source, id = 'lead' } = Astro.props;
+const copy = uiText(locale);
+// id заголовка панели: на него ссылается форма острова (aria-labelledby).
+const titleId = 'lead-title';
+---
+
+<Panel id={id} tone="paper" class="lead">
+  <div class="lead__grid" data-reveal>
+    <div class="lead__copy">
+      <h2 id={titleId} class="lead__title">{title || copy.lead.title}</h2>
+      <p class="lead__text">{text || copy.lead.text}</p>
+    </div>
+    <div class="lead__form">
+      <LeadForm client:visible variant="footer" layout="section" locale={locale} source={source} titleId={titleId} />
+    </div>
+  </div>
+</Panel>
+
+<style>
+  .lead__grid {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .lead__title {
+    max-width: 20ch;
+    color: var(--ink);
+    font-size: var(--text-h2);
+    font-weight: var(--text-h2--font-weight);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .lead__text {
+    max-width: 40ch;
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-wrap: pretty;
+  }
+
+  /* Поля острова: граница --line-strong и радиус полей темы (design.md D5). */
+  .lead__form :global(input),
+  .lead__form :global(textarea) {
+    min-height: 3rem;
+    background-color: var(--paper);
+    border-color: var(--line-strong);
+    border-radius: var(--radius-input);
+  }
+
+  .lead__form :global(input:focus-visible),
+  .lead__form :global(textarea:focus-visible) {
+    border-color: var(--primary);
+  }
+
+  /* Действие формы — primary lg: 56 в высоту, на всю ширину колонки. */
+  .lead__form :global(button[type='submit']) {
+    min-height: 3.5rem;
+    color: var(--primary-fg);
+    font-weight: 500;
+    background-color: var(--primary);
+    border-radius: var(--radius-btn);
+    transition: background-color var(--transition-fast);
+  }
+
+  @media (hover: hover) {
+    .lead__form :global(button[type='submit']:hover) {
+      background-color: var(--primary-hover);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lead__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(2rem, 5vw, 4rem);
+    }
+  }
+</style>

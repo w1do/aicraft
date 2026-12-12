@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ANALYTICS_EVENTS, initAnalytics, type CollectEvent } from '../src/lib/client/analytics';
+import { ANALYTICS_EVENTS, initAnalytics, type CollectEvent } from '../src/shared/lib/analytics';
 
 interface SendMock {
   mock: { calls: Array<[CollectEvent[]]> };
