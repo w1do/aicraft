@@ -1,5 +1,7 @@
 ---
 import { PANEL_URL } from 'astro:env/server';
+import HeaderScroll from '../../features/header-scroll/HeaderScroll';
+import MobileMenu from '../../features/mobile-menu/MobileMenu';
 import RegisterCta from '../../features/register-cta/RegisterCta';
 import { uiText, type Locale } from '../../lib/slots';
 import { hubPath } from '../../shared/lib/links';
@@ -118,160 +120,10 @@ const text = uiText(locale);
       </div>
     </div>
   </Container>
+
+  <MobileMenu client:idle />
+  <HeaderScroll client:idle />
 </header>
-
-<script is:inline>
-  (() => {
-    const header = document.querySelector('[data-site-header]');
-    if (!header) return;
-
-    let ticking = false;
-    const syncHeader = () => {
-      ticking = false;
-      header.classList.toggle('is-scrolled', window.scrollY > 8);
-    };
-    syncHeader();
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(syncHeader);
-      },
-      { passive: true },
-    );
-
-    const toggle = header.querySelector('[data-menu-toggle]');
-    const panel = document.getElementById('site-menu');
-    if (!toggle || !panel) return;
-
-    const FOCUSABLE =
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const closeButton = panel.querySelector('[data-menu-close]');
-    const desktop = window.matchMedia('(min-width: 64rem)');
-    let open = false;
-
-    const targets = () => Array.from(panel.querySelectorAll(FOCUSABLE)).filter((node) => node.offsetParent !== null);
-
-    const lock = () => {
-      const gap = window.innerWidth - document.documentElement.clientWidth;
-      document.documentElement.style.overflow = 'hidden';
-      if (gap > 0) document.body.style.paddingRight = `${gap}px`;
-    };
-    const unlock = () => {
-      document.documentElement.style.overflow = '';
-      document.body.style.paddingRight = '';
-    };
-
-    const show = () => {
-      if (open) return;
-      open = true;
-      panel.removeAttribute('inert');
-      panel.classList.add('is-open');
-      toggle.setAttribute('aria-expanded', 'true');
-      lock();
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const first = targets()[0];
-          if (first) first.focus();
-        });
-      });
-    };
-
-    const hide = (restoreFocus = true) => {
-      if (!open) return;
-      open = false;
-      panel.classList.remove('is-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      if (!desktop.matches) panel.setAttribute('inert', '');
-      unlock();
-      if (restoreFocus && toggle.offsetParent !== null) toggle.focus();
-    };
-
-    if (!desktop.matches) panel.setAttribute('inert', '');
-    toggle.addEventListener('click', () => (open ? hide() : show()));
-    closeButton?.addEventListener('click', () => hide());
-
-    const REGISTER = '.site-header__actions [data-cta^="register:"]';
-    const HYDRATION_TIMEOUT = 3000;
-    const panelHref = header.querySelector('.site-header__actions [data-cta="header-login"]')?.getAttribute('href');
-    const openRegister = () => {
-      hide(false);
-      const trigger = header.querySelector(REGISTER);
-      const island = trigger?.closest('astro-island') ?? null;
-      if (!trigger) {
-        if (panelHref) window.location.assign(panelHref);
-        return;
-      }
-      if (!island || !island.hasAttribute('ssr')) {
-        trigger.focus();
-        trigger.click();
-        return;
-      }
-      let done = false;
-      const proceed = () => {
-        if (done) return;
-        done = true;
-        observer.disconnect();
-        window.clearTimeout(timer);
-        if (island.hasAttribute('ssr')) {
-          if (panelHref) window.location.assign(panelHref);
-          return;
-        }
-        trigger.focus();
-        trigger.click();
-      };
-      const observer = new MutationObserver(proceed);
-      observer.observe(island, { attributes: true, attributeFilter: ['ssr'] });
-      const timer = window.setTimeout(proceed, HYDRATION_TIMEOUT);
-    };
-    panel.querySelector('[data-menu-register]')?.addEventListener('click', openRegister);
-
-    panel.addEventListener('click', (event) => {
-      const target = event.target;
-      if (target instanceof Element && target.closest('a')) hide();
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (!open) return;
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        hide();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const items = targets();
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
-
-    document.addEventListener('click', (event) => {
-      const target = event.target;
-      if (!open || !(target instanceof Node)) return;
-      if (panel.contains(target) || toggle.contains(target)) return;
-      hide();
-    });
-
-    const onBreakpoint = () => {
-      if (desktop.matches) {
-        hide();
-        panel.removeAttribute('inert');
-      } else if (!open) {
-        panel.setAttribute('inert', '');
-      }
-    };
-    desktop.addEventListener('change', onBreakpoint);
-    onBreakpoint();
-  })();
-</script>
 
 <style>
   .site-header {
