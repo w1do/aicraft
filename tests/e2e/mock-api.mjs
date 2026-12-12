@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import http from 'node:http';
+import zlib from 'node:zlib';
 
 /**
  * Мок публичного API платформы для e2e и Lighthouse.
@@ -29,6 +30,46 @@ const RETRY_AFTER_RATE_LIMIT = 5;
 
 const SITE = 'https://aicraft.agency';
 const COVER = `${SITE}/e2e/cover.svg`;
+const OG_IMAGE = `http://${HOST}:${PORT}/e2e/og.png`;
+const HUB_SEO = {
+  ru: {
+    title: 'ИИ-агенты для бизнеса: конструктор ассистента в Telegram',
+    description:
+      'Конструктор ИИ-агентов: база знаний из PDF, DOCX и CSV, сценарий на холсте, тест-чат, заявки карточкой в Telegram. Работают Telegram и публичный REST API.',
+  },
+  en: {
+    title: 'AI agents for business: an AI assistant builder in Telegram',
+    description:
+      'Build an AI assistant in the panel: knowledge base from PDF and DOCX, scenario on the canvas, test chat and request cards in Telegram. Telegram and REST API.',
+  },
+};
+
+const OG_PNG = ogPng(1200, 630);
+
+function ogPng(width, height) {
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(zlib.crc32(body));
+    return Buffer.concat([length, body, crc]);
+  };
+
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr.writeUInt8(8, 8);
+  ihdr.writeUInt8(2, 9);
+
+  const pixels = Buffer.alloc((width * 3 + 1) * height);
+  return Buffer.concat([
+    Buffer.from('89504e470d0a1a0a', 'hex'),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', zlib.deflateSync(pixels)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
 const DESCRIPTION =
   'Конструктор ботов с готовыми сценариями: подключите канал, опишите задачу и запустите автоматизацию.';
 
@@ -401,7 +442,7 @@ const HUB_PAGE = {
   is_index: true,
   path: '/pages/assistant',
   url: null,
-  seo: seoFor('ИИ-ассистент для бизнеса — AiCRAFT', DESCRIPTION, COVER),
+  seo: seoFor(HUB_SEO.ru.title, HUB_SEO.ru.description, OG_IMAGE),
 };
 
 const HUB_PAGE_EN = {
@@ -415,6 +456,8 @@ const HUB_PAGE_EN = {
     '## Frequently asked questions',
     '### Do I need a developer?',
     'No, the scenario is assembled in the panel.',
+    '### Is there a test chat?',
+    'Yes, the scenario is replayed in the test chat before launch.',
   ].join('\n\n'),
   locale: 'en',
   status: 'published',
@@ -422,7 +465,7 @@ const HUB_PAGE_EN = {
   is_index: true,
   path: '/pages/assistant-en',
   url: null,
-  seo: seoFor('AI assistant for business — AiCRAFT', DESCRIPTION, COVER),
+  seo: seoFor(HUB_SEO.en.title, HUB_SEO.en.description, OG_IMAGE),
 };
 
 const COOKIE_PAGE = {
@@ -695,6 +738,15 @@ function send(res, status, body, headers = {}) {
   res.end(payload);
 }
 
+function sendBinary(res, body, type) {
+  res.writeHead(200, {
+    'Content-Type': type,
+    'Content-Length': body.length,
+    'Cache-Control': 'no-store',
+  });
+  res.end(body);
+}
+
 function envelope(data, meta) {
   return meta ? { data, meta } : { data };
 }
@@ -764,6 +816,7 @@ async function route(req, res, url) {
   const path = url.pathname;
 
   if (path === '/healthz') return send(res, 200, 'ok');
+  if (path === '/e2e/og.png') return sendBinary(res, OG_PNG, 'image/png');
   if (path === '/__state') {
     return send(res, 200, {
       mode: state.mode,
