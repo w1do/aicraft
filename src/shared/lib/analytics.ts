@@ -78,9 +78,11 @@ const CARD_CTAS = [
   { prefix: 'niche-card-', section: 'niches' },
   { prefix: 'guide-card-', section: 'guides' },
   { prefix: 'pricing-', section: 'pricing' },
+  { prefix: 'post-', section: 'posts' },
+  { prefix: 'related-', section: 'related' },
 ];
 const SILENT_CTAS = new Set(['header-home', 'header-login', 'footer-home', 'prompt-submit']);
-const MESSENGER_HOSTS = ['t.me', 'telegram.me', 'wa.me', 'whatsapp.com', 'vk.me', 'viber.me'];
+const MESSENGER_HOSTS = ['t.me', 'telegram.me', 'wa.me', 'whatsapp.com', 'vk.me', 'viber.me', 'max.ru'];
 
 function resolveDocument(doc?: Document): Document | undefined {
   if (doc) return doc;
@@ -147,8 +149,9 @@ export function readConsent(doc?: Document): ConsentChoice | null {
 export function writeConsent(choice: ConsentChoice, doc?: Document): void {
   const node = resolveDocument(doc);
   if (!node) return;
+  const secure = node.location?.protocol === 'https:' ? '; Secure' : '';
   try {
-    node.cookie = `${CONSENT_COOKIE}=${choice}; Path=/; Max-Age=${CONSENT_MAX_AGE}; SameSite=Lax`;
+    node.cookie = `${CONSENT_COOKIE}=${choice}; Path=/; Max-Age=${CONSENT_MAX_AGE}; SameSite=Lax${secure}`;
   } catch {
   }
   try {
@@ -296,12 +299,17 @@ function contactGoal(target: Element): GoalHit | null {
   return isMessenger(href) ? { goal: ANALYTICS_GOALS.messengerClick, props: { href } } : null;
 }
 
-function regionOf(target: Element): 'header' | 'hero' | 'cta' | 'section' | null {
+export function regionOf(target: Element): 'header' | 'hero' | 'cta' | 'section' | null {
   if (target.closest('header')) return 'header';
   if (target.closest('[data-hero], #hero')) return 'hero';
   if (target.closest('#cta')) return 'cta';
   if (target.closest('section')) return 'section';
   return null;
+}
+
+function lastPathSegment(value: string): string {
+  const segments = value.split('/').filter(Boolean);
+  return segments[segments.length - 1] ?? '';
 }
 
 function promptProps(form: Element): Record<string, unknown> | undefined {
@@ -321,7 +329,7 @@ function ctaGoal(target: Element): GoalHit | null {
 
   for (const card of CARD_CTAS) {
     if (!label.startsWith(card.prefix)) continue;
-    const slug = label.slice(card.prefix.length);
+    const slug = lastPathSegment(label.slice(card.prefix.length));
     return slug ? { goal: ANALYTICS_GOALS.cardClick, props: { section: card.section, slug } } : null;
   }
 

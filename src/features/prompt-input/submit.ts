@@ -1,4 +1,6 @@
 import { PROMPT_EVENT, PROMPT_STORAGE_KEY } from '../../shared/lib/prompt';
+import { ANALYTICS_GOALS, regionOf, trackGoal } from '../../shared/lib/analytics';
+import { hasOpenOverlay } from '../../shared/lib/overlay';
 
 export interface PromptChip {
   label: string;
@@ -31,7 +33,19 @@ export function initPrompt(doc: Document = document, win: Window = window): void
     } catch {
     }
 
+    const overlayOpen = hasOpenOverlay(doc);
     const opened = !win.dispatchEvent(new CustomEvent(PROMPT_EVENT, { cancelable: true, detail: { message } }));
-    if (!opened) win.location.hash = '#lead';
+    if (!opened) {
+      win.location.hash = '#lead';
+      return;
+    }
+    if (overlayOpen) return;
+
+    const source = regionOf(form);
+    trackGoal(
+      ANALYTICS_GOALS.popupOpen,
+      source ? { intent: 'prompt', source } : { intent: 'prompt' },
+      { document: doc },
+    );
   });
 }

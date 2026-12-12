@@ -26,7 +26,8 @@ function htmlHeaders(source?: Headers): Headers {
 function captureAttribution(context: APIContext, response: Response): Response {
   const value = attributionFromUrl(context.url);
   if (!value) return response;
-  const cookie = `${ATTRIBUTION_COOKIE}=${encodeURIComponent(value)}; Path=/; Max-Age=${ATTRIBUTION_MAX_AGE_SECONDS}; HttpOnly; SameSite=Lax`;
+  const secure = context.url.protocol === 'https:' ? '; Secure' : '';
+  const cookie = `${ATTRIBUTION_COOKIE}=${encodeURIComponent(value)}; Path=/; Max-Age=${ATTRIBUTION_MAX_AGE_SECONDS}; HttpOnly; SameSite=Lax${secure}`;
   response.headers.append('Set-Cookie', cookie);
   return response;
 }
