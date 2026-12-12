@@ -78,7 +78,7 @@ export interface IslandStrings {
 const ru: IslandStrings = {
   demo: {
     eyebrow: 'Демо конструктора',
-    title: 'Соберите сценарий бота за минуту',
+    title: 'Соберите сценарий бота на холсте',
     subtitle: 'Перетаскивайте блоки и соединяйте шаги. Это песочница: данные остаются в браузере.',
     paletteTitle: 'Добавить шаг',
     reset: 'Сбросить',
@@ -92,14 +92,14 @@ const ru: IslandStrings = {
       reply: 'Ответ',
       capture: 'Сбор заявки',
       operator: 'Оператор',
-      fallback: 'Fallback',
+      fallback: 'Запасной ответ',
     },
     nodeHints: {
       start: 'Триггер: первое сообщение в канале',
       reply: 'Отвечает и ждёт реакцию клиента',
       capture: 'Собирает имя и телефон',
       operator: 'Передаёт диалог человеку',
-      fallback: 'Срабатывает, если клиент молчит',
+      fallback: 'Срабатывает, когда в базе нет ответа',
     },
   },
   register: {
@@ -139,7 +139,7 @@ const ru: IslandStrings = {
     emailPlaceholder: 'you@example.com',
     telegramPlaceholder: '@username',
     messagePlaceholder: 'Задача, канал, сроки — в двух словах',
-    contactsHint: 'Достаточно одного способа связи: телефон, email или Telegram.',
+    contactsHint: 'Заполните любой из трёх контактов — остальное необязательно.',
     contactRequired: 'Укажите хотя бы один контакт: телефон, email или Telegram.',
     submit: 'Отправить',
     sending: 'Отправляем…',
@@ -157,7 +157,7 @@ const ru: IslandStrings = {
 const en: IslandStrings = {
   demo: {
     eyebrow: 'Builder demo',
-    title: 'Assemble a bot flow in a minute',
+    title: 'Assemble a bot flow on the canvas',
     subtitle: 'Drag blocks and connect steps. This is a sandbox: nothing leaves your browser.',
     paletteTitle: 'Add a step',
     reset: 'Reset',
@@ -178,7 +178,7 @@ const en: IslandStrings = {
       reply: 'Answers and waits for the customer',
       capture: 'Collects name and phone',
       operator: 'Hands the dialog to a human',
-      fallback: 'Fires when the customer goes quiet',
+      fallback: 'Fires when the knowledge base has no answer',
     },
   },
   register: {
@@ -218,7 +218,7 @@ const en: IslandStrings = {
     emailPlaceholder: 'you@example.com',
     telegramPlaceholder: '@username',
     messagePlaceholder: 'Task, channel, timeline — in a sentence',
-    contactsHint: 'One contact is enough: phone, email or Telegram.',
+    contactsHint: 'Fill in any of the three contacts — the rest is optional.',
     contactRequired: 'Add at least one contact: phone, email or Telegram.',
     submit: 'Send',
     sending: 'Sending…',

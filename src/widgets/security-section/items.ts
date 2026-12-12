@@ -15,7 +15,7 @@ export function securityItems(locale: Locale): SecurityItemData[] {
       text: t(locale, 'hub.security.rule.wording.text'),
     },
     {
-      icon: 'lock',
+      icon: 'document',
       title: t(locale, 'hub.security.rule.data.title'),
       text: t(locale, 'hub.security.rule.data.text'),
     },
