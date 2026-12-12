@@ -9,7 +9,7 @@ import {
   softwareApplicationJsonLd,
   websiteJsonLd,
 } from '../src/shared/seo/json-ld/jsonld';
-import { seoRecord } from './seo-fixtures';
+import { seoRecord, TITLE } from './seo-fixtures';
 
 const SITE = 'https://aicraft.agency';
 const ctx = { siteUrl: SITE, locale: 'ru' as const };
@@ -50,6 +50,64 @@ describe('websiteJsonLd', () => {
     expect(jsonLd.inLanguage).toBe('ru');
     expect(jsonLd.publisher).toEqual({ '@id': 'https://aicraft.agency/#organization' });
     expect(jsonLd.potentialAction).toBeUndefined();
+  });
+});
+
+const FORBIDDEN_TYPES = ['Offer', 'Review', 'AggregateRating'];
+
+function typesIn(node: unknown, found: string[] = []): string[] {
+  if (Array.isArray(node)) {
+    for (const item of node) typesIn(item, found);
+    return found;
+  }
+  if (!node || typeof node !== 'object') return found;
+  for (const [key, value] of Object.entries(node)) {
+    if (key === '@type') {
+      if (typeof value === 'string') found.push(value);
+      else if (Array.isArray(value)) found.push(...value.map(String));
+      continue;
+    }
+    typesIn(value, found);
+  }
+  return found;
+}
+
+describe('разметка без торговых типов', () => {
+  it('Organization не выводит пустые поля, когда карточка реквизитов пуста', () => {
+    const empty = {
+      short_name: null,
+      full_name: null,
+      email: '',
+      phone: '   ',
+      legal_address: null,
+      inn: '',
+    } as unknown as Company;
+    const jsonLd = organizationJsonLd({ ...ctx, company: empty });
+
+    expect(jsonLd.name).toBe('AiCRAFT');
+    expect(jsonLd.contactPoint).toBeUndefined();
+    expect(jsonLd.address).toBeUndefined();
+    expect(jsonLd.taxID).toBeUndefined();
+    expect(Object.values(jsonLd).some((value) => typeof value === 'string' && value.trim() === '')).toBe(false);
+  });
+
+  it('Offer, Review и AggregateRating не появляются ни в одном блоке страницы', () => {
+    const record = seoRecord();
+    const faq = faqJsonLd([
+      { q: 'Нужен ли код?', a: 'Нет.' },
+      { q: 'Есть ли пробный период?', a: 'Первый бот бесплатно.' },
+    ]);
+    const blocks = [
+      organizationJsonLd(ctx),
+      websiteJsonLd(ctx),
+      breadcrumbJsonLd([{ name: 'Главная', path: '/assistant' }], ctx),
+      faq,
+      softwareApplicationJsonLd(record, { ...ctx, path: '/assistant' }),
+      articleJsonLd(record, { ...ctx, path: '/assistant' }),
+    ];
+    const types = blocks.flatMap((block) => typesIn(block));
+
+    expect(types.filter((type) => FORBIDDEN_TYPES.includes(type))).toEqual([]);
   });
 });
 
@@ -106,7 +164,7 @@ describe('articleJsonLd', () => {
     const jsonLd = articleJsonLd(record, { ...ctx, path: '/blog/guides/hello' });
 
     expect(jsonLd['@type']).toBe('BlogPosting');
-    expect(jsonLd.headline).toBe('Конструктор ботов');
+    expect(jsonLd.headline).toBe(TITLE);
     expect(jsonLd.datePublished).toBe('2026-01-01T00:00:00+00:00');
     expect(jsonLd.dateModified).toBe('2026-01-02T00:00:00+00:00');
     expect(jsonLd.image).toBe('https://aicraft.agency/media/post.jpg');

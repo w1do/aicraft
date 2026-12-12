@@ -55,7 +55,7 @@ const plans = translated ? await loadPlans() : [];
 const testimonials = translated ? await loadTestimonials(locale) : [];
 const head =
   translated && page && content
-    ? pageHead(
+    ? await pageHead(
         {
           record: hubRecord(page),
           path,

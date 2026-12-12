@@ -4,6 +4,12 @@ import type { SeoRecord } from '../record/record';
 export const DEFAULT_SITE_NAME = 'AiCRAFT';
 const TITLE_WITH_BRAND_MAX = 60;
 
+export interface ImageSize {
+  width: number;
+  height: number;
+  type: string;
+}
+
 export interface MetaAlternate {
   hreflang: string;
   href: string;
@@ -16,6 +22,7 @@ export interface MetaContext {
   siteName?: string | undefined;
   type?: 'website' | 'article' | undefined;
   alternates?: MetaAlternate[] | undefined;
+  imageSize?: ImageSize | null | undefined;
   noindex?: boolean | undefined;
 }
 
@@ -34,6 +41,7 @@ export interface BuiltMeta {
     localeAlternate: string[];
     image: string | null;
     imageAlt: string | null;
+    imageSize: ImageSize | null;
   };
   twitter: {
     card: string;
@@ -89,6 +97,7 @@ export function buildMeta(record: SeoRecord, ctx: MetaContext): BuiltMeta {
       localeAlternate,
       image: ogImage,
       imageAlt: record.ogImageAlt?.trim() || null,
+      imageSize: ogImage ? (ctx.imageSize ?? null) : null,
     },
     twitter: {
       card: record.twitterCard?.trim() || 'summary_large_image',

@@ -21,10 +21,11 @@ import {
 } from '../../shared/seo/json-ld/jsonld';
 import { buildMeta, type BuiltMeta, type MetaAlternate } from '../../shared/seo/meta/meta';
 import type { SeoRecord } from '../../shared/seo/record/record';
-import { reportSeoIssues } from '../../shared/seo/validate/validate';
-import type { Locale } from '../../lib/routes';
+import { reportSeoIssues, validateSeo } from '../../shared/seo/validate/validate';
+import { absoluteUrl, type Locale } from '../../lib/routes';
 import type { Crumb } from '../../shared/lib/links';
 import { getCompany } from '../../lib/server/cms';
+import { ogImageSize } from '../../lib/server/og-image';
 
 /**
  * Метатеги и JSON-LD страницы собираются в одном месте: шаблоны отдают запись,
@@ -82,10 +83,12 @@ export function hubAlternates(pages: HubPages): MetaAlternate[] {
   return hreflangAlternates(hubTranslationPairs(pages), SITE_URL);
 }
 
-export function pageHead(input: HeadInput, company: Company | null): PageHead {
+export async function pageHead(input: HeadInput, company: Company | null): Promise<PageHead> {
+  const image = input.record.ogImage?.trim();
+  const imageSize = image ? await ogImageSize(absoluteUrl(image, SITE_URL)) : null;
   // Строгая валидация записи: нет title, description или OG-картинки — страница уходит
   // в noindex и не попадает в sitemap, а проблемы пишутся в лог сборки/рантайма.
-  const validation = reportSeoIssues(input.record);
+  const validation = reportSeoIssues(input.record, validateSeo(input.record, imageSize));
   const noindex = input.noindex === true || !validation.valid || !input.record.isIndex;
 
   const meta = buildMeta(input.record, {
@@ -93,6 +96,7 @@ export function pageHead(input: HeadInput, company: Company | null): PageHead {
     path: input.path,
     locale: input.locale,
     alternates: alternatesFor(input),
+    imageSize,
     noindex,
   });
 

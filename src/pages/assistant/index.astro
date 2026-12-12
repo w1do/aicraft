@@ -12,7 +12,7 @@ import {
   loadTestimonials,
 } from '../../components/templates/data';
 import { blogPath, crossPath, featurePath, hubPath, landingPath, nichePath } from '../../shared/lib/links';
-import { breadcrumbItems, hubAlternates, loadCompany, pageHead } from '../../components/templates/seo';
+import { hubAlternates, loadCompany, pageHead } from '../../components/templates/seo';
 import type { Locale } from '../../lib/slots';
 import { channelCards, comboCards, featureCards, nicheCards, pageContent, problemItems, uiText } from '../../lib/slots';
 
@@ -42,12 +42,11 @@ const plans = found ? await loadPlans() : [];
 const testimonials = found ? await loadTestimonials(locale) : [];
 const head =
   found && page
-    ? pageHead(
+    ? await pageHead(
         {
           record: hubRecord(page),
           path,
           locale,
-          crumbs: breadcrumbItems([{ label: text.breadcrumbs.home, href: path }], path),
           faq: content?.faq ?? [],
           app: true,
           alternates: hubAlternates({ ru: true, en: enPage !== null }),

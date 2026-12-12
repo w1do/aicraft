@@ -59,7 +59,7 @@ const crumbs = [
 
 const head =
   post && found
-    ? pageHead(
+    ? await pageHead(
         {
           record: recordFromPost(post),
           path,

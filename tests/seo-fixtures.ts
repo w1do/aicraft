@@ -7,14 +7,16 @@ import type { SeoRecord } from '../src/shared/seo/record/record';
  */
 
 export const DESCRIPTION =
-  'Конструктор ботов с готовыми сценариями: подключите канал, опишите задачу и запустите автоматизацию.';
+  'Конструктор ботов для бизнеса: подключите канал, загрузите документы, соберите сценарий на холсте, проверьте в тест-чате и получайте заявки без программиста.';
+
+export const TITLE = 'Конструктор ботов для бизнеса: канал, документы, сценарий';
 
 export function seoRecord(overrides: Partial<SeoRecord> = {}): SeoRecord {
   return {
     type: 'page',
     slug: 'assistant',
-    title: 'Конструктор ботов',
-    seoTitle: 'Конструктор ботов',
+    title: TITLE,
+    seoTitle: TITLE,
     description: DESCRIPTION,
     lead: null,
     ogTitle: null,

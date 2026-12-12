@@ -51,7 +51,7 @@ const crumbs = [
 
 const head =
   content && scope.kind === 'cross'
-    ? pageHead(
+    ? await pageHead(
         {
           record: recordFromEntry(scope.entry),
           path,

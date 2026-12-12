@@ -42,7 +42,7 @@ const content = found ? entryContent(scope.entry) : null;
 const company = found ? await loadCompany() : null;
 const head =
   content && (scope.kind === 'channel' || scope.kind === 'niche')
-    ? pageHead(
+    ? await pageHead(
         {
           record: recordFromEntry(scope.entry),
           path,

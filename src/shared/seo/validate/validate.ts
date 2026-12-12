@@ -1,11 +1,17 @@
+import type { ImageSize } from '../meta/meta';
 import type { SeoRecord } from '../record/record';
 
+export const TITLE_MIN_LENGTH = 50;
 export const TITLE_MAX_LENGTH = 60;
-export const DESCRIPTION_MIN_LENGTH = 70;
+export const DESCRIPTION_MIN_LENGTH = 140;
 export const DESCRIPTION_MAX_LENGTH = 160;
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
+
+export type SeoField = 'title' | 'description' | 'ogImage';
 
 export interface SeoIssue {
-  field: 'title' | 'description' | 'ogImage';
+  field: SeoField;
   level: 'error' | 'warning';
   message: string;
 }
@@ -20,18 +26,18 @@ export function recordTitle(record: SeoRecord): string {
   return (record.seoTitle ?? record.title).trim();
 }
 
-export function validateSeo(record: SeoRecord): SeoValidation {
+export function validateSeo(record: SeoRecord, imageSize?: ImageSize | null): SeoValidation {
   const errors: SeoIssue[] = [];
   const warnings: SeoIssue[] = [];
 
   const title = recordTitle(record);
   if (!title) {
     errors.push({ field: 'title', level: 'error', message: 'Пустой title: заполните seo_title/seo.title' });
-  } else if (title.length > TITLE_MAX_LENGTH) {
+  } else if (title.length < TITLE_MIN_LENGTH || title.length > TITLE_MAX_LENGTH) {
     warnings.push({
       field: 'title',
       level: 'warning',
-      message: `Title длиннее ${TITLE_MAX_LENGTH} знаков (${title.length})`,
+      message: `Title вне ${TITLE_MIN_LENGTH}–${TITLE_MAX_LENGTH} знаков (${title.length})`,
     });
   }
 
@@ -52,6 +58,12 @@ export function validateSeo(record: SeoRecord): SeoValidation {
 
   if (!record.ogImage?.trim()) {
     errors.push({ field: 'ogImage', level: 'error', message: 'Нет OG-картинки: заполните cover или seo.og_image' });
+  } else if (imageSize && (imageSize.width !== OG_IMAGE_WIDTH || imageSize.height !== OG_IMAGE_HEIGHT)) {
+    warnings.push({
+      field: 'ogImage',
+      level: 'warning',
+      message: `OG-картинка ${imageSize.width}×${imageSize.height}, ожидается ${OG_IMAGE_WIDTH}×${OG_IMAGE_HEIGHT}`,
+    });
   }
 
   return { valid: errors.length === 0, errors, warnings };
