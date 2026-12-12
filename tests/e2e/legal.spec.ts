@@ -23,7 +23,7 @@ test.describe('политика cookie', () => {
       'href',
       'https://aicraft.agency/docs/cookies',
     );
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
     await expect(page.locator('link[hreflang="en"]')).toHaveAttribute(
       'href',
       'https://aicraft.agency/en/docs/cookies-en',

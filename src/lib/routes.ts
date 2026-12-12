@@ -4,7 +4,7 @@
  * RU-адреса живут в корне, EN — под /en. Схема:
  * /assistant, /assistant/{channel}, /assistant/{niche}, /assistant/{channel}/{niche},
  * /assistant/features/{feature}, /blog, /blog/{category}, /blog/{category}/{slug}.
- * Адреса CMS платформы (/docs/…, /posts/…) не используются: каноникалы строит этот модуль.
+ * Адреса CMS платформы (/posts/…) не используются: каноникалы строит этот модуль.
  */
 
 export const SITE_LOCALES = ['ru', 'en'] as const;

@@ -32,7 +32,8 @@ export function legalHead(input: LegalHeadInput): LegalHead {
     ...recordFromPage(page),
     description: page.seo?.description ?? page.title,
     canonical: null,
-    isIndex: true,
+    robots: page.is_index ? 'index, follow' : 'noindex, follow',
+    isIndex: page.is_index,
   };
   const translations: HubPages =
     locale === 'ru' ? { ru: true, en: sibling !== null } : { ru: sibling !== null, en: true };

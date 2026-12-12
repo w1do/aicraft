@@ -129,7 +129,7 @@ describe('hreflang правовой страницы', () => {
 });
 
 describe('legalHead', () => {
-  it('берёт заголовок страницы, canonical из адреса и robots index', () => {
+  it('берёт заголовок страницы, canonical из адреса и пару hreflang', () => {
     const head = legalHead({
       page: legalPage(),
       locale: 'ru',
@@ -141,12 +141,25 @@ describe('legalHead', () => {
     expect(head.meta.title).toBe('Политика cookie — AiCRAFT');
     expect(head.meta.description).toBe('Политика cookie');
     expect(head.meta.canonical).toBe('https://aicraft.agency/docs/cookies');
-    expect(head.meta.robots).toBe('index, follow');
     expect(head.meta.alternates).toEqual([
       { hreflang: 'ru', href: 'https://aicraft.agency/docs/cookies' },
       { hreflang: 'en', href: 'https://aicraft.agency/en/docs/cookies-en' },
       { hreflang: 'x-default', href: 'https://aicraft.agency/docs/cookies' },
     ]);
+  });
+
+  it('robots следует флагу индексации страницы CMS', () => {
+    const headFor = (isIndex: boolean) =>
+      legalHead({
+        page: legalPage({ is_index: isIndex }),
+        locale: 'ru',
+        path: '/docs/cookies',
+        crumbs: CRUMBS,
+        sibling: null,
+      });
+
+    expect(headFor(true).meta.robots).toBe('index, follow');
+    expect(headFor(false).meta.robots).toBe('noindex, follow');
   });
 
   it('SEO из CMS важнее заголовка страницы', () => {
