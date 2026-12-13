@@ -1,6 +1,7 @@
 ---
 import Panel from '../../shared/ui/panel/Panel.astro';
 import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
+import Icon from '../../shared/ui/icon/Icon.astro';
 import { t } from '../../lib/dictionary';
 import type { Locale, ProblemItem } from '../../lib/slots';
 
@@ -20,6 +21,9 @@ const { locale, items, id = 'problem' } = Astro.props;
       <ul class="problem__grid">
         {items.map((item) => (
           <li class="problem__card card" data-reveal>
+            <span class="problem__icon" aria-hidden="true">
+              <Icon name="warning" size={24} />
+            </span>
             <h3 class="problem__title">{item.title}</h3>
             {item.text && <p class="problem__text">{item.text}</p>}
           </li>
@@ -43,6 +47,17 @@ const { locale, items, id = 'problem' } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+  }
+
+  .problem__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--primary);
+    background-color: var(--tint-2);
+    border-radius: var(--radius-sm);
   }
 
   .problem__title {

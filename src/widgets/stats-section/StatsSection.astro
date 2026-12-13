@@ -23,7 +23,7 @@ const items = statCounters(counts, locale);
       <ul class="stats__grid">
         {items.map((item) => (
           <li class="stats__item" data-reveal>
-            <StatCard value={item.value} label={item.label} />
+            <StatCard value={item.value} label={item.label} icon={item.icon} />
           </li>
         ))}
       </ul>

@@ -1,14 +1,19 @@
 ---
+import type { ComponentProps } from 'astro/types';
+import Icon from '../icon/Icon.astro';
 import { keepHyphenCompounds } from '../../lib/typography';
+
+type IconName = ComponentProps<typeof Icon>['name'];
 
 interface Props {
   columns: string[];
   caption?: string | null;
   corner?: string | null;
+  cornerIcon?: IconName | null;
   class?: string;
 }
 
-const { columns, caption = null, corner = null, class: className } = Astro.props;
+const { columns, caption = null, corner = null, cornerIcon = null, class: className } = Astro.props;
 const hasColumns = columns.length > 0;
 ---
 
@@ -20,6 +25,13 @@ const hasColumns = columns.length > 0;
         <thead>
           <tr>
             <th scope="col" class="comparison-table__corner">
+              {
+                cornerIcon && (
+                  <span class="comparison-table__corner-icon" aria-hidden="true">
+                    <Icon name={cornerIcon} size={18} />
+                  </span>
+                )
+              }
               {corner && <span class="comparison-table__corner-label">{corner}</span>}
             </th>
             {columns.map((column) => (
@@ -54,6 +66,16 @@ const hasColumns = columns.length > 0;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .comparison-table__corner-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--ink-muted);
+    background-color: var(--tint);
+    border-radius: var(--radius-sm);
   }
 
   .comparison-table__grid {
