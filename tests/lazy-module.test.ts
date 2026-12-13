@@ -23,7 +23,7 @@ describe('ленивый модуль', () => {
     const doc = page(TRIGGER);
     lazyModule(load, doc, '[data-register-source]');
 
-    doc.querySelector('button')?.dispatchEvent(new Event('pointerenter', { bubbles: true }));
+    doc.querySelector('button')?.dispatchEvent(new Event('pointerenter', { bubbles: false }));
     await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1));
   });
 
@@ -44,7 +44,7 @@ describe('ленивый модуль', () => {
 
     doc.querySelector('button')?.dispatchEvent(new Event('touchstart', { bubbles: true }));
     await module_.load();
-    doc.querySelector('button')?.dispatchEvent(new Event('pointerenter', { bubbles: true }));
+    doc.querySelector('button')?.dispatchEvent(new Event('pointerenter', { bubbles: false }));
     await module_.load();
 
     expect(load).toHaveBeenCalledTimes(1);

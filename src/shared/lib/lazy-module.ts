@@ -24,7 +24,7 @@ export function lazyModule<T>(load: () => Promise<T>, doc: Document, selector: s
     void request().catch(() => {});
   };
 
-  for (const type of WARM_EVENTS) doc.addEventListener(type, warm, { passive: true });
+  for (const type of WARM_EVENTS) doc.addEventListener(type, warm, { capture: true, passive: true });
 
   return { load: request };
 }

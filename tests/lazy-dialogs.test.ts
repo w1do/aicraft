@@ -63,7 +63,7 @@ describe('ленивая модалка регистрации', () => {
     );
     initRegisterCta(doc);
 
-    button(doc).dispatchEvent(new Event('pointerenter', { bubbles: true }));
+    button(doc).dispatchEvent(new Event('pointerenter', { bubbles: false }));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mocks.mountRegisterDialog).not.toHaveBeenCalled();
 

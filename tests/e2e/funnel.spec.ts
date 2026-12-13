@@ -76,4 +76,14 @@ test.describe('путь конверсии', () => {
     await page.waitForURL((url) => url.origin === PANEL_ORIGIN, { timeout: 15_000 });
     expect(page.url()).toBe(`${PANEL_ORIGIN}/`);
   });
+
+  test('наведение на CTA в шапке прогревает чанк модалки без клика', async ({ page }) => {
+    const request = page.waitForRequest(/\/_astro\/mount\.[^/]+\.js$/, { timeout: 15_000 });
+
+    await page.goto('/assistant');
+    await page.locator('header [data-cta="register:header"]').hover();
+
+    await request;
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
 });
