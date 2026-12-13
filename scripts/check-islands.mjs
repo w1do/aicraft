@@ -10,7 +10,7 @@ const BUDGET_BYTES = Number(process.env['ISLANDS_BUDGET_KB'] ?? 15) * 1024;
 
 const EXEMPT = [
   { group: 'demo', test: /^DemoCanvas[A-Za-z]*\./ },
-  { group: 'motion', test: /^(?:gsap|ScrollTrigger|lenis)\./ },
+  { group: 'motion', test: /^lenis\./ },
   { group: 'runtime', test: /^client\./ },
 ];
 

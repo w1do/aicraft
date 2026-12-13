@@ -225,8 +225,11 @@ Onest Variable (SIL OFL 1.1), два self-hosted сабсета: `public/fonts/o
 - Hero не скрывается reveal-гейтом: `[data-reveal]` в `Hero.astro` нет, мокап — инлайновый SVG
   (`src/widgets/hero-section/HeroMock.astro`), растра в первом экране не требуется.
 - Бюджеты: JS первого экрана ≤ 70 КБ gzip, CSS ≤ 50 КБ, первый экран ≤ 500 КБ, шрифтов ≤ 2
-  (`pnpm check:budget`); чанк острова ≤ 15 КБ gzip (`pnpm check:islands`, группы `demo`, `motion`,
-  `runtime` исключены). Текущий замер островов: 27 чанков, 27,3 КБ gzip.
+  (`pnpm check:budget` — браузерный замер `/assistant` на 390×844 и 1440×900, в зачёт худший
+  профиль; JS — весь скриптовый трафик первого экрана: внешние чанки и инлайн-скрипты кроме
+  `application/ld+json`); чанк острова ≤ 15 КБ gzip (`pnpm check:islands` — размеры клиентских
+  чанков, группы `demo`, `motion`, `runtime` исключены). Текущий замер островов: 27 чанков,
+  27,2 КБ gzip.
 - Лид hero ограничен `45rem` (`src/widgets/hero-section/Hero.astro`), проза — `60ch` и `68ch` в
   `src/styles/global.css`.
 

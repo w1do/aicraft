@@ -50,7 +50,7 @@ pnpm start        # node ./server.mjs
 | `pnpm test:visual` | визуальная регрессия: 5 кадров × 4 ширины = 20 эталонов |
 | `pnpm test:visual:update` | перезапись эталонов после осознанной правки дизайна |
 | `pnpm check:islands` | gzip-бюджет клиентского чанка острова ≤ 15 КБ, запускать после `pnpm build` |
-| `pnpm check:budget` | вес страницы `/assistant` на мобильном профиле |
+| `pnpm check:budget` | вес первого экрана `/assistant` на 390×844 и 1440×900, в зачёт худший профиль |
 | `pnpm check:cls` | CLS на 390 и 1440, по три прогона |
 | `pnpm check:links` | обход ссылок и якорей `/assistant` и `/en/assistant` |
 | `pnpm lhci` | Lighthouse по `/assistant`, `/assistant/telegram` и посту гайда |
@@ -59,7 +59,8 @@ pnpm start        # node ./server.mjs
 
 - `pnpm lhci` (`scripts/lighthouse.mjs`): три прогона на адрес, в зачёт идёт медиана; performance
   ≥ 0,9, accessibility ≥ 0,95, best-practices ≥ 0,95, seo = 1, LCP ≤ 2,5 с, CLS ≤ 0,1, TBT ≤ 200 мс.
-- `pnpm check:budget`: JS первого экрана ≤ 70 КБ gzip, CSS ≤ 50 КБ, первый экран ≤ 500 КБ,
+- `pnpm check:budget`: JS первого экрана ≤ 70 КБ gzip (весь скриптовый трафик замера: внешние
+  чанки и инлайн-скрипты кроме `application/ld+json`), CSS ≤ 50 КБ, первый экран ≤ 500 КБ,
   шрифтов ≤ 2.
 - `pnpm check:cls`: порог 0,1, ширины 390×844 и 1440×900.
 - `pnpm check:islands`: чанк острова ≤ 15 КБ gzip; группы `demo`, `motion`, `runtime` исключены.
