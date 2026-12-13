@@ -285,6 +285,12 @@ describe('правила безопасности', () => {
     }
   });
 
+  it('тест-чат отмечен галочкой, а не щитом', () => {
+    for (const locale of ['ru', 'en'] as const) {
+      expect(securityItems(locale)[0]).toMatchObject({ icon: 'check' });
+    }
+  });
+
   it('не обещает сертификаций, аудитов и хранения персональных данных', () => {
     for (const item of securityItems('ru')) {
       expect(item.text).not.toMatch(/сертифик|аудит|152-ФЗ|шифр/i);

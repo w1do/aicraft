@@ -5,7 +5,7 @@ import type { Locale } from '../../lib/slots';
 export function securityItems(locale: Locale): SecurityItemData[] {
   return [
     {
-      icon: 'shield',
+      icon: 'check',
       title: t(locale, 'hub.security.rule.checks.title'),
       text: t(locale, 'hub.security.rule.checks.text'),
     },
