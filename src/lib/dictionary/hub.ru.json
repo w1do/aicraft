@@ -126,7 +126,7 @@
   "hub.security.note": "Сертификаций и аудитов мы не заявляем, пока их нет. Вместо этого показываем, как устроена работа с документами и диалогами.",
   "hub.security.rule.checks.text": "Сценарий прогоняется в тест-чате: видно, где ассистент отвечает не так, как задумано.",
   "hub.security.rule.checks.title": "Тест-чат до запуска",
-  "hub.security.rule.data.text": "PDF, DOCX, TXT, MD, CSV и HTML — файлы загружаются в базу знаний из панели assist.w1do.ru.",
+  "hub.security.rule.data.text": "PDF, DOCX, TXT, MD, CSV и HTML — файлы загружаются в базу знаний из панели assist.w1do.ru. Документы ваших клиентов ассистент не хранит.",
   "hub.security.rule.data.title": "Загрузка документов",
   "hub.security.rule.handover.text": "Жалобы, возвраты, медицинские и юридические вопросы сценарий передаёт оператору.",
   "hub.security.rule.handover.title": "Спорное — человеку",

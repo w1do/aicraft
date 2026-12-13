@@ -126,7 +126,7 @@
   "hub.security.note": "We claim no certifications or audits while we have none. Instead we show how documents and dialogues are handled.",
   "hub.security.rule.checks.text": "The test chat replays the scenario and shows where the answer misses the plan.",
   "hub.security.rule.checks.title": "Test chat before launch",
-  "hub.security.rule.data.text": "PDF, DOCX, TXT, MD, CSV and HTML files go into the knowledge base from the assist.w1do.ru panel.",
+  "hub.security.rule.data.text": "PDF, DOCX, TXT, MD, CSV and HTML files go into the knowledge base from the assist.w1do.ru panel. The assistant does not store your clients' documents.",
   "hub.security.rule.data.title": "Upload your documents",
   "hub.security.rule.handover.text": "Complaints, refunds, medical and legal questions are handed to an operator by the scenario.",
   "hub.security.rule.handover.title": "Hard cases to a person",
