@@ -1,5 +1,6 @@
 ---
 import Carousel from '../../shared/ui/carousel/Carousel.astro';
+import Icon from '../../shared/ui/icon/Icon.astro';
 import Section from '../../shared/ui/section/Section.astro';
 import SectionHeading from '../../shared/ui/section-heading/SectionHeading.astro';
 import { t } from '../../lib/dictionary';
@@ -31,6 +32,9 @@ const arrows = uiText(locale).carousel;
       >
         {items.map((item) => (
           <figure class="testimonial card" data-reveal>
+            <span class="testimonial__icon" aria-hidden="true">
+              <Icon name="star" size={20} />
+            </span>
             <blockquote class="testimonial__quote">{item.quote}</blockquote>
             <figcaption class="testimonial__author">
               <span class="testimonial__name">{item.author}</span>
@@ -66,6 +70,17 @@ const arrows = uiText(locale).carousel;
     line-height: 1.6;
     color: var(--ink-soft);
     text-wrap: pretty;
+  }
+
+  .testimonial__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--primary);
+    background-color: var(--tint-2);
+    border-radius: var(--radius-sm);
   }
 
   .testimonial__quote::before {
