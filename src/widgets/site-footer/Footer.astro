@@ -32,7 +32,7 @@ const { locale, nav, brand = t(locale, 'hub.nav.brand'), year = new Date().getFu
         <p class="site-footer__about">{t(locale, 'hub.footer.about')}</p>
       </div>
 
-      <nav class="site-footer__nav" aria-label="footer">
+      <nav class="site-footer__nav" aria-label={t(locale, 'hub.footer.nav')}>
         {
           nav.map((item) => (
             <a href={item.href} class="site-footer__link">
