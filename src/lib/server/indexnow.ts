@@ -5,6 +5,7 @@ const DEFAULT_TIMEOUT_MS = 5_000;
 export interface IndexNowOptions {
   key: string | null | undefined;
   siteUrl: string;
+  disabled?: boolean | undefined;
   endpoint?: string | undefined;
   fetch?: typeof globalThis.fetch | undefined;
   timeoutMs?: number | undefined;
@@ -26,6 +27,7 @@ export function absoluteUrls(paths: string[], siteUrl: string): string[] {
 }
 
 export async function submitIndexNow(urls: string[], options: IndexNowOptions): Promise<IndexNowResult> {
+  if (options.disabled) return { submitted: false, urls: 0 };
   const key = options.key?.trim();
   const siteUrl = options.siteUrl?.trim().replace(/\/+$/, '');
   const list = [...new Set(urls)].filter(Boolean).slice(0, MAX_URLS);

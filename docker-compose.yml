@@ -16,6 +16,7 @@ services:
       PANEL_URL: ${PANEL_URL:-https://assist.w1do.ru}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?Set REVALIDATE_SECRET to the CMS webhook secret}
       INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      SITE_NOINDEX: ${SITE_NOINDEX:-}
     networks:
       - dokploy-network
 

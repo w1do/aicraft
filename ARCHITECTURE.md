@@ -145,6 +145,7 @@ Traefik. Источник — приватный репозиторий `w1do/ai
 | `PANEL_URL` | public | нет | `https://assist.w1do.ru` | панель после регистрации |
 | `REVALIDATE_SECRET` | secret | да, для вебхука | — | секрет `X-Revalidate-Secret` |
 | `INDEXNOW_KEY` | secret | нет | — | ключ IndexNow и имя файла `/<key>.txt` |
+| `SITE_NOINDEX` | secret | нет | — | закрывает стенд от индексации: `1` или `true` |
 
 Сервер (`server.mjs`): `PORT` (4321), `HOST` (`0.0.0.0`). Скрипты проверок читают свои переменные:
 `LH_PORT`, `LH_MOCK_PORT`, `LH_RUNS`, `LH_URLS`, `LH_MAX_WAIT_MS` и пороги `LH_MIN_PERFORMANCE`,

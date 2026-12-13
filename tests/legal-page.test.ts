@@ -11,6 +11,7 @@ vi.mock('astro:env/server', () => ({
   BACKEND_API: 'https://backend.test',
   BACKEND_API_KEY: 'pk_test',
   SITE_URL: 'https://aicraft.agency',
+  SITE_NOINDEX: undefined,
 }));
 
 const SITE = 'https://aicraft.agency';

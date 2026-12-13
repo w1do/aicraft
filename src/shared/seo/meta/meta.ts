@@ -1,4 +1,5 @@
 import { absoluteUrl, DEFAULT_LOCALE, isLocale, type Locale } from '../../lib/routes';
+import { NOINDEX_ALL } from '../robots/robots';
 import type { SeoRecord } from '../record/record';
 
 export const DEFAULT_SITE_NAME = 'AiCRAFT';
@@ -24,6 +25,7 @@ export interface MetaContext {
   alternates?: MetaAlternate[] | undefined;
   imageSize?: ImageSize | null | undefined;
   noindex?: boolean | undefined;
+  siteNoindex?: boolean | undefined;
 }
 
 export interface BuiltMeta {
@@ -74,7 +76,8 @@ export function buildMeta(record: SeoRecord, ctx: MetaContext): BuiltMeta {
   const description = (record.description ?? record.lead ?? '').trim();
   const canonical = record.canonical ? absoluteUrl(record.canonical, ctx.siteUrl) : absoluteUrl(ctx.path, ctx.siteUrl);
   const ogImage = record.ogImage?.trim() ? absoluteUrl(record.ogImage, ctx.siteUrl) : null;
-  const robots = ctx.noindex || !record.isIndex ? 'noindex, follow' : (record.robots?.trim() || 'index, follow');
+  const indexable = ctx.noindex || !record.isIndex ? 'noindex, follow' : (record.robots?.trim() || 'index, follow');
+  const robots = ctx.siteNoindex ? NOINDEX_ALL : indexable;
   const type = ctx.type ?? (record.type === 'post' ? 'article' : 'website');
   const alternates = ctx.alternates ?? [];
   const localeAlternate = alternates

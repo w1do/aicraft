@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../src/lib/api/errors';
 
 vi.mock('astro:middleware', () => ({ defineMiddleware: (handler: unknown) => handler }));
+vi.mock('astro:env/server', () => ({ SITE_NOINDEX: undefined }));
 
 const { onRequest } = await import('../src/middleware');
 
