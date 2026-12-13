@@ -76,12 +76,12 @@ Traefik. Источник — приватный репозиторий `w1do/ai
   `request_timeout` превращаются в 503 с `Retry-After`.
 - В заявку уходят `source`, `utm_*` и `page`; `X-Attribution` собирается из cookie.
 
-`src/features/register-cta/RegisterCta.tsx` → `POST /api/register` → `POST /api/v1/auth/register`,
+`src/features/register-cta/RegisterDialog.tsx` → `POST /api/register` → `POST /api/v1/auth/register`,
 после успеха кнопка ведёт в панель `PANEL_URL` (`src/shared/lib/panel.ts`).
 
 ### Аналитика
 
-`src/features/analytics-goals/Analytics.tsx` шлёт события `POST /api/collect` (`src/pages/api/collect.ts`,
+`src/features/analytics-goals/Analytics.astro` шлёт события `POST /api/collect` (`src/pages/api/collect.ts`,
 до 100 событий за запрос) → `POST /api/v1/collect` платформы. Ответ всегда 202: нечитаемое тело и
 сбой бэкенда аналитику не ломают и заявку не блокируют.
 

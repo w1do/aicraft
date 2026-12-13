@@ -128,20 +128,20 @@ src/
 | Папка | Файлы | Что это |
 | --- | --- | --- |
 | `lead-form` | `LeadForm.tsx` | форма заявки: валидация, honeypot, экран успеха |
-| `lead-popup` | `LeadPopup.tsx` | кнопка и модалка заявки, в том числе по событию |
-| `register-cta` | `RegisterCta.tsx` | регистрация с переходом в панель |
+| `lead-popup` | `LeadTrigger.astro`, `trigger.ts`, `mount.tsx`, `LeadDialog.tsx` | кнопка в HTML, модалка заявки по первому клику и по событию |
+| `register-cta` | `RegisterTrigger.astro`, `trigger.ts`, `mount.tsx`, `RegisterDialog.tsx` | регистрация с переходом в панель, модалка по первому клику |
 | `prompt-input` | `PromptCard.astro`, `submit.ts`, `dock.ts` | поле AI-ввода: чипы, отправка, перенос в заявку |
 | `demo-canvas` | `DemoCanvas.tsx`, `DemoCanvasLazy.tsx`, `DemoCanvasFlow.tsx`, `DemoCanvasStatic.tsx` | холст сценария: ленивая загрузка, React Flow, статичная схема |
-| `mobile-menu` | `MobileMenu.tsx` | полноэкранное мобильное меню |
-| `header-scroll` | `HeaderScroll.tsx` | сжатие шапки при прокрутке |
-| `sticky-cta-bar` | `StickyCtaBar.tsx`, `visibility.ts` | мобильная панель призыва после первого экрана |
-| `back-to-top` | `BackToTop.tsx`, `scroll.ts` | возврат к началу страницы |
-| `exit-intent` | `ExitIntent.tsx`, `trigger.ts` | попап при уходе со страницы, только десктоп |
-| `cookie-consent` | `CookieConsent.tsx` | плашка согласия: принять или настроить |
-| `consent-gate` | `ConsentGate.tsx` | загрузка счётчиков Метрики и GA после согласия |
-| `analytics-goals` | `Analytics.tsx` | цели и события, отправка в `/api/collect` |
-| `scroll-depth` | `ScrollDepth.tsx` | цели 50 % и 90 % прокрутки |
-| `utm-capture` | `UtmCapture.tsx` | сохранение UTM в хранилище браузера |
+| `mobile-menu` | `MobileMenu.astro`, `menu.ts` | полноэкранное мобильное меню |
+| `header-scroll` | `HeaderScroll.astro`, `scroll.ts` | сжатие шапки при прокрутке |
+| `sticky-cta-bar` | `StickyCtaBar.astro`, `bar.ts`, `visibility.ts` | мобильная панель призыва после первого экрана |
+| `back-to-top` | `BackToTop.astro`, `button.ts`, `scroll.ts` | возврат к началу страницы |
+| `exit-intent` | `ExitIntent.astro`, `intent.ts`, `trigger.ts` | попап при уходе со страницы, только десктоп |
+| `cookie-consent` | `CookieConsent.astro`, `consent.ts` | плашка согласия: принять или настроить |
+| `consent-gate` | `ConsentGate.astro` | загрузка счётчиков Метрики и GA после согласия |
+| `analytics-goals` | `Analytics.astro` | цели и события, отправка в `/api/collect` |
+| `scroll-depth` | `ScrollDepth.astro` | цели 50 % и 90 % прокрутки |
+| `utm-capture` | `UtmCapture.astro` | сохранение UTM в хранилище браузера |
 | `tab-switch` | `TabSwitch.astro`, `Tab.astro`, `hash.ts` | табы на radio без JS-библиотек |
 | `tracked-link` | `TrackedLink.astro` | ссылка с целью аналитики |
 

@@ -23,22 +23,22 @@
 | Заявки | `src/features/lead-form/` | `LeadForm.tsx` → `src/shared/lib/http.ts` | `POST /api/lead` → `src/pages/api/lead.ts` → `src/lib/server/proxy.ts` |
 | Форма в подвале | `src/widgets/site-footer/` | `Footer.astro` → `LeadForm` (`variant="footer"`, `source="footer"`) | та же ручка `/api/lead`, `data-form="lead:footer:footer"` |
 | Форма секции `#lead` | `src/widgets/lead-section/` | `LeadSection.astro` → `LeadForm` (`source="hub"`) | `POST /api/lead`, `data-form="lead:footer:hub"` |
-| Попап заявки | `src/features/lead-popup/` | `LeadPopup.tsx` | открывается кнопкой в `#cta`, из AI-ввода (`source="prompt"`) и по событию `aicraft:lead-popup` |
-| Лист ожидания канала | `src/widgets/cta-section/` | `CtaSection.astro` → `LeadPopup` (`intent="waitlist"`) | `POST /api/lead` с `source` страницы |
-| Регистрация | `src/features/register-cta/` | `RegisterCta.tsx` → `src/shared/lib/panel.ts` | `POST /api/register` → `src/pages/api/register.ts` |
+| Попап заявки | `src/features/lead-popup/` | `LeadTrigger.astro`, `trigger.ts`, `LeadDialog.tsx` | кнопка в HTML, модалка грузится по первому клику; открывается кнопкой в `#cta`, из AI-ввода (`source="prompt"`) и по событию `aicraft:lead-popup` |
+| Лист ожидания канала | `src/widgets/cta-section/` | `CtaSection.astro` → `LeadTrigger` (`intent="waitlist"`) | `POST /api/lead` с `source` страницы |
+| Регистрация | `src/features/register-cta/` | `RegisterTrigger.astro`, `trigger.ts`, `RegisterDialog.tsx` → `src/shared/lib/panel.ts` | `POST /api/register` → `src/pages/api/register.ts` |
 | AI-ввод в hero | `src/features/prompt-input/` | `PromptCard.astro`, `submit.ts`, `dock.ts` → `src/shared/lib/prompt.ts` | форма внутри hero, переносит текст в `#lead`, событие `aicraft:prompt` |
 | Демо-холст | `src/features/demo-canvas/` | `DemoCanvasLazy.tsx` → `DemoCanvas.tsx` → `DemoCanvasFlow.tsx` | `src/widgets/demo-section/DemoSection.astro`, `client:media="(min-width: 48rem)"` |
 | Демо без JS | `src/widgets/demo-section/` | `DemoScheme.astro`, `src/features/demo-canvas/DemoCanvasStatic.tsx` | статичная схема в HTML |
-| Шапка и меню | `src/widgets/site-header/` | `Header.astro` → `src/features/mobile-menu/MobileMenu.tsx`, `src/features/header-scroll/HeaderScroll.tsx` | `BaseLayout.astro` |
+| Шапка и меню | `src/widgets/site-header/` | `Header.astro` → `src/features/mobile-menu/menu.ts`, `src/features/header-scroll/scroll.ts` | `BaseLayout.astro` |
 | Переключатель языка | `src/widgets/site-header/` | `Header.astro`, адреса из `src/shared/lib/links.ts` | hreflang-пара из `src/shared/seo/hreflang/hreflang.ts` |
-| Мобильная панель призыва | `src/features/sticky-cta-bar/` | `StickyCtaBar.tsx`, `visibility.ts` | `BaseLayout.astro`, `client:idle` |
-| Возврат наверх | `src/features/back-to-top/` | `BackToTop.tsx`, `scroll.ts` | `BaseLayout.astro`, `client:idle` |
-| Согласие на cookie | `src/features/cookie-consent/` | `CookieConsent.tsx` → `src/shared/lib/analytics.ts` | `BaseLayout.astro`, `client:idle` |
-| Счётчики после согласия | `src/features/consent-gate/` | `ConsentGate.tsx` | `BaseLayout.astro`, конфиг из `GET /api/v1/analytics/config` |
-| Цели аналитики | `src/features/analytics-goals/` | `Analytics.tsx`, имена целей — `src/shared/lib/analytics.ts` | `POST /api/collect` → `src/pages/api/collect.ts` |
-| Глубина прокрутки | `src/features/scroll-depth/` | `ScrollDepth.tsx` | `BaseLayout.astro`, цели `scroll_depth_50` и `scroll_depth_90` |
-| UTM и источник заявки | `src/features/utm-capture/` + `src/middleware.ts` | `UtmCapture.tsx`, `src/shared/lib/utm.ts`, `src/lib/api/attribution.ts` | cookie `aicraft_attribution` → заголовок `X-Attribution` в заявке |
-| Попап при уходе | `src/features/exit-intent/` | `ExitIntent.tsx`, `trigger.ts` | `BaseLayout.astro`, только десктоп, раз за сессию |
+| Мобильная панель призыва | `src/features/sticky-cta-bar/` | `StickyCtaBar.astro`, `bar.ts`, `visibility.ts` | `BaseLayout.astro`, без React |
+| Возврат наверх | `src/features/back-to-top/` | `BackToTop.astro`, `button.ts`, `scroll.ts` | `BaseLayout.astro`, без React |
+| Согласие на cookie | `src/features/cookie-consent/` | `CookieConsent.astro`, `consent.ts` → `src/shared/lib/analytics.ts` | `BaseLayout.astro`, без React |
+| Счётчики после согласия | `src/features/consent-gate/` | `ConsentGate.astro` | `BaseLayout.astro`, конфиг из `GET /api/v1/analytics/config` |
+| Цели аналитики | `src/features/analytics-goals/` | `Analytics.astro`, имена целей — `src/shared/lib/analytics.ts` | `POST /api/collect` → `src/pages/api/collect.ts` |
+| Глубина прокрутки | `src/features/scroll-depth/` | `ScrollDepth.astro` | `BaseLayout.astro`, цели `scroll_depth_50` и `scroll_depth_90` |
+| UTM и источник заявки | `src/features/utm-capture/` + `src/middleware.ts` | `UtmCapture.astro`, `src/shared/lib/utm.ts`, `src/lib/api/attribution.ts` | cookie `aicraft_attribution` → заголовок `X-Attribution` в заявке |
+| Попап при уходе | `src/features/exit-intent/` | `ExitIntent.astro`, `intent.ts`, `trigger.ts` | `BaseLayout.astro`, только десктоп, раз за сессию |
 | Табы связок | `src/features/tab-switch/` | `TabSwitch.astro`, `Tab.astro`, `hash.ts` | `src/widgets/scenarios-section/ScenariosSection.astro` |
 | Ссылки с целями | `src/features/tracked-link/` | `TrackedLink.astro` | карточки секций и связанные ссылки, цель `card_click` |
 | FAQ | `src/widgets/faq-section/` | `FaqSection.astro` → `src/entities/faq-item/FaqItem.astro` на `<details>` | `#section-faq` в `LandingHub.astro`, вопросы из тела страницы |
