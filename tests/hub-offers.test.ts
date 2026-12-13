@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../src/lib/api/errors';
 import { optionalList } from '../src/lib/content/optional';
-import { planItems } from '../src/lib/content/plans';
-import { testimonialItems } from '../src/lib/content/testimonials';
+import { planItems } from '../src/shared/lib/content/plans';
+import { testimonialItems } from '../src/shared/lib/content/testimonials';
 import { entry } from './seo-fixtures';
 
 describe('карточки планов', () => {

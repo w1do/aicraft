@@ -1,3 +1,4 @@
+import { parseRetryAfter } from '../../shared/lib/http';
 import { ATTRIBUTION_HEADER, normalizeAttribution } from './attribution';
 import { ApiError } from './errors';
 import type {
@@ -59,15 +60,6 @@ export interface EntriesQuery {
   direction?: 'asc' | 'desc';
   per_page?: number;
   page?: number;
-}
-
-export function parseRetryAfter(value: string | null | undefined): number | undefined {
-  const raw = value?.trim();
-  if (!raw) return undefined;
-  if (/^\d+$/.test(raw)) return Number(raw);
-  const date = Date.parse(raw);
-  if (Number.isNaN(date)) return undefined;
-  return Math.max(0, Math.ceil((date - Date.now()) / 1000));
 }
 
 function asObject(value: unknown): Record<string, unknown> | undefined {

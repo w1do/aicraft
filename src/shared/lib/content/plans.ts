@@ -1,4 +1,4 @@
-import type { Plan } from '../api/types';
+import type { Plan } from '../types';
 
 export type PlanPeriod = Plan['interval'];
 

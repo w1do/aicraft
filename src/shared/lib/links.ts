@@ -1,4 +1,4 @@
-import { legalPageSlug, pathFor, type Locale } from '../../lib/routes';
+import { legalPageSlug, pathFor, type Locale } from './routes';
 
 export interface Crumb {
   label: string;

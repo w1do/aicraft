@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from 'astro:env/server';
-import { absoluteUrl } from '../lib/routes';
+import { absoluteUrl } from '../shared/lib/routes';
 import { buildRss, rssChannel, rssItemsFor } from '../shared/seo/rss/rss';
-import { feedErrorResponse, xmlResponse } from '../shared/seo/xml/xml';
+import { feedErrorResponse, xmlResponse } from '../lib/server/seo/xml-response';
 import { getCategories, listPosts } from '../lib/server/cms';
 
 export const GET: APIRoute = async () => {

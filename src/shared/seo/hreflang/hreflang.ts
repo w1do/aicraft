@@ -6,7 +6,7 @@ import {
   pathFor,
   SITE_LOCALES,
   type Locale,
-} from '../../../lib/routes';
+} from '../../lib/routes';
 import type { MetaAlternate } from '../meta/meta';
 
 export interface TranslationPair {

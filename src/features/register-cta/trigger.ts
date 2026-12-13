@@ -1,6 +1,6 @@
 import type { Locale } from '../../shared/lib/i18n';
 import { lazyModule } from '../../shared/lib/lazy-module';
-import type { OverlayHandle } from '../../shared/lib/mount-overlay';
+import type { OverlayHandle } from '../../shared/ui/overlay/mount-overlay';
 
 export function initRegisterCta(doc: Document = document, win: Window = window): void {
   const opened = new Map<HTMLElement, OverlayHandle>();

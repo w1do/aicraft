@@ -1,4 +1,4 @@
-import type { CollectionEntry } from '../api/types';
+import type { CollectionEntry } from '../types';
 import { entryLocale, entryString, entryValue } from './entry';
 import type { Locale } from '../routes';
 

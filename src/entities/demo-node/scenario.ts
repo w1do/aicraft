@@ -1,20 +1,5 @@
 import type { ScenarioNodeKind } from '../../shared/lib/i18n';
-
-export type ScenarioEdgeKind = 'wait' | 'continue';
-
-export interface ScenarioNodeSpec {
-  id: string;
-  kind: ScenarioNodeKind;
-  x: number;
-  y: number;
-}
-
-export interface ScenarioEdgeSpec {
-  id: string;
-  source: string;
-  target: string;
-  kind: ScenarioEdgeKind;
-}
+import type { ScenarioEdgeSpec, ScenarioNodeSpec } from './types';
 
 export const SCENARIO_NODES: readonly ScenarioNodeSpec[] = [
   { id: 'start', kind: 'start', x: 0, y: 0 },

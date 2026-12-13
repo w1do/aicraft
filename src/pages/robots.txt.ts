@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from 'astro:env/server';
-import { absoluteUrl } from '../lib/routes';
+import { absoluteUrl } from '../shared/lib/routes';
 
 export const GET: APIRoute = () => {
   const body = [

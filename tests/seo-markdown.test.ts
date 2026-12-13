@@ -6,7 +6,7 @@ import {
   parseList,
   renderMarkdown,
   slugifyHeading,
-} from '../src/lib/content/markdown';
+} from '../src/shared/lib/content/markdown';
 
 describe('renderMarkdown', () => {
   it('вырезает script и обработчики событий', () => {

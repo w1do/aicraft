@@ -1,5 +1,5 @@
 import type { Locale } from '../../shared/lib/i18n';
-import { mountOverlay, type OverlayHandle } from '../../shared/lib/mount-overlay';
+import { mountOverlay, type OverlayHandle } from '../../shared/ui/overlay/mount-overlay';
 import LeadDialog from './LeadDialog';
 
 export interface LeadDialogOptions {

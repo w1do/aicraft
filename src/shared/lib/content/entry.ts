@@ -1,4 +1,4 @@
-import type { CollectionEntry, MediaAsset } from '../api/types';
+import type { CollectionEntry, MediaAsset } from '../types';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '../routes';
 
 export function entryValue(entry: CollectionEntry, key: string): unknown {

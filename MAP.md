@@ -53,7 +53,7 @@
 | 404 и 503 | `src/widgets/error-page/` | `ErrorPage.astro` | `src/pages/404.astro`, `src/pages/503.astro`, `src/pages/[...path].astro`, `src/middleware.ts` |
 | SEO-голова страницы | `src/components/templates/seo.ts` | `pageHead`, `staticHead`, `breadcrumbItems` → `src/shared/seo/meta/`, `src/shared/seo/seo-head/SeoHead.astro` | `src/layouts/BaseLayout.astro` |
 | JSON-LD | `src/shared/seo/json-ld/` | `jsonld.ts` в сборке `pageHead` | `<script type="application/ld+json">` в head |
-| Карта сайта | `src/shared/seo/sitemap/`, `src/shared/seo/sources/` | `sitemap.ts`, `sources.ts` | `src/pages/sitemap.xml.ts`, `sitemap-ru.xml.ts`, `sitemap-en.xml.ts` |
+| Карта сайта | `src/shared/seo/sitemap/`, `src/lib/server/seo/` | `sitemap.ts`, `sources.ts` | `src/pages/sitemap.xml.ts`, `sitemap-ru.xml.ts`, `sitemap-en.xml.ts` |
 | Файл ключа IndexNow | `src/pages/[indexnowkey].txt.ts` | сравнение с `INDEXNOW_KEY` | `GET /<key>.txt` |
 | Ревалидация контента | `src/lib/server/revalidate.ts` | `handleRevalidate`, `revalidateDeps` | `src/pages/api/revalidate.ts` |
 | Тексты интерфейса | `src/lib/dictionary/` | `hub.ru.json`, `hub.en.json`, `index.ts` (`t`, `plural`) | заголовки секций, подписи, строки островов |
@@ -110,4 +110,4 @@
 
 Загрузка данных шаблонов — `src/components/templates/data.ts`; разбор тела страницы на лид, прозу,
 шаги и FAQ — `splitBody` и `pageContent` в `src/lib/slots.ts`; markdown, заголовки и FAQ —
-`src/lib/content/markdown.ts`.
+`src/shared/lib/content/markdown.ts`.

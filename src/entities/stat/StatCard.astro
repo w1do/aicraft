@@ -2,13 +2,11 @@
 import type { ComponentProps, HTMLAttributes } from 'astro/types';
 import Icon from '../../shared/ui/icon/Icon.astro';
 import StatCounter from '../../shared/ui/stat-counter/StatCounter.astro';
+import type { StatCardData } from './types';
 
 type IconName = ComponentProps<typeof Icon>['name'];
 
-interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
-  value: number;
-  label: string;
-  suffix?: string;
+interface Props extends Omit<HTMLAttributes<'div'>, 'class'>, StatCardData {
   icon?: IconName | null;
   class?: string;
 }

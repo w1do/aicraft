@@ -66,7 +66,7 @@ src/
 | `data.ts` | загрузка данных шаблонов: каталоги, страницы, посты, гайды, тарифы, отзывы |
 | `seo.ts` | `pageHead`, `staticHead`, хлебные крошки, hreflang, JSON-LD |
 
-### `shared/ui` — 29 папок
+### `shared/ui` — 30 папок
 
 Каждая папка — один примитив; `.astro` без гидрации, кроме явно React-файлов.
 
@@ -92,6 +92,7 @@ src/
 | `marquee` | `Marquee.astro` | бегущая строка |
 | `mock-frame` | `MockFrame.astro` | рамка для мокапа |
 | `modal` | `Modal.tsx` | модалка: фокус-ловушка, Esc, возврат фокуса |
+| `overlay` | `mount-overlay.tsx` | монтаж диалога в React по клику на кнопку |
 | `panel` | `Panel.astro` | панель-поверхность с тоном |
 | `prose` | `Prose.astro` | типографика markdown-текста |
 | `section` | `Section.astro` | секция страницы с тоном фона |
@@ -113,13 +114,13 @@ src/
 | `feature` | `FeatureCard.astro`, `types.ts` | карточка возможности |
 | `combo` | `ComboCard.astro`, `types.ts` | связка «канал × ниша» |
 | `step-item` | `StepItem.astro`, `StepCard.astro`, `types.ts` | шаг сценария подключения |
-| `stat` | `StatCard.astro` | счётчик каталога |
+| `stat` | `StatCard.astro`, `types.ts` | счётчик каталога |
 | `faq-item` | `FaqItem.astro`, `types.ts` | вопрос и ответ |
 | `security-item` | `SecurityItem.astro`, `types.ts` | правило безопасности |
 | `comparison-row` | `ComparisonRow.astro`, `types.ts` | строка таблицы сравнения |
 | `plan-card` | `PlanCard.astro`, `types.ts` | карточка тарифа; выводится при данных |
 | `post-card` | `PostCard.astro`, `types.ts` | карточка поста блога |
-| `demo-node` | `DemoNode.astro`, `scenario.ts` | узел демо-сценария на холсте |
+| `demo-node` | `DemoNode.astro`, `scenario.ts`, `types.ts` | узел демо-сценария на холсте |
 
 ### `features` — 17 папок
 
@@ -181,17 +182,17 @@ src/
 
 | Папка | Файлы | Назначение |
 | --- | --- | --- |
-| `lib/` | `analytics.ts`, `http.ts`, `utm.ts`, `prompt.ts`, `panel.ts`, `overlay.ts`, `motion.ts`, `i18n.ts`, `links.ts`, `money.ts`, `typography.ts` | клиентские утилиты: цели, POST-обёртка с разбором ошибок, UTM, перенос текста в заявку, ссылки панели, проверка открытых оверлеев, движение, строки островов, построение адресов, формат денег, переносы в составных словах |
+| `lib/` | `analytics.ts`, `http.ts`, `utm.ts`, `prompt.ts`, `panel.ts`, `overlay.ts`, `motion.ts`, `i18n.ts`, `links.ts`, `money.ts`, `typography.ts`, `routes.ts`, `types.ts` | клиентские утилиты: цели, POST-обёртка с разбором ошибок, UTM, перенос текста в заявку, ссылки панели, проверка открытых оверлеев, движение, строки островов, построение адресов, формат денег, переносы в составных словах, маршруты и типы контента |
+| `lib/content/` | `entry.ts`, `markdown.ts`, `plans.ts`, `testimonials.ts` | поля записи коллекции, markdown в HTML, тарифы и отзывы в модели карточек |
 | `seo/seo-head/` | `SeoHead.astro` | мета-теги, `link rel`, JSON-LD в head |
 | `seo/meta/` | `meta.ts` | title, description, Open Graph, Twitter, canonical, robots |
 | `seo/record/` | `record.ts` | единая модель SEO для страницы, поста и записи коллекции |
 | `seo/json-ld/` | `jsonld.ts` | `Organization`, `WebSite`, `BreadcrumbList`, `FAQPage`, `Article`/`BlogPosting`, `SoftwareApplication`, `WebPage` |
 | `seo/hreflang/` | `hreflang.ts` | пары локалей и `x-default` |
 | `seo/sitemap/` | `sitemap.ts` | сбор `urlset`, `lastmod` и `xhtml:link`, индекс карты |
-| `seo/sources/` | `sources.ts` | источники для карты: хабы, коллекции, посты, рубрики |
 | `seo/rss/` | `rss.ts` | ленты блога |
 | `seo/validate/` | `validate.ts` | длины title и description, размер OG-картинки |
-| `seo/xml/` | `xml.ts` | экранирование, ответы XML, ошибка лент |
+| `seo/xml/` | `xml.ts` | экранирование значений для карты и лент |
 
 ### `lib`
 
@@ -200,7 +201,9 @@ src/
 | `api/client.ts` | HTTP-клиент платформы: пути, таймаут, `Retry-After`, `ApiError` |
 | `api/server.ts` | серверный клиент с ключом проекта |
 | `api/attribution.ts` | cookie `aicraft_attribution` и заголовок `X-Attribution` |
-| `api/errors.ts`, `api/types.ts`, `api/index.ts` | ошибки, типы ответов, точка входа пакета |
+| `api/errors.ts`, `api/types.ts`, `api/index.ts` | ошибки, реэкспорт типов из `shared/lib/types`, точка входа пакета |
+| `server/seo/sources.ts` | источники для карты сайта: хабы, коллекции, посты, рубрики |
+| `server/seo/xml-response.ts` | XML-ответ, `Cache-Control` и ошибка лент с `Retry-After` |
 | `server/cms.ts` | обёртки запросов страниц, постов, коллекций, компании, тарифов с тегами кэша |
 | `server/cache.ts` | `apiCache`: TTL, лимит записей, склейка одновременных вызовов |
 | `server/html-cache.ts` | кэш готового HTML: TTL, лимит, инвалидация по путям |
@@ -208,12 +211,8 @@ src/
 | `server/revalidate.ts` | вебхук ревалидации: секрет, разбор `paths`/`tags`/`all` |
 | `server/indexnow.ts` | отправка адресов в IndexNow |
 | `server/og-image.ts` | чтение размеров OG-картинки для валидации 1200×630 |
-| `content/entry.ts` | доступ к полям записи коллекции и её адресу |
-| `content/markdown.ts` | markdown в HTML, заголовки, FAQ, якоря |
 | `content/optional.ts` | необязательные коллекции: пустой ответ вместо ошибки |
-| `content/plans.ts`, `content/testimonials.ts` | тарифы и отзывы в модели карточек |
 | `dictionary/hub.ru.json`, `hub.en.json`, `index.ts` | словарь интерфейса: 146 ключей на локаль, `t()` и `plural()` |
-| `routes.ts` | локали, виды маршрутов, `pathFor`, разбор пути |
 | `slots.ts` | модель контента страницы, реестр секций шаблонов, карточки и тона |
 | `seo/legal-head.ts` | head правовой страницы |
 | `middleware.ts` (корень `src`) | HTML-кэш, cookie атрибуции, подмена ответа на `/503` |

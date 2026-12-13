@@ -1,4 +1,4 @@
-import { absoluteUrl, DEFAULT_LOCALE, isLocale, type Locale } from '../../../lib/routes';
+import { absoluteUrl, DEFAULT_LOCALE, isLocale, type Locale } from '../../lib/routes';
 import type { SeoRecord } from '../record/record';
 
 export const DEFAULT_SITE_NAME = 'AiCRAFT';

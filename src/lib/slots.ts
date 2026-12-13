@@ -1,8 +1,8 @@
+import { entryLocale, entryMedia, entryRouteSlug, entryString } from '../shared/lib/content/entry';
+import { markdownToPlainText, parseFaq, parseList, slugifyHeading, type FaqItem } from '../shared/lib/content/markdown';
+import { DEFAULT_LOCALE, isLocale, type Locale } from '../shared/lib/routes';
 import type { CollectionEntry, ContentPage, Post } from './api/types';
-import { entryLocale, entryMedia, entryRouteSlug, entryString } from './content/entry';
-import { markdownToPlainText, parseFaq, parseList, slugifyHeading, type FaqItem } from './content/markdown';
 import { t } from './dictionary';
-import { DEFAULT_LOCALE, isLocale, type Locale } from './routes';
 
 export { DEFAULT_LOCALE, isLocale };
 export type { Locale, FaqItem };

@@ -1,4 +1,5 @@
-export { ApiClient, createApiClient, DEFAULT_TIMEOUT_MS, ENTRIES_MAX_PER_PAGE, parseRetryAfter } from './client';
+export { ApiClient, createApiClient, DEFAULT_TIMEOUT_MS, ENTRIES_MAX_PER_PAGE } from './client';
+export { parseRetryAfter } from '../../shared/lib/http';
 export type { ApiClientOptions, EntriesQuery, HttpMethod, PostsQuery, QueryParams, QueryValue, RequestOptions } from './client';
 export { ApiError } from './errors';
 export type { ApiErrorCode, ApiErrorInit, ClientErrorCode, PlatformErrorCode } from './errors';

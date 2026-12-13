@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApiClient, parseRetryAfter, type ApiClientOptions } from '../src/lib/api/client';
+import { createApiClient, type ApiClientOptions } from '../src/lib/api/client';
+import { parseRetryAfter } from '../src/shared/lib/http';
 import { ApiError } from '../src/lib/api/errors';
 
 const BASE = 'https://backend.test';

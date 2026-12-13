@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from 'astro:env/server';
-import { absoluteUrl } from '../lib/routes';
+import { absoluteUrl } from '../shared/lib/routes';
 import { buildSitemapIndex } from '../shared/seo/sitemap/sitemap';
-import { xmlResponse } from '../shared/seo/xml/xml';
+import { xmlResponse } from '../lib/server/seo/xml-response';
 
 export const GET: APIRoute = () =>
   xmlResponse(

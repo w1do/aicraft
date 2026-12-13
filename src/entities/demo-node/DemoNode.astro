@@ -1,10 +1,7 @@
 ---
-import type { ScenarioNodeKind } from '../../shared/lib/i18n';
+import type { DemoNodeData } from './types';
 
-interface Props {
-  kind: ScenarioNodeKind;
-  label: string;
-  hint: string;
+interface Props extends DemoNodeData {
   class?: string;
 }
 

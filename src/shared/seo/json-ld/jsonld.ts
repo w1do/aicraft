@@ -1,6 +1,6 @@
-import type { Company } from '../../../lib/api/types';
-import { markdownToPlainText, type FaqItem } from '../../../lib/content/markdown';
-import { absoluteUrl, DEFAULT_LOCALE, type Locale } from '../../../lib/routes';
+import type { Company } from '../../lib/types';
+import { markdownToPlainText, type FaqItem } from '../../lib/content/markdown';
+import { absoluteUrl, DEFAULT_LOCALE, type Locale } from '../../lib/routes';
 import type { SeoRecord } from '../record/record';
 import { DEFAULT_SITE_NAME } from '../meta/meta';
 

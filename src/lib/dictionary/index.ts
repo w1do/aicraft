@@ -1,4 +1,4 @@
-import type { Locale } from '../routes';
+import type { Locale } from '../../shared/lib/routes';
 import ru from './hub.ru.json';
 import en from './hub.en.json';
 

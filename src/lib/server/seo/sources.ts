@@ -1,8 +1,8 @@
-import { SITE_LOCALES } from '../../../lib/routes';
-import { getCategories, getHubPage, listEntries, listPosts } from '../../../lib/server/cms';
-import type { SeoRecord } from '../record/record';
-import { recordFromPage } from '../record/record';
-import type { SitemapCollection, SitemapSources } from '../sitemap/sitemap';
+import { SITE_LOCALES } from '../../../shared/lib/routes';
+import type { SeoRecord } from '../../../shared/seo/record/record';
+import { recordFromPage } from '../../../shared/seo/record/record';
+import type { SitemapCollection, SitemapSources } from '../../../shared/seo/sitemap/sitemap';
+import { getCategories, getHubPage, listEntries, listPosts } from '../cms';
 
 export async function getHubRecords(): Promise<SeoRecord[]> {
   const records: SeoRecord[] = [];

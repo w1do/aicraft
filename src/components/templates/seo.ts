@@ -1,7 +1,7 @@
 import { SITE_URL } from 'astro:env/server';
 import { ApiError } from '../../lib/api/errors';
 import type { Company } from '../../lib/api/types';
-import type { FaqItem } from '../../lib/content/markdown';
+import type { FaqItem } from '../../shared/lib/content/markdown';
 import {
   hreflangAlternates,
   hubTranslationPairs,
@@ -22,7 +22,7 @@ import {
 import { buildMeta, type BuiltMeta, type MetaAlternate } from '../../shared/seo/meta/meta';
 import type { SeoRecord } from '../../shared/seo/record/record';
 import { reportSeoIssues, validateSeo } from '../../shared/seo/validate/validate';
-import { absoluteUrl, type Locale } from '../../lib/routes';
+import { absoluteUrl, type Locale } from '../../shared/lib/routes';
 import type { Crumb } from '../../shared/lib/links';
 import { getCompany } from '../../lib/server/cms';
 import { ogImageSize } from '../../lib/server/og-image';

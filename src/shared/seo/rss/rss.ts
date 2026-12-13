@@ -1,6 +1,6 @@
-import type { Category, Post } from '../../../lib/api/types';
-import { markdownToPlainText } from '../../../lib/content/markdown';
-import { absoluteUrl, pathFor, type Locale } from '../../../lib/routes';
+import type { Category, Post } from '../../lib/types';
+import { markdownToPlainText } from '../../lib/content/markdown';
+import { absoluteUrl, pathFor, type Locale } from '../../lib/routes';
 import { recordFromPost } from '../record/record';
 import { validateSeo } from '../validate/validate';
 import { escapeXml } from '../xml/xml';

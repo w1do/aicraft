@@ -1,5 +1,5 @@
-import type { CollectionEntry, ContentPage, Post } from '../../../lib/api/types';
-import { entryMedia, entryString } from '../../../lib/content/entry';
+import type { CollectionEntry, ContentPage, Post } from '../../lib/types';
+import { entryMedia, entryString } from '../../lib/content/entry';
 
 export type SeoRecordType = 'page' | 'post' | 'entry';
 

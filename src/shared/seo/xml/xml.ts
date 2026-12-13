@@ -1,8 +1,3 @@
-import { ApiError } from '../../../lib/api/errors';
-
-export const XML_CACHE_CONTROL = 'public, max-age=3600';
-export const DEFAULT_RETRY_AFTER_SECONDS = 30;
-
 export function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -10,24 +5,4 @@ export function escapeXml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
-}
-
-export function xmlResponse(body: string, contentType = 'application/xml; charset=utf-8'): Response {
-  return new Response(body, {
-    status: 200,
-    headers: { 'Content-Type': contentType, 'Cache-Control': XML_CACHE_CONTROL },
-  });
-}
-
-export function feedErrorResponse(error: unknown): Response {
-  if (!(error instanceof ApiError)) throw error;
-  return new Response('Service Unavailable', {
-    status: 503,
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'Retry-After': String(error.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS),
-      'X-Robots-Tag': 'noindex',
-    },
-  });
 }

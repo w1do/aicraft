@@ -1,4 +1,4 @@
-import type { AnalyticsConfig } from '../../lib/api/types';
+import type { AnalyticsConfig } from './types';
 import { readUtm } from './utm';
 
 export type { AnalyticsConfig };

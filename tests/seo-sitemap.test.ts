@@ -6,7 +6,7 @@ import {
   collectSitemap,
   type SitemapSources,
 } from '../src/shared/seo/sitemap/sitemap';
-import { feedErrorResponse } from '../src/shared/seo/xml/xml';
+import { feedErrorResponse } from '../src/lib/server/seo/xml-response';
 import { category, entry, post, seoRecord } from './seo-fixtures';
 
 const SITE = 'https://aicraft.agency';

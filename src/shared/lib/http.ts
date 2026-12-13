@@ -1,5 +1,3 @@
-import { parseRetryAfter } from '../../lib/api/client';
-
 export const LEAD_ENDPOINT = '/api/lead';
 export const REGISTER_ENDPOINT = '/api/register';
 
@@ -19,6 +17,15 @@ export type SubmitOutcome<T> = { ok: true; data: T } | { ok: false; error: Submi
 export interface PostJsonOptions {
   fetchImpl?: typeof globalThis.fetch;
   signal?: AbortSignal;
+}
+
+export function parseRetryAfter(value: string | null | undefined): number | undefined {
+  const raw = value?.trim();
+  if (!raw) return undefined;
+  if (/^\d+$/.test(raw)) return Number(raw);
+  const date = Date.parse(raw);
+  if (Number.isNaN(date)) return undefined;
+  return Math.max(0, Math.ceil((date - Date.now()) / 1000));
 }
 
 interface ErrorPayload {

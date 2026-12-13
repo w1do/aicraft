@@ -1,9 +1,9 @@
+import { entryLocale } from '../../shared/lib/content/entry';
+import { hubPageSlug, legalPageSlug, type Locale } from '../../shared/lib/routes';
 import type { ApiClient, EntriesQuery, PostsQuery, QueryParams } from '../api/client';
 import type { Category, CollectionEntry, Company, ContentPage, Envelope, Plan, Post } from '../api/types';
 import { ApiError } from '../api/errors';
 import { serverApi } from '../api/server';
-import { entryLocale } from '../content/entry';
-import { hubPageSlug, legalPageSlug, type Locale } from '../routes';
 import { apiCache } from './cache';
 
 export const tags = {

@@ -1,6 +1,6 @@
 import { SITE_URL } from 'astro:env/server';
 import type { ContentPage } from '../api/types';
-import type { Locale } from '../routes';
+import type { Locale } from '../../shared/lib/routes';
 import type { Crumb } from '../../shared/lib/links';
 import { hreflangAlternates, legalTranslationPairs, type HubPages } from '../../shared/seo/hreflang/hreflang';
 import {

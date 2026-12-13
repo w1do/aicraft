@@ -17,7 +17,8 @@ import {
 import flowStyles from '@xyflow/react/dist/style.css?inline';
 import { useCallback, useMemo, useState, type CSSProperties } from 'react';
 import { strings, type DemoStrings, type Locale, type ScenarioNodeKind } from '../../shared/lib/i18n';
-import { NODE_ACCENT, SCENARIO_EDGES, SCENARIO_NODES, type ScenarioEdgeKind } from '../../entities/demo-node/scenario';
+import { NODE_ACCENT, SCENARIO_EDGES, SCENARIO_NODES } from '../../entities/demo-node/scenario';
+import type { ScenarioEdgeKind } from '../../entities/demo-node/types';
 
 export interface DemoCanvasFlowProps {
   locale: Locale;

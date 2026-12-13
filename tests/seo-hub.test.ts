@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createApiClient, type ApiClientOptions } from '../src/lib/api/client';
 import type { ContentPage } from '../src/lib/api/types';
-import { HUB_PAGE_SLUGS, hubPageSlug, SITE_LOCALES } from '../src/lib/routes';
+import { HUB_PAGE_SLUGS, hubPageSlug, SITE_LOCALES } from '../src/shared/lib/routes';
 import { hreflangAlternates, hubTranslationPairs } from '../src/shared/seo/hreflang/hreflang';
 import { recordFromPage } from '../src/shared/seo/record/record';
 import { collectSitemap, type SitemapSources } from '../src/shared/seo/sitemap/sitemap';

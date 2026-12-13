@@ -19,7 +19,7 @@ import {
   nichePath,
   postPath,
 } from '../src/shared/lib/links';
-import { parsePath } from '../src/lib/routes';
+import { parsePath } from '../src/shared/lib/routes';
 
 function catalog(): CatalogLists {
   return {

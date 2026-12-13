@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrl, isLocale, parsePath, pathFor, stripLocale } from '../src/lib/routes';
+import { absoluteUrl, isLocale, parsePath, pathFor, stripLocale } from '../src/shared/lib/routes';
 
 describe('pathFor', () => {
   it('строит адреса всех типов страниц', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createApiClient, type ApiClientOptions } from '../src/lib/api/client';
 import type { ContentPage, Seo } from '../src/lib/api/types';
-import { LEGAL_PAGE_SLUGS, legalLocale, legalPageSlug, pathFor, SITE_LOCALES } from '../src/lib/routes';
+import { LEGAL_PAGE_SLUGS, legalLocale, legalPageSlug, pathFor, SITE_LOCALES } from '../src/shared/lib/routes';
 import { legalHead } from '../src/lib/seo/legal-head';
 import { getLegalPage } from '../src/lib/server/cms';
 import { legalPath } from '../src/shared/lib/links';

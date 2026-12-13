@@ -1,6 +1,6 @@
-import type { Category, CollectionEntry, Post } from '../../../lib/api/types';
-import { entryRouteSlug, entryString, hasLocale } from '../../../lib/content/entry';
-import { absoluteUrl, isLocale, pathFor, SITE_LOCALES, type Locale } from '../../../lib/routes';
+import type { Category, CollectionEntry, Post } from '../../lib/types';
+import { entryRouteSlug, entryString, hasLocale } from '../../lib/content/entry';
+import { absoluteUrl, isLocale, pathFor, SITE_LOCALES, type Locale } from '../../lib/routes';
 import { hreflangAlternates, type TranslationPair } from '../hreflang/hreflang';
 import type { MetaAlternate } from '../meta/meta';
 import { recordFromEntry, recordFromPost, type SeoRecord } from '../record/record';
