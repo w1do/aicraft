@@ -3,25 +3,20 @@ import { describe, expect, it } from 'vitest';
 import DemoCanvas from '../src/features/demo-canvas/DemoCanvas';
 import DemoCanvasLazy from '../src/features/demo-canvas/DemoCanvasLazy';
 import LeadForm from '../src/features/lead-form/LeadForm';
-import LeadPopup from '../src/features/lead-popup/LeadPopup';
-import RegisterCta from '../src/features/register-cta/RegisterCta';
+import LeadDialog from '../src/features/lead-popup/LeadDialog';
+import RegisterDialog from '../src/features/register-cta/RegisterDialog';
 
 describe('SSR островов', () => {
-  it('RegisterCta отдаёт кнопку и не рендерит модалку до клика', () => {
-    const html = renderToString(<RegisterCta locale="ru" source="hero" panelUrl="https://assist.w1do.ru" />);
-    expect(html).toContain('Создать своего бота');
-    expect(html).toContain('data-cta="register:hero"');
-    expect(html).not.toContain('role="dialog"');
+  it('диалоги не отдают разметку на сервере', () => {
+    expect(renderToString(<RegisterDialog locale="ru" source="hero" open onClose={() => {}} />)).toBe('');
+    expect(renderToString(<LeadDialog locale="ru" source="overlay" open onClose={() => {}} />)).toBe('');
   });
 
-  it('LeadForm отдаёт форму с honeypot, LeadPopup — кнопку-триггер', () => {
+  it('LeadForm отдаёт форму с honeypot', () => {
     const form = renderToString(<LeadForm locale="ru" variant="footer" source="footer" />);
     expect(form).toContain('data-form="lead:footer:footer"');
     expect(form).toContain('name="website"');
     expect(form).toContain('tabindex="-1"');
-
-    const popup = renderToString(<LeadPopup locale="ru" source="channel:telegram" intent="waitlist" />);
-    expect(popup).toContain('data-cta="lead:channel:telegram"');
   });
 
   it('DemoCanvasLazy на сервере отдаёт заглушку', () => {

@@ -146,10 +146,6 @@ test.describe('модалка заявки', () => {
   test('открывается с клавиатуры, держит фокус, Esc закрывает и возвращает фокус', async ({ page }) => {
     await page.goto('/assistant/max');
     await page.locator('#cta').scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => {
-      const island = document.querySelector('#cta astro-island');
-      return island !== null && !island.hasAttribute('ssr');
-    });
 
     const trigger = page.locator('#cta [data-cta^="lead:"]').first();
     const dialog = page.getByRole('dialog');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { hydrateIsland, readMockState, resetMock } from './harness';
+import { readMockState, resetMock } from './harness';
 
 test.describe('prompt card', () => {
   test.beforeEach(async ({ request }) => {
@@ -8,8 +8,6 @@ test.describe('prompt card', () => {
 
   test('описание из prompt card открывает форму заявки и уходит в заявку', async ({ page, request }) => {
     await page.goto('/assistant');
-    await hydrateIsland(page, '[data-prompt-popup] astro-island');
-
     const card = page.locator('[data-prompt-card]');
     await card.locator('textarea').fill('Кофейня на углу: отвечать по меню и принимать предзаказы');
     await card.getByRole('button', { name: 'Собрать ассистента' }).click();

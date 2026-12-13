@@ -1,7 +1,7 @@
 ---
 import { PANEL_URL } from 'astro:env/server';
-import RegisterCta from '../../features/register-cta/RegisterCta';
-import LeadPopup from '../../features/lead-popup/LeadPopup';
+import RegisterTrigger from '../../features/register-cta/RegisterTrigger.astro';
+import LeadTrigger from '../../features/lead-popup/LeadTrigger.astro';
 import HeroMock from './HeroMock.astro';
 import PromptCard from '../../features/prompt-input/PromptCard.astro';
 import Container from '../../shared/ui/container/Container.astro';
@@ -84,18 +84,10 @@ const accentText = words.slice(words.length - accentCount).join(' ');
           {
             ctaKind === 'waitlist' ? (
               <div class="hero__waitlist">
-                <LeadPopup
-                  client:visible
-                  locale={locale}
-                  intent="waitlist"
-                  label={t(locale, 'hub.cta.waitlist')}
-                  source={source}
-                  data-cta={`${dataCta}-primary`}
-                />
+                <LeadTrigger locale={locale} intent="waitlist" label={t(locale, 'hub.cta.waitlist')} source={source} />
               </div>
             ) : (
-              <RegisterCta
-                client:visible
+              <RegisterTrigger
                 locale={locale}
                 label={buttonLabel}
                 source={source}
@@ -132,7 +124,7 @@ const accentText = words.slice(words.length - accentCount).join(' ');
   </Container>
 
   <div class="hero__popup" data-prompt-popup>
-    <LeadPopup client:idle locale={locale} source="prompt" trigger="hidden" openOnEvent={PROMPT_EVENT} />
+    <LeadTrigger locale={locale} source="prompt" trigger="hidden" openOnEvent={PROMPT_EVENT} />
   </div>
 </section>
 

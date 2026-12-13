@@ -2,7 +2,7 @@
 import { PANEL_URL } from 'astro:env/server';
 import HeaderScroll from '../../features/header-scroll/HeaderScroll.astro';
 import MobileMenu from '../../features/mobile-menu/MobileMenu.astro';
-import RegisterCta from '../../features/register-cta/RegisterCta';
+import RegisterTrigger from '../../features/register-cta/RegisterTrigger.astro';
 import { t } from '../../lib/dictionary';
 import type { Locale } from '../../lib/slots';
 import { hubPath } from '../../shared/lib/links';
@@ -102,7 +102,7 @@ const loginLabel = t(locale, 'hub.nav.login');
           )
         }
         <a href={PANEL_URL} class="site-header__login" data-cta="header-login">{loginLabel}</a>
-        <RegisterCta client:visible locale={locale} label={ctaLabel} source="header" panelUrl={PANEL_URL} />
+        <RegisterTrigger locale={locale} label={ctaLabel} source="header" panelUrl={PANEL_URL} />
         <button
           type="button"
           class="site-menu-toggle"

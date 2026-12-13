@@ -1,7 +1,7 @@
 ---
 import { PANEL_URL } from 'astro:env/server';
-import RegisterCta from '../../features/register-cta/RegisterCta';
-import LeadPopup from '../../features/lead-popup/LeadPopup';
+import RegisterTrigger from '../../features/register-cta/RegisterTrigger.astro';
+import LeadTrigger from '../../features/lead-popup/LeadTrigger.astro';
 import Eyebrow from '../../shared/ui/eyebrow/Eyebrow.astro';
 import Panel from '../../shared/ui/panel/Panel.astro';
 import { t } from '../../lib/dictionary';
@@ -37,10 +37,9 @@ const {
     <div class="cta__action">
       {
         ctaKind === 'waitlist' ? (
-          <LeadPopup client:visible locale={locale} intent="waitlist" label={t(locale, 'hub.cta.waitlist')} source={source} />
+          <LeadTrigger locale={locale} intent="waitlist" label={t(locale, 'hub.cta.waitlist')} source={source} />
         ) : (
-          <RegisterCta
-            client:visible
+          <RegisterTrigger
             locale={locale}
             label={ctaText?.trim() || t(locale, 'hub.cta.button')}
             source={source}

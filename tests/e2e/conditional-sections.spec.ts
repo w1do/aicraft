@@ -162,15 +162,6 @@ test.describe('условные секции хаба с данными', () => 
     );
 
     await page.goto('/assistant');
-    await page.waitForFunction(
-      () => {
-        const island = document.querySelector('astro-island[component-url*="Analytics"]');
-        return island !== null && !island.hasAttribute('ssr');
-      },
-      undefined,
-      { timeout: 15_000 },
-    );
-
     await page.locator('#pricing [data-cta="pricing-month"]').click();
 
     await expect

@@ -1,0 +1,15 @@
+import type { Locale } from '../../shared/lib/i18n';
+import { mountOverlay, type OverlayHandle } from '../../shared/lib/mount-overlay';
+import LeadDialog from './LeadDialog';
+
+export interface LeadDialogOptions {
+  locale: Locale;
+  source: string;
+  intent?: 'waitlist';
+}
+
+export function mountLeadDialog({ locale, source, intent }: LeadDialogOptions): OverlayHandle {
+  return mountOverlay((open, close) => (
+    <LeadDialog locale={locale} source={source} intent={intent} open={open} onClose={close} />
+  ));
+}

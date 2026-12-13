@@ -1,0 +1,39 @@
+---
+import { strings, type Locale } from '../../shared/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  label?: string;
+  source: string;
+  intent?: 'waitlist';
+  openOnEvent?: string;
+  trigger?: 'visible' | 'hidden';
+}
+
+const { locale, label, source, intent, openOnEvent, trigger = 'visible' } = Astro.props;
+const text = strings(locale).lead;
+const hidden = trigger === 'hidden';
+---
+
+{hidden && <span class="block h-px w-full" aria-hidden="true"></span>}
+<button
+  type="button"
+  data-cta={`lead:${source}`}
+  data-lead-popup-source={source}
+  data-lead-popup-locale={locale}
+  data-lead-popup-intent={intent}
+  data-lead-popup-event={openOnEvent}
+  class={hidden
+    ? 'sr-only'
+    : 'inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-line-strong bg-paper px-5 text-sm font-semibold text-ink transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-tint'}
+  tabindex={hidden ? -1 : undefined}
+  aria-hidden={hidden ? 'true' : undefined}
+>
+  {label ?? text.popupCta}
+</button>
+
+<script>
+  import { initLeadPopup } from './trigger';
+
+  initLeadPopup();
+</script>

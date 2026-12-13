@@ -44,7 +44,6 @@ test.describe('заявки', () => {
   test('заявка из попапа на странице канала в разработке', async ({ page, request }) => {
     await page.goto('/assistant/max');
 
-    await hydrateIsland(page, '#cta astro-island');
     await page.locator('#cta').getByRole('button', { name: 'В лист ожидания' }).click();
 
     const dialog = page.getByRole('dialog');

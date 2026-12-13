@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import RegisterCta from '../src/features/register-cta/RegisterCta';
+import RegisterDialog from '../src/features/register-cta/RegisterDialog';
 
 interface StubInit {
   status: number;
@@ -52,14 +52,15 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('RegisterCta', () => {
+const DIALOG = <RegisterDialog locale="ru" source="hero" panelUrl="https://assist.w1do.ru" open onClose={() => {}} />;
+
+describe('модалка регистрации', () => {
   it('после успешной регистрации уходит в панель с токеном во фрагменте', async () => {
     const fetchMock = stubFetch({ status: 201, body: { data: { token: '1|abc123', user: { id: 7 } } } });
     const location = stubLocation();
 
     try {
-      render(<RegisterCta locale="ru" source="hero" panelUrl="https://assist.w1do.ru" />);
-      fireEvent.click(screen.getByRole('button', { name: 'Создать своего бота' }));
+      render(DIALOG);
       fillForm();
 
       await waitFor(() => expect(location.assign).toHaveBeenCalledTimes(1));
@@ -83,8 +84,7 @@ describe('RegisterCta', () => {
     const location = stubLocation();
 
     try {
-      render(<RegisterCta locale="ru" source="hero" panelUrl="https://assist.w1do.ru" />);
-      fireEvent.click(screen.getByRole('button', { name: 'Создать своего бота' }));
+      render(DIALOG);
       fillForm();
 
       expect(await screen.findByText(/Сервис временно недоступен, попробуйте через минуту/i)).toBeTruthy();

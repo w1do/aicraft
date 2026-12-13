@@ -24,13 +24,6 @@ function overlaps(left: Box | null, right: Box | null): boolean {
   );
 }
 
-async function waitLeadPopup(page: Page): Promise<void> {
-  await page.waitForFunction(() => {
-    const island = document.querySelector('[data-lead-overlay] astro-island');
-    return island !== null && !island.hasAttribute('ssr');
-  });
-}
-
 async function leaveThroughTop(page: Page): Promise<void> {
   await page.evaluate(() => {
     document.documentElement.dispatchEvent(
@@ -55,7 +48,6 @@ test.describe('мобильная панель CTA', () => {
   test('появляется после первого экрана, ведёт в попап и пропадает при оверлее', async ({ page, request }) => {
     await resetMock(request);
     await page.goto('/assistant');
-    await waitLeadPopup(page);
 
     await expect(page.locator(BAR)).toHaveCount(0);
 
@@ -114,7 +106,6 @@ test.describe('мобильная панель CTA', () => {
 
   test('выход-интент на мобильном не срабатывает', async ({ page }) => {
     await page.goto('/assistant');
-    await waitLeadPopup(page);
 
     await page.waitForTimeout(4300);
     await leaveThroughTop(page);
@@ -136,7 +127,6 @@ test.describe('десктоп', () => {
   test('уход курсора открывает попап один раз за сессию', async ({ page, request }) => {
     await resetMock(request);
     await page.goto('/assistant');
-    await waitLeadPopup(page);
 
     await page.waitForTimeout(4300);
     await leaveThroughTop(page);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PANEL_ORIGIN } from './config';
-import { hydrateIsland, readMockState, resetMock } from './harness';
+import { readMockState, resetMock } from './harness';
 
 test.describe('путь конверсии', () => {
   test.beforeEach(async ({ request }) => {
@@ -21,7 +21,6 @@ test.describe('путь конверсии', () => {
       route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>panel</title>' }),
     );
 
-    await hydrateIsland(page, 'header astro-island');
     await page.locator('header').getByRole('button', { name: 'Создать своего бота' }).click();
 
     const dialog = page.getByRole('dialog');
@@ -53,7 +52,6 @@ test.describe('путь конверсии', () => {
     );
 
     await page.goto('/assistant/telegram');
-    await hydrateIsland(page, 'header astro-island');
     await page.locator('header').getByRole('button', { name: 'Создать своего бота' }).click();
 
     const dialog = page.getByRole('dialog');

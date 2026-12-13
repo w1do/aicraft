@@ -37,8 +37,6 @@ test.describe('аналитика', () => {
 
   test('клик по CTA в hero даёт одно событие cta_click_hero', async ({ page, request }) => {
     await page.goto('/assistant');
-    await hydrateIsland(page, '[data-hero] astro-island');
-
     await page.locator('[data-cta="hero-primary"]').first().click();
     await expect(page.getByRole('dialog')).toBeVisible();
 
