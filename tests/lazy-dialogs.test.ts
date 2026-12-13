@@ -26,6 +26,12 @@ function button(doc: Document): HTMLButtonElement {
   return node;
 }
 
+function stubWindow(): Window & { location: { assign: ReturnType<typeof vi.fn> } } {
+  return { location: { assign: vi.fn() } } as unknown as Window & {
+    location: { assign: ReturnType<typeof vi.fn> };
+  };
+}
+
 describe('ленивая модалка регистрации', () => {
   it('открывается с первого клика и переиспользует диалог', async () => {
     mocks.open.mockClear();
@@ -41,11 +47,51 @@ describe('ленивая модалка регистрации', () => {
       locale: 'ru',
       source: 'hero',
       panelUrl: 'https://assist.w1do.ru',
+      returnFocusTo: button(doc),
     });
 
     button(doc).click();
     await vi.waitFor(() => expect(mocks.open).toHaveBeenCalledTimes(2));
     expect(mocks.mountRegisterDialog).toHaveBeenCalledTimes(1);
+  });
+
+  it('прогрев по наведению не монтирует диалог, клик показывает aria-busy', async () => {
+    mocks.open.mockClear();
+    mocks.mountRegisterDialog.mockClear();
+    const doc = page(
+      '<button type="button" data-register-source="header" data-register-panel="https://assist.w1do.ru">Создать</button>',
+    );
+    initRegisterCta(doc);
+
+    button(doc).dispatchEvent(new Event('pointerenter', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.mountRegisterDialog).not.toHaveBeenCalled();
+
+    button(doc).click();
+    expect(button(doc).getAttribute('aria-busy')).toBe('true');
+    await vi.waitFor(() => expect(mocks.open).toHaveBeenCalledTimes(1));
+    expect(button(doc).hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('после отказа монтирования снимает aria-busy и пробует снова', async () => {
+    mocks.open.mockClear();
+    mocks.mountRegisterDialog.mockClear();
+    mocks.mountRegisterDialog.mockImplementationOnce(() => {
+      throw new Error('no chunk');
+    });
+    const doc = page(
+      '<button type="button" data-register-source="hero" data-register-panel="https://assist.w1do.ru">Создать</button>',
+    );
+    initRegisterCta(doc, stubWindow());
+
+    button(doc).click();
+    await vi.waitFor(() => expect(mocks.mountRegisterDialog).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(button(doc).hasAttribute('aria-busy')).toBe(false));
+    expect(mocks.open).not.toHaveBeenCalled();
+
+    button(doc).click();
+    await vi.waitFor(() => expect(mocks.open).toHaveBeenCalledTimes(1));
+    expect(mocks.mountRegisterDialog).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -65,7 +111,12 @@ describe('ленивый попап заявки', () => {
     await vi.waitFor(() => expect(mocks.open).toHaveBeenCalledTimes(2));
 
     expect(mocks.mountLeadDialog).toHaveBeenCalledTimes(1);
-    expect(mocks.mountLeadDialog).toHaveBeenCalledWith({ locale: 'ru', source: 'overlay', intent: undefined });
+    expect(mocks.mountLeadDialog).toHaveBeenCalledWith({
+      locale: 'ru',
+      source: 'overlay',
+      intent: undefined,
+      returnFocusTo: button(doc),
+    });
   });
 
   it('переносит язык и лист ожидания', async () => {
@@ -78,7 +129,12 @@ describe('ленивый попап заявки', () => {
 
     button(doc).click();
     await vi.waitFor(() =>
-      expect(mocks.mountLeadDialog).toHaveBeenCalledWith({ locale: 'en', source: 'channel:max', intent: 'waitlist' }),
+      expect(mocks.mountLeadDialog).toHaveBeenCalledWith({
+        locale: 'en',
+        source: 'channel:max',
+        intent: 'waitlist',
+        returnFocusTo: button(doc),
+      }),
     );
   });
 });

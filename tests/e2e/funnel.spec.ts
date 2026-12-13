@@ -63,4 +63,17 @@ test.describe('путь конверсии', () => {
     await expect(dialog.getByText('Адрес уже занят')).toBeVisible();
     await expect(dialog).toBeVisible();
   });
+
+  test('упавший чанк модалки уводит регистрацию на панель', async ({ page }) => {
+    await page.route(`${PANEL_ORIGIN}/**`, (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>panel</title>' }),
+    );
+    await page.route('**/_astro/mount.*.js', (route) => route.fulfill({ status: 404, body: 'not found' }));
+
+    await page.goto('/assistant');
+    await page.locator('header').getByRole('button', { name: 'Создать своего бота' }).click();
+
+    await page.waitForURL((url) => url.origin === PANEL_ORIGIN, { timeout: 15_000 });
+    expect(page.url()).toBe(`${PANEL_ORIGIN}/`);
+  });
 });

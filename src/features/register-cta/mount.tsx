@@ -6,10 +6,23 @@ export interface RegisterDialogOptions {
   locale: Locale;
   source: string;
   panelUrl?: string;
+  returnFocusTo?: HTMLElement | null;
 }
 
-export function mountRegisterDialog({ locale, source, panelUrl }: RegisterDialogOptions): OverlayHandle {
+export function mountRegisterDialog({
+  locale,
+  source,
+  panelUrl,
+  returnFocusTo,
+}: RegisterDialogOptions): OverlayHandle {
   return mountOverlay((open, close) => (
-    <RegisterDialog locale={locale} source={source} panelUrl={panelUrl} open={open} onClose={close} />
+    <RegisterDialog
+      locale={locale}
+      source={source}
+      panelUrl={panelUrl}
+      open={open}
+      onClose={close}
+      returnFocusTo={returnFocusTo}
+    />
   ));
 }

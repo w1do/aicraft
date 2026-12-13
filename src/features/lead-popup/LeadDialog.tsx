@@ -9,14 +9,15 @@ export interface LeadDialogProps {
   intent?: 'waitlist';
   open: boolean;
   onClose: () => void;
+  returnFocusTo?: HTMLElement | null;
 }
 
-export default function LeadDialog({ locale, source, intent, open, onClose }: LeadDialogProps) {
+export default function LeadDialog({ locale, source, intent, open, onClose, returnFocusTo = null }: LeadDialogProps) {
   const t = strings(locale).lead;
   const titleId = `${useId()}-title`;
 
   return (
-    <Modal open={open} onClose={onClose} labelledBy={titleId}>
+    <Modal open={open} onClose={onClose} labelledBy={titleId} returnFocusTo={returnFocusTo}>
       <div className="flex items-start justify-end">
         <button
           type="button"

@@ -11,6 +11,7 @@ export interface RegisterDialogProps {
   panelUrl?: string;
   open: boolean;
   onClose: () => void;
+  returnFocusTo?: HTMLElement | null;
 }
 
 interface RegisterValues {
@@ -34,6 +35,7 @@ export default function RegisterDialog({
   panelUrl = DEFAULT_PANEL_URL,
   open,
   onClose,
+  returnFocusTo = null,
 }: RegisterDialogProps) {
   const t = strings(locale).register;
   const formId = useId();
@@ -119,7 +121,13 @@ export default function RegisterDialog({
   const submitLabel = blockedSeconds > 0 ? t.rateLimitedButton(blockedSeconds) : pending ? t.sending : t.submit;
 
   return (
-    <Modal open={open} onClose={close} labelledBy={titleId} describedBy={descriptionId}>
+    <Modal
+      open={open}
+      onClose={close}
+      labelledBy={titleId}
+      describedBy={descriptionId}
+      returnFocusTo={returnFocusTo}
+    >
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id={titleId} className="text-2xl font-semibold text-ink">

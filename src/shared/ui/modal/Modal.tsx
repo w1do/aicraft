@@ -9,10 +9,11 @@ export interface ModalProps {
   onClose: () => void;
   labelledBy: string;
   describedBy?: string;
+  returnFocusTo?: HTMLElement | null;
   children: ReactNode;
 }
 
-export function Modal({ open, onClose, labelledBy, describedBy, children }: ModalProps) {
+export function Modal({ open, onClose, labelledBy, describedBy, returnFocusTo = null, children }: ModalProps) {
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -22,7 +23,8 @@ export function Modal({ open, onClose, labelledBy, describedBy, children }: Moda
     if (!open) return;
     const doc = document;
     const dialog = dialogRef.current;
-    const restoreTo = doc.activeElement instanceof HTMLElement ? doc.activeElement : null;
+    const restoreTo =
+      returnFocusTo ?? (doc.activeElement instanceof HTMLElement ? doc.activeElement : null);
 
     const items = (): HTMLElement[] =>
       dialog
@@ -66,7 +68,7 @@ export function Modal({ open, onClose, labelledBy, describedBy, children }: Moda
       doc.body.style.overflow = previousOverflow;
       restoreTo?.focus();
     };
-  }, [open, onClose]);
+  }, [open, onClose, returnFocusTo]);
 
   if (!mounted || !open) return null;
 

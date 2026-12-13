@@ -6,10 +6,18 @@ export interface LeadDialogOptions {
   locale: Locale;
   source: string;
   intent?: 'waitlist';
+  returnFocusTo?: HTMLElement | null;
 }
 
-export function mountLeadDialog({ locale, source, intent }: LeadDialogOptions): OverlayHandle {
+export function mountLeadDialog({ locale, source, intent, returnFocusTo }: LeadDialogOptions): OverlayHandle {
   return mountOverlay((open, close) => (
-    <LeadDialog locale={locale} source={source} intent={intent} open={open} onClose={close} />
+    <LeadDialog
+      locale={locale}
+      source={source}
+      intent={intent}
+      open={open}
+      onClose={close}
+      returnFocusTo={returnFocusTo}
+    />
   ));
 }

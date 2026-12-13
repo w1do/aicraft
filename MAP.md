@@ -23,9 +23,9 @@
 | Заявки | `src/features/lead-form/` | `LeadForm.tsx` → `src/shared/lib/http.ts` | `POST /api/lead` → `src/pages/api/lead.ts` → `src/lib/server/proxy.ts` |
 | Форма в подвале | `src/widgets/site-footer/` | `Footer.astro` → `LeadForm` (`variant="footer"`, `source="footer"`) | та же ручка `/api/lead`, `data-form="lead:footer:footer"` |
 | Форма секции `#lead` | `src/widgets/lead-section/` | `LeadSection.astro` → `LeadForm` (`source="hub"`) | `POST /api/lead`, `data-form="lead:footer:hub"` |
-| Попап заявки | `src/features/lead-popup/` | `LeadTrigger.astro`, `trigger.ts`, `LeadDialog.tsx` | кнопка в HTML, модалка грузится по первому клику; открывается кнопкой в `#cta`, из AI-ввода (`source="prompt"`) и по событию `aicraft:lead-popup` |
+| Попап заявки | `src/features/lead-popup/` | `LeadTrigger.astro`, `trigger.ts`, `LeadDialog.tsx` | кнопка в HTML, модалка грузится по наведению и первому клику, при отказе загрузки — к форме `#lead`; открывается кнопкой в `#cta`, из AI-ввода (`source="prompt"`) и по событию `aicraft:lead-popup` |
 | Лист ожидания канала | `src/widgets/cta-section/` | `CtaSection.astro` → `LeadTrigger` (`intent="waitlist"`) | `POST /api/lead` с `source` страницы |
-| Регистрация | `src/features/register-cta/` | `RegisterTrigger.astro`, `trigger.ts`, `RegisterDialog.tsx` → `src/shared/lib/panel.ts` | `POST /api/register` → `src/pages/api/register.ts` |
+| Регистрация | `src/features/register-cta/` | `RegisterTrigger.astro`, `trigger.ts`, `RegisterDialog.tsx` → `src/shared/lib/panel.ts` | модалка грузится по наведению и первому клику, при отказе загрузки — переход в панель; `POST /api/register` → `src/pages/api/register.ts` |
 | AI-ввод в hero | `src/features/prompt-input/` | `PromptCard.astro`, `submit.ts`, `dock.ts` → `src/shared/lib/prompt.ts` | форма внутри hero, переносит текст в `#lead`, событие `aicraft:prompt` |
 | Демо-холст | `src/features/demo-canvas/` | `DemoCanvasLazy.tsx` → `DemoCanvas.tsx` → `DemoCanvasFlow.tsx` | `src/widgets/demo-section/DemoSection.astro`, `client:media="(min-width: 48rem)"` |
 | Демо без JS | `src/widgets/demo-section/` | `DemoScheme.astro`, `src/features/demo-canvas/DemoCanvasStatic.tsx` | статичная схема в HTML |

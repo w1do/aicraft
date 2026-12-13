@@ -1,9 +1,21 @@
 import type { Locale } from '../../shared/lib/i18n';
+import { lazyModule } from '../../shared/lib/lazy-module';
 import type { OverlayHandle } from '../../shared/lib/mount-overlay';
 
 export function initLeadPopup(doc: Document = document, win: Window = window): void {
   const opened = new Map<HTMLElement, OverlayHandle>();
   const loading = new Set<HTMLElement>();
+  const module_ = lazyModule(() => import('./mount'), doc, '[data-lead-popup-source]');
+
+  const fallback = (): void => {
+    const section = doc.getElementById('lead');
+    if (!section) return;
+    win.location.hash = '#lead';
+    const field = section.querySelector<HTMLElement>(
+      'form input:not([type="hidden"]):not([tabindex="-1"]), form textarea, form select',
+    );
+    field?.focus({ preventScroll: true });
+  };
 
   const open = (trigger: HTMLElement): void => {
     const ready = opened.get(trigger);
@@ -17,13 +29,22 @@ export function initLeadPopup(doc: Document = document, win: Window = window): v
     const source = trigger.dataset['leadPopupSource'] ?? 'overlay';
     const intent = trigger.dataset['leadPopupIntent'] === 'waitlist' ? 'waitlist' : undefined;
     loading.add(trigger);
+    trigger.setAttribute('aria-busy', 'true');
 
-    void import('./mount').then(({ mountLeadDialog }) => {
-      const dialog = mountLeadDialog({ locale, source, intent });
-      opened.set(trigger, dialog);
-      loading.delete(trigger);
-      dialog.open();
-    });
+    void module_
+      .load()
+      .then(({ mountLeadDialog }) => {
+        const dialog = mountLeadDialog({ locale, source, intent, returnFocusTo: trigger });
+        opened.set(trigger, dialog);
+        loading.delete(trigger);
+        trigger.removeAttribute('aria-busy');
+        dialog.open();
+      })
+      .catch(() => {
+        loading.delete(trigger);
+        trigger.removeAttribute('aria-busy');
+        fallback();
+      });
   };
 
   doc.addEventListener('click', (event) => {

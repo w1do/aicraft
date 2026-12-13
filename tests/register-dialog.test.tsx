@@ -94,4 +94,25 @@ describe('модалка регистрации', () => {
       location.restore();
     }
   });
+
+  it('возвращает фокус на переданный триггер после закрытия', () => {
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.textContent = 'Создать';
+    document.body.append(trigger);
+    trigger.focus();
+
+    const view = render(
+      <RegisterDialog locale="ru" source="hero" open={false} onClose={() => {}} returnFocusTo={trigger} />,
+    );
+    view.rerender(
+      <RegisterDialog locale="ru" source="hero" open onClose={() => {}} returnFocusTo={trigger} />,
+    );
+    expect(document.activeElement?.closest('[role="dialog"]')).not.toBeNull();
+
+    view.rerender(
+      <RegisterDialog locale="ru" source="hero" open={false} onClose={() => {}} returnFocusTo={trigger} />,
+    );
+    expect(document.activeElement).toBe(trigger);
+  });
 });
