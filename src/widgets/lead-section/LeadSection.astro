@@ -16,7 +16,7 @@ const { locale, title = null, text = null, source, id = 'lead' } = Astro.props;
 const titleId = 'lead-title';
 ---
 
-<Panel id={id} tone="paper" class="lead">
+<Panel id={id} tone="paper" decor="grid-dots" class="lead">
   <div class="lead__grid" data-reveal>
     <div class="lead__copy">
       <h2 id={titleId} class="lead__title">{title || t(locale, 'hub.lead.title')}</h2>

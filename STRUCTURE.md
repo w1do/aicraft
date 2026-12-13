@@ -27,7 +27,7 @@
 | `AGENTS.md` | где лежат правила разработки проекта |
 | `docs/` | карта страниц и SEO-материалы лендинга |
 | `openspec/` | проектные решения по редизайну: дизайн-система, предложение, чек-листы |
-| `public/` | статика вне сборщика: шрифты, фавикон, заглушка обложки для e2e, скачанные со склада иконки `assets/` |
+| `public/` | статика вне сборщика: шрифты, фавикон, заглушка обложки для e2e, скачанные со склада иконки `assets/<секция>/` и фоны секций `assets/decor/` |
 | `scripts/` | проверки бюджетов, Lighthouse, e2e-сервер, IndexNow |
 | `src/` | приложение |
 | `tests/` | юнит, e2e и визуальные прогоны |
@@ -66,7 +66,7 @@ src/
 | `data.ts` | загрузка данных шаблонов: каталоги, страницы, посты, гайды, тарифы, отзывы |
 | `seo.ts` | `pageHead`, `staticHead`, хлебные крошки, hreflang, JSON-LD |
 
-### `shared/ui` — 31 папка
+### `shared/ui` — 32 папки
 
 Каждая папка — один примитив; `.astro` без гидрации, кроме явно React-файлов.
 
@@ -94,9 +94,10 @@ src/
 | `mock-frame` | `MockFrame.astro` | рамка для мокапа |
 | `modal` | `Modal.tsx` | модалка: фокус-ловушка, Esc, возврат фокуса |
 | `overlay` | `mount-overlay.tsx` | монтаж диалога в React по клику на кнопку |
-| `panel` | `Panel.astro` | панель-поверхность с тоном |
+| `panel` | `Panel.astro` | панель-поверхность с тоном и декоративным слоем `decor` |
 | `prose` | `Prose.astro` | типографика markdown-текста |
-| `section` | `Section.astro` | секция страницы с тоном фона |
+| `section` | `Section.astro` | секция страницы с тоном фона и декоративным слоем `decor` |
+| `section-decor` | `SectionDecor.astro`, `types.ts` | фоновый слой секции: узор из `public/assets/decor/`, маска и градиент |
 | `section-heading` | `SectionHeading.astro` | заголовок и подпись секции |
 | `skeleton` | `Skeleton.astro`, `DemoSkeleton.tsx` | плейсхолдер загрузки и скелет холста демо |
 | `spark-logo` | `SparkLogo.astro` | знак бренда |

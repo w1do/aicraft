@@ -128,13 +128,13 @@ HTML/CSS-мокап (как `src/widgets/hero-section/HeroMock.astro`): рамк
 | object_key | исходный url | локальный путь | секции | байт |
 | --- | --- | --- | --- | --- |
 | `assets/backgrounds/patternfills/dots.svg` | [svg](https://n8n.w1do.ru/webhook/assets-file?object_key=assets%2Fbackgrounds%2Fpatternfills%2Fdots.svg) | `public/assets/decor/dots.svg` | demo, security | 168 |
-| `assets/backgrounds/hero-patterns/polka-dots.svg` | [svg](https://n8n.w1do.ru/webhook/assets-file?object_key=assets%2Fbackgrounds%2Fhero-patterns%2Fpolka-dots.svg) | `public/assets/decor/polka-dots.svg` | problem, niches, about | 654 |
+| `assets/backgrounds/hero-patterns/polka-dots.svg` | [svg](https://n8n.w1do.ru/webhook/assets-file?object_key=assets%2Fbackgrounds%2Fhero-patterns%2Fpolka-dots.svg) | `public/assets/decor/polka-dots.svg` | problem, niches, about | 493 |
 | `assets/backgrounds/hero-patterns/hexagons.svg` | [svg](https://n8n.w1do.ru/webhook/assets-file?object_key=assets%2Fbackgrounds%2Fhero-patterns%2Fhexagons.svg) | `public/assets/decor/hexagons.svg` | features, comparison, cta | 461 |
 | `assets/backgrounds/hero-patterns/circuit-board.svg` | [svg](https://n8n.w1do.ru/webhook/assets-file?object_key=assets%2Fbackgrounds%2Fhero-patterns%2Fcircuit-board.svg) | `public/assets/decor/circuit.svg` | channels, testimonials, faq | 5273 |
 | `assets/backgrounds/grids/grid-dots/grid-dots-01.svg` | [svg](https://n8n.w1do.ru/webhook/assets-file?object_key=assets%2Fbackgrounds%2Fgrids%2Fgrid-dots%2Fgrid-dots-01.svg) | `public/assets/decor/grid-dots.svg` | steps, pricing, lead | 5321 |
 | `assets/backgrounds/platform/arcs/arcs-04.svg` | [svg](https://n8n.w1do.ru/webhook/assets-file?object_key=assets%2Fbackgrounds%2Fplatform%2Farcs%2Farcs-04.svg) | `public/assets/decor/arcs.svg` | stats, scenarios, guides | 1373 |
 
-Итого 13,25 КБ. Соседние секции узор не повторяют — это тоже проверяет `tests/hub-decor.test.ts`.
+Итого 13,1 КБ. Соседние секции узор не повторяют — это тоже проверяет `tests/hub-decor.test.ts`.
 
 ## Как обновить
 
@@ -145,4 +145,5 @@ curl -sS -G https://n8n.w1do.ru/webhook/assets-file \
 pnpm icons:build
 ```
 
-Новая иконка = файл в `public/assets/<секция>/<имя>.svg` плюс строка в таблице выше.
+Новая иконка = файл в `public/assets/<секция>/<имя>.svg` плюс строка в таблице выше. Новый фон =
+файл в `public/assets/decor/`, вариант в `SectionDecor.astro` и `decor=` у секции в виджете.

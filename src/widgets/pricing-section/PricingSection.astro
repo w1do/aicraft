@@ -24,7 +24,7 @@ const periodLabels: Record<PlanPeriod, Record<Locale, string>> = {
 
 {
   plans.length > 0 && (
-    <Section id={id} tone="night" class="section-pricing">
+    <Section id={id} tone="night" decor="grid-dots" class="section-pricing">
       <SectionHeading tone="dark" title={t(locale, 'hub.pricing.title')} hint={t(locale, 'hub.pricing.hint')} />
       <ul class="pricing__grid">
         {plans.map((plan) => (

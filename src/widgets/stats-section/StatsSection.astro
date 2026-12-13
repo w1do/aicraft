@@ -18,7 +18,7 @@ const items = statCounters(counts, locale);
 
 {
   items.length > 0 && (
-    <Section id={id} tone="night" class="stats">
+    <Section id={id} tone="night" decor="arcs" class="stats">
       <SectionHeading tone="dark" title={t(locale, 'hub.stats.title')} hint={t(locale, 'hub.stats.hint')} />
       <ul class="stats__grid">
         {items.map((item) => (

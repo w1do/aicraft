@@ -1,0 +1,108 @@
+---
+import type { DecorTone, DecorVariant } from './types';
+
+interface Props {
+  variant: DecorVariant;
+  tone?: DecorTone;
+  class?: string;
+}
+
+const { variant, tone = 'light', class: className } = Astro.props;
+---
+
+<span class:list={['decor', `decor--${variant}`, tone === 'dark' && 'decor--dark', className]} aria-hidden="true"
+></span>
+
+<style>
+  .decor {
+    --decor-tile: none;
+    --decor-size: 100% 100%;
+    --decor-repeat: no-repeat;
+    --decor-position: center;
+    --decor-fade: none;
+    --decor-fade-position: center;
+    --decor-opacity: 0.05;
+    --decor-color: var(--primary);
+    --decor-wash: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--decor-wash);
+  }
+
+  .decor::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background-color: var(--decor-color);
+    opacity: var(--decor-opacity);
+    mask-image: var(--decor-fade), var(--decor-tile);
+    -webkit-mask-image: var(--decor-fade), var(--decor-tile);
+    mask-composite: intersect;
+    mask-size: 100% 100%, var(--decor-size);
+    -webkit-mask-size: 100% 100%, var(--decor-size);
+    mask-repeat: no-repeat, var(--decor-repeat);
+    -webkit-mask-repeat: no-repeat, var(--decor-repeat);
+    mask-position: center, var(--decor-position);
+    -webkit-mask-position: center, var(--decor-position);
+  }
+
+  .decor--dark {
+    --decor-color: var(--paper);
+    --decor-wash: radial-gradient(120% 70% at 50% 0%, rgb(26 83 198 / 0.24), transparent 70%);
+  }
+
+  .decor--arcs {
+    --decor-tile: url('/assets/decor/arcs.svg');
+    --decor-position: left bottom;
+    --decor-opacity: 0.32;
+  }
+
+  .decor--circuit {
+    --decor-tile: url('/assets/decor/circuit.svg');
+    --decor-size: 19rem 19rem;
+    --decor-repeat: repeat;
+    --decor-opacity: 0.022;
+    --decor-fade: radial-gradient(90% 80% at 100% 0%, black, transparent 70%);
+  }
+
+  .decor--dots {
+    --decor-tile: url('/assets/decor/dots.svg');
+    --decor-size: 0.625rem 0.625rem;
+    --decor-repeat: repeat;
+    --decor-opacity: 0.02;
+    --decor-fade: linear-gradient(to bottom, black, transparent 75%);
+  }
+
+  .decor--grid-dots {
+    --decor-tile: url('/assets/decor/grid-dots.svg');
+    --decor-opacity: 0.8;
+  }
+
+  .decor--hexagons {
+    --decor-tile: url('/assets/decor/hexagons.svg');
+    --decor-size: 1.75rem 3.0625rem;
+    --decor-repeat: repeat;
+    --decor-opacity: 0.03;
+    --decor-fade: radial-gradient(80% 70% at 0% 100%, black, transparent 70%);
+  }
+
+  .decor--polka-dots {
+    --decor-tile: url('/assets/decor/polka-dots.svg');
+    --decor-size: 1.25rem 1.25rem;
+    --decor-repeat: repeat;
+    --decor-opacity: 0.035;
+    --decor-fade: radial-gradient(80% 70% at 100% 0%, black, transparent 70%);
+  }
+
+  .decor--dark.decor--grid-dots {
+    --decor-opacity: 0.28;
+  }
+
+  .decor--dark.decor--circuit {
+    --decor-opacity: 0.16;
+  }
+</style>
