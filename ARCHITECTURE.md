@@ -196,7 +196,7 @@ Onest Variable (SIL OFL 1.1), два self-hosted сабсета: `public/fonts/o
 
 | Прогон | Состав | Что проверяет |
 | --- | --- | --- |
-| `pnpm test` | 38 файлов / 335 тестов, vitest + jsdom | модули, острова через `@testing-library/react`, SEO-модули, прокси, ревалидация, порядок секций хаба |
+| `pnpm test` | 42 файла / 373 теста, vitest + jsdom | модули, острова через `@testing-library/react`, SEO-модули, прокси, ревалидация, порядок секций хаба |
 | `pnpm test:e2e` | 14 файлов, chromium, `workers: 1` | хаб, формы и заявки, попапы и меню, аналитика и согласие, ссылки, доступность (axe), edge-cases |
 | `pnpm test:visual` | 5 кадров × 4 ширины | `/assistant`, `/assistant/telegram`, пост гайда, секции `#demo` и `#comparison` |
 | `pnpm lhci` | `/assistant`, `/assistant/telegram`, пост гайда | пороги Lighthouse |
@@ -230,7 +230,7 @@ Onest Variable (SIL OFL 1.1), два self-hosted сабсета: `public/fonts/o
   профиль; JS — весь скриптовый трафик первого экрана: внешние чанки и инлайн-скрипты кроме
   `application/ld+json`); чанк острова ≤ 15 КБ gzip (`pnpm check:islands` — размеры клиентских
   чанков, группы `demo`, `motion`, `runtime` исключены). Текущий замер островов: 27 чанков,
-  27,2 КБ gzip.
+  25,9 КБ gzip.
 - Лид hero ограничен `45rem` (`src/widgets/hero-section/Hero.astro`), проза — `60ch` и `68ch` в
   `src/styles/global.css`.
 

@@ -45,7 +45,7 @@ pnpm start        # node ./server.mjs
 | `pnpm start` | прод-сервер `server.mjs`: статика из `dist/client`, brotli/gzip, SSR-обработчик |
 | `pnpm preview` | предпросмотр собранного сайта силами Astro |
 | `pnpm typecheck` | `astro check`: типы и разметка `.astro` |
-| `pnpm test` | vitest: 38 файлов, 335 тестов |
+| `pnpm test` | vitest: 42 файла, 373 теста |
 | `pnpm test:e2e` | Playwright: 14 файлов сценариев, только chromium, `workers: 1`, мок платформы |
 | `pnpm test:visual` | визуальная регрессия: 5 кадров × 4 ширины = 20 эталонов |
 | `pnpm test:visual:update` | перезапись эталонов после осознанной правки дизайна |
