@@ -1,32 +1,24 @@
-import type { gsap } from 'gsap';
-import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type Lenis from 'lenis';
 
 export const MOTION_CLASS = 'motion-ok';
+export const REVEALED_ATTR = 'data-revealed';
+export const REVEAL_DELAY_PROPERTY = '--reveal-delay';
 
-const REVEAL_START = 'top 85%';
-const COUNTER_START = 'top 90%';
-const REVEAL_DURATION = 0.42;
-const REVEAL_STAGGER = 0.06;
+const REVEAL_ROOT_MARGIN = '0px 0px -15% 0px';
+const COUNTER_ROOT_MARGIN = '0px 0px -10% 0px';
+const REVEAL_STAGGER = 60;
 const REVEAL_STAGGER_MAX = 5;
-const COUNTER_DURATION = 1.4;
-
+const COUNTER_DURATION = 1400;
 const WIDE_QUERY = '(min-width: 64rem)';
-const PARALLAX_MAX_Y = 12;
-const PARALLAX_START = 'top bottom';
-const PARALLAX_END = 'bottom top';
-
 const REVEAL_GUARD_DELAY = 1500;
-const REFRESH_DEBOUNCE = 120;
+const GUARD_DEBOUNCE = 120;
+const INTERACTION_EVENTS = ['wheel', 'touchstart', 'keydown'] as const;
 
 type LenisCtor = typeof Lenis;
-type GsapApi = typeof gsap;
-type ScrollTriggerApi = typeof ScrollTrigger;
 
 export interface MotionDeps {
   window?: Window & typeof globalThis;
   loadLenis?: () => Promise<LenisCtor>;
-  loadGsap?: () => Promise<{ gsap: GsapApi; ScrollTrigger: ScrollTriggerApi }>;
 }
 
 export interface MotionHandle {
@@ -46,6 +38,15 @@ function prefersReducedMotion(win: Window & typeof globalThis): boolean {
   }
 }
 
+function clock(win: Window & typeof globalThis): number {
+  return win.performance?.now?.() ?? Date.now();
+}
+
+function frameScheduler(win: Window & typeof globalThis): (callback: FrameRequestCallback) => number {
+  if (typeof win.requestAnimationFrame === 'function') return win.requestAnimationFrame.bind(win);
+  return (callback) => setTimeout(() => callback(clock(win)), 16) as unknown as number;
+}
+
 function computedOpacity(win: Window & typeof globalThis, element: HTMLElement): number {
   try {
     const read = win.getComputedStyle?.bind(win) ?? globalThis.getComputedStyle?.bind(globalThis);
@@ -57,114 +58,96 @@ function computedOpacity(win: Window & typeof globalThis, element: HTMLElement):
   }
 }
 
-async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<MotionHandle> {
+function resetHiding(doc: Document): void {
+  doc.documentElement.classList.remove(MOTION_CLASS);
+  for (const element of doc.querySelectorAll<HTMLElement>('[data-reveal]')) {
+    element.removeAttribute(REVEALED_ATTR);
+    element.style.removeProperty('opacity');
+    element.style.removeProperty('transform');
+  }
+}
+
+function boot(win: Window & typeof globalThis, deps: MotionDeps): MotionHandle {
   const loadLenis = deps.loadLenis ?? (async () => (await import('lenis')).default);
-  const loadGsap =
-    deps.loadGsap ??
-    (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
-      return { gsap, ScrollTrigger };
-    });
 
   const doc = win.document;
   const media = win.matchMedia?.(WIDE_QUERY);
-  let wide = media?.matches ?? false;
 
   const reveals = [...doc.querySelectorAll<HTMLElement>('[data-reveal]')];
   const counts = [...doc.querySelectorAll<HTMLElement>('[data-count]')];
-  const parallaxed = [...doc.querySelectorAll<HTMLElement>('[data-parallax]')];
+  const Observer = win.IntersectionObserver;
 
-  if (!wide && !reveals.length && !counts.length) return { enabled: true, destroy() {} };
+  if (!Observer || (!reveals.length && !counts.length)) return { enabled: true, destroy() {} };
 
-  const { gsap, ScrollTrigger } = await loadGsap();
-  if (!gsap || typeof gsap.registerPlugin !== 'function' || !ScrollTrigger) {
-    throw new Error('gsap/ScrollTrigger не загрузились');
-  }
-  gsap.registerPlugin(ScrollTrigger);
-
-  doc.documentElement.classList.add(MOTION_CLASS);
-
-  let lenis: Lenis | undefined;
-  const tweens: Array<{ kill(): void }> = [];
-  let parallaxTweens: Array<{ kill(): void }> = [];
-  const revealTweens = new Map<HTMLElement, { kill(): void; progress?(): number }>();
+  const requestFrame = frameScheduler(win);
   const hiddenReveals = new Set<HTMLElement>(reveals);
   const inReachSince = new Map<HTMLElement, number>();
-
   const groupIndexes = new Map<Element, number>();
+  const frames = new Set<number>();
+
+  let active = true;
+  let wide = media?.matches ?? false;
+  let lenis: Lenis | undefined;
+  let interactionsBound = false;
+  let guardTimer: ReturnType<typeof setTimeout> | undefined;
+  let guardDebounce: ReturnType<typeof setTimeout> | undefined;
+  let scrollQueued = false;
 
   for (const element of reveals) {
     const parent = element.parentElement;
     const index = parent ? (groupIndexes.get(parent) ?? 0) : 0;
     if (parent) groupIndexes.set(parent, index + 1);
-    const tween = gsap.to(element, {
-      opacity: 1,
-      y: 0,
-      duration: REVEAL_DURATION,
-      delay: Math.min(index, REVEAL_STAGGER_MAX) * REVEAL_STAGGER,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: element, start: REVEAL_START, once: true },
-    });
-    revealTweens.set(element, tween);
-    tweens.push(tween);
+    element.style.setProperty(REVEAL_DELAY_PROPERTY, `${Math.min(index, REVEAL_STAGGER_MAX) * REVEAL_STAGGER}ms`);
   }
 
-  for (const element of counts) {
+  function show(element: HTMLElement): void {
+    hiddenReveals.delete(element);
+    inReachSince.delete(element);
+    element.setAttribute(REVEALED_ATTR, '');
+  }
+
+  function animateCounter(element: HTMLElement): void {
     const target = Number(element.dataset['count']);
-    if (!Number.isFinite(target)) continue;
-    const suffix = element.dataset['countSuffix'] ?? '';
-    const state = { value: 0 };
-    tweens.push(
-      gsap.to(state, {
-        value: target,
-        duration: COUNTER_DURATION,
-        ease: 'power1.out',
-        scrollTrigger: { trigger: element, start: COUNTER_START, once: true },
-        onUpdate: () => {
-          element.textContent = `${Math.round(state.value)}${suffix}`;
-        },
-      }),
-    );
+    if (!Number.isFinite(target)) return;
+    const started = clock(win);
+    const step = (time: number): void => {
+      if (!active) return;
+      const progress = Math.min(Math.max((time - started) / COUNTER_DURATION, 0), 1);
+      const eased = 1 - (1 - progress) * (1 - progress);
+      if (progress < 1) {
+        element.textContent = String(Math.round(target * eased));
+        frames.add(requestFrame(step));
+        return;
+      }
+      frames.clear();
+      element.textContent = String(target);
+    };
+    frames.add(requestFrame(step));
   }
 
-  function parallax(on: boolean): void {
-    for (const tween of parallaxTweens) tween.kill();
-    parallaxTweens = [];
-    if (!on || !wide) {
-      gsap.set(parallaxed, { y: 0 });
-      return;
-    }
-    for (const element of parallaxed) {
-      parallaxTweens.push(
-        gsap.to(element, {
-          y: PARALLAX_MAX_Y,
-          ease: 'none',
-          scrollTrigger: { trigger: element, start: PARALLAX_START, end: PARALLAX_END, scrub: true },
-        }),
-      );
-    }
-  }
+  const revealObserver = new Observer(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const element = entry.target as HTMLElement;
+        revealObserver.unobserve(element);
+        show(element);
+      }
+    },
+    { rootMargin: REVEAL_ROOT_MARGIN },
+  );
 
-  async function smoothScroll(on: boolean): Promise<void> {
-    if (!on) {
-      lenis?.destroy();
-      lenis = undefined;
-      return;
-    }
-    if (!wide || lenis) return;
-    try {
-      const LenisCtor = await loadLenis();
-      if (!wide || lenis) return;
-      lenis = new LenisCtor({
-        autoRaf: true,
-        duration: 1.05,
-        smoothWheel: true,
-        respectReducedMotion: true,
-      });
-      lenis.on('scroll', () => ScrollTrigger.update());
-    } catch {
-    }
-  }
+  const counterObserver = new Observer(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const element = entry.target as HTMLElement;
+        counterObserver.unobserve(element);
+        animateCounter(element);
+      }
+    },
+    { rootMargin: COUNTER_ROOT_MARGIN },
+  );
 
   function inReach(element: HTMLElement): boolean {
     const viewport = win.innerHeight || doc.documentElement.clientHeight || 0;
@@ -173,8 +156,8 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
   }
 
   function guardReveals(): void {
-    if (!hiddenReveals.size) return;
-    const now = win.performance?.now?.() ?? Date.now();
+    if (!active || !hiddenReveals.size) return;
+    const now = clock(win);
     for (const element of [...hiddenReveals]) {
       if (computedOpacity(win, element) > 0.99) {
         hiddenReveals.delete(element);
@@ -190,19 +173,10 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
         continue;
       }
       if (now - since < REVEAL_GUARD_DELAY) continue;
-      if ((revealTweens.get(element)?.progress?.() ?? 0) > 0) continue;
-      revealTweens.get(element)?.kill();
-      revealTweens.delete(element);
-      hiddenReveals.delete(element);
-      inReachSince.delete(element);
-      gsap.set(element, { opacity: 1, y: 0 });
+      revealObserver.unobserve(element);
+      show(element);
     }
   }
-
-  let guardTimer: ReturnType<typeof setTimeout> | undefined;
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
-  let scrollQueued = false;
-  let active = true;
 
   function armGuard(): void {
     if (guardTimer !== undefined) return;
@@ -212,88 +186,129 @@ async function boot(win: Window & typeof globalThis, deps: MotionDeps): Promise<
     }, REVEAL_GUARD_DELAY);
   }
 
-  function refresh(): void {
-    if (typeof ScrollTrigger.refresh === 'function') ScrollTrigger.refresh();
-    guardReveals();
-  }
-
-  function scheduleRefresh(): void {
-    if (refreshTimer !== undefined) return;
-    refreshTimer = setTimeout(() => {
-      refreshTimer = undefined;
-      refresh();
-    }, REFRESH_DEBOUNCE);
+  function scheduleGuard(): void {
+    if (guardDebounce !== undefined) return;
+    guardDebounce = setTimeout(() => {
+      guardDebounce = undefined;
+      guardReveals();
+    }, GUARD_DEBOUNCE);
   }
 
   const onScroll = (): void => {
     if (!active || scrollQueued) return;
     scrollQueued = true;
-    const raf = win.requestAnimationFrame?.bind(win) ?? ((callback: () => void) => setTimeout(callback, 16));
-    raf(() => {
+    requestFrame(() => {
       scrollQueued = false;
       if (active) guardReveals();
     });
   };
 
-  const onLoad = (): void => refresh();
+  const onLoad = (): void => guardReveals();
+
+  function startLenis(): void {
+    if (!wide || lenis) return;
+    void loadLenis().then(
+      (LenisCtor) => {
+        if (!active || !wide || lenis) return;
+        try {
+          lenis = new LenisCtor({ autoRaf: true, duration: 1.05, smoothWheel: true, respectReducedMotion: true });
+        } catch {
+          lenis = undefined;
+        }
+      },
+      () => {},
+    );
+  }
+
+  function stopLenis(): void {
+    lenis?.destroy();
+    lenis = undefined;
+  }
+
+  function onInteraction(): void {
+    unbindInteractions();
+    startLenis();
+  }
+
+  function bindInteractions(): void {
+    if (interactionsBound || !wide) return;
+    interactionsBound = true;
+    for (const type of INTERACTION_EVENTS) {
+      win.addEventListener?.(type, onInteraction, { once: true, passive: true });
+    }
+  }
+
+  function unbindInteractions(): void {
+    if (!interactionsBound) return;
+    interactionsBound = false;
+    for (const type of INTERACTION_EVENTS) win.removeEventListener?.(type, onInteraction);
+  }
+
+  const onWideChange = (event: MediaQueryListEvent): void => {
+    if (event.matches === wide) return;
+    wide = event.matches;
+    if (wide) {
+      bindInteractions();
+      return;
+    }
+    unbindInteractions();
+    stopLenis();
+    scheduleGuard();
+  };
+
+  doc.documentElement.classList.add(MOTION_CLASS);
+  for (const element of reveals) revealObserver.observe(element);
+  for (const element of counts) counterObserver.observe(element);
 
   win.addEventListener?.('scroll', onScroll, { passive: true });
-  if (doc.readyState === 'complete') refresh();
+  if (doc.readyState === 'complete') guardReveals();
   else win.addEventListener?.('load', onLoad, { once: true });
 
   try {
     void doc.fonts?.ready.then(
-      () => refresh(),
+      () => guardReveals(),
       () => {},
     );
-  } catch {
-  }
+  } catch {}
 
   let resizeObserver: ResizeObserver | undefined;
   const ResizeObserverCtor = (win as unknown as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
   if (ResizeObserverCtor && doc.body) {
-    resizeObserver = new ResizeObserverCtor(() => scheduleRefresh());
+    resizeObserver = new ResizeObserverCtor(() => scheduleGuard());
     resizeObserver.observe(doc.body);
   }
 
-  const bootNow = win.performance?.now?.() ?? Date.now();
+  const bootNow = clock(win);
   for (const element of reveals) {
     if (inReach(element)) inReachSince.set(element, bootNow);
   }
 
   armGuard();
-
-  const onWideChange = (event: MediaQueryListEvent): void => {
-    if (event.matches === wide) return;
-    wide = event.matches;
-    parallax(wide);
-    void smoothScroll(wide);
-    scheduleRefresh();
-  };
-
-  if (wide) {
-    parallax(true);
-    await smoothScroll(true);
-  }
-
   media?.addEventListener('change', onWideChange);
+  bindInteractions();
 
   return {
     enabled: true,
     destroy() {
+      if (!active) return;
       active = false;
       media?.removeEventListener('change', onWideChange);
+      unbindInteractions();
+      stopLenis();
       win.removeEventListener?.('scroll', onScroll);
       win.removeEventListener?.('load', onLoad);
       resizeObserver?.disconnect();
+      revealObserver.disconnect();
+      counterObserver.disconnect();
       if (guardTimer !== undefined) clearTimeout(guardTimer);
-      if (refreshTimer !== undefined) clearTimeout(refreshTimer);
-      wide = false;
-      for (const tween of tweens) tween.kill();
-      parallax(false);
-      void smoothScroll(false);
-      ScrollTrigger.killAll();
+      if (guardDebounce !== undefined) clearTimeout(guardDebounce);
+      for (const id of frames) win.cancelAnimationFrame?.(id);
+      frames.clear();
       doc.documentElement.classList.remove(MOTION_CLASS);
+      for (const element of reveals) {
+        element.removeAttribute(REVEALED_ATTR);
+        element.style.removeProperty(REVEAL_DELAY_PROPERTY);
+      }
     },
   };
 }
@@ -306,15 +321,13 @@ export function initMotion(deps: MotionDeps = {}): Promise<MotionHandle> {
 
   const doc = win.document;
 
-  pending = boot(win, deps).catch(() => {
-    doc.documentElement.classList.remove(MOTION_CLASS);
-    for (const element of doc.querySelectorAll<HTMLElement>('[data-reveal]')) {
-      element.style.removeProperty('opacity');
-      element.style.removeProperty('transform');
-    }
+  try {
+    pending = Promise.resolve(boot(win, deps));
+  } catch {
+    resetHiding(doc);
     pending = undefined;
-    return DISABLED;
-  });
+    return Promise.resolve(DISABLED);
+  }
 
   return pending;
 }

@@ -167,9 +167,10 @@ Traefik. Источник — приватный репозиторий `w1do/ai
 - Поверхности: `.panel`/`.panel--night`, `.card` и варианты, `.section--page/--panel/--night`,
   `.eyebrow`, `.prose-landing`; ритм задают `--container`, `--gutter`, `--section-py`, `--panel-py`,
   `--header-h`.
-- Движение — `src/shared/lib/motion.ts`: `[data-reveal]`, `[data-count]`, опционально Lenis;
-  gsap и Lenis грузятся ленивыми чанками, при `prefers-reduced-motion` и на узких экранах
-  анимации не включаются, при сбое импорта контент сразу виден.
+- Движение — `src/shared/lib/motion.ts`: `[data-reveal]` на IntersectionObserver и CSS-переходах
+  из `global.css` (класс `motion-ok`, атрибут `data-revealed`), `[data-count]` на `requestAnimationFrame`;
+  Lenis грузится ленивым чанком по первому взаимодействию и только на широком экране,
+  при `prefers-reduced-motion` анимации не включаются, без IntersectionObserver контент сразу виден.
 
 Дизайн-решения и обоснования — `openspec/redesign-salebot-chatbot/design.md`.
 

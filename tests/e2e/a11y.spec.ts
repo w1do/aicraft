@@ -22,6 +22,16 @@ async function openSettled(page: Page, path: string): Promise<void> {
   expect(response?.status(), `${path} должен отдаваться со статусом 200`).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.waitForLoadState('load');
+  await page.waitForTimeout(1000);
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('[data-reveal]')].every((element) => {
+        const opacity = Number.parseFloat(getComputedStyle(element).opacity);
+        return opacity === 1 || (opacity === 0 && !element.hasAttribute('data-revealed'));
+      }),
+    null,
+    { timeout: 5_000 },
+  );
 }
 
 async function readFocusStop(page: Page): Promise<FocusStop | null> {

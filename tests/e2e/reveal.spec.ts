@@ -45,21 +45,6 @@ test.describe('reveal без reduced-motion', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('упавший чанк gsap не оставляет контент скрытым', async ({ page }) => {
-    await page.route('**/_astro/gsap*.js', (route) => route.abort());
-
-    const pageErrors: string[] = [];
-    page.on('pageerror', (error) => pageErrors.push(String(error)));
-
-    const response = await page.goto('/assistant');
-
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('motion-ok'))).toBe(false);
-    expect(await hiddenReveals(page)).toHaveLength(0);
-    expect(pageErrors).toEqual([]);
-  });
-
   test('в SSR-разметке скрытия нет: без JS контент виден', async ({ request }) => {
     const response = await request.get('/assistant');
     const html = await response.text();
@@ -67,5 +52,23 @@ test.describe('reveal без reduced-motion', () => {
     expect(response.status()).toBe(200);
     expect(html).toContain('data-reveal');
     expect(html.match(/<html[^>]*>/i)?.[0] ?? '').not.toContain('motion-ok');
+  });
+});
+
+test.describe('reveal при выключенном JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test.beforeEach(async ({ request }) => {
+    await resetMock(request);
+  });
+
+  test('все [data-reveal] видны и скрывающего класса нет', async ({ page }) => {
+    const response = await page.goto('/assistant');
+
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.locator('[data-reveal]').count()).toBeGreaterThan(10);
+    expect(await hiddenReveals(page)).toHaveLength(0);
+    expect(await page.evaluate(() => document.documentElement.classList.contains('motion-ok'))).toBe(false);
   });
 });

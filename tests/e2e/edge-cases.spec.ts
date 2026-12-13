@@ -59,7 +59,7 @@ test.describe('крайние случаи', () => {
     expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'BreadcrumbList', 'FAQPage']));
   });
 
-  test('prefers-reduced-motion: без класса motion-ok и без чанков gsap/lenis', async ({ page }) => {
+  test('prefers-reduced-motion: без класса motion-ok и без ленивого lenis', async ({ page }) => {
     const scripts: string[] = [];
     page.on('request', (request) => {
       if (request.resourceType() === 'script') scripts.push(request.url());
@@ -72,6 +72,6 @@ test.describe('крайние случаи', () => {
 
     const hasMotionClass = await page.evaluate(() => document.documentElement.classList.contains('motion-ok'));
     expect(hasMotionClass).toBe(false);
-    expect(scripts.filter((url) => /gsap|lenis|ScrollTrigger/i.test(url))).toEqual([]);
+    expect(scripts.filter((url) => /lenis/i.test(url))).toEqual([]);
   });
 });
