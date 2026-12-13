@@ -26,6 +26,7 @@ import { absoluteUrl, type Locale } from '../../shared/lib/routes';
 import type { Crumb } from '../../shared/lib/links';
 import { getCompany } from '../../lib/server/cms';
 import { ogImageSize } from '../../lib/server/og-image';
+import { siteNoindex } from '../../lib/server/seo/noindex';
 
 export interface PageHead {
   meta: BuiltMeta;
@@ -82,6 +83,7 @@ export async function pageHead(input: HeadInput, company: Company | null): Promi
     alternates: alternatesFor(input),
     imageSize,
     noindex,
+    siteNoindex: siteNoindex(),
   });
 
   const ctx: JsonLdContext = { siteUrl: SITE_URL, company };
@@ -137,7 +139,13 @@ export function staticHead(input: {
       publishedAt: null,
       modifiedAt: null,
     },
-    { siteUrl: SITE_URL, path: input.path, locale: input.locale, noindex: input.noindex },
+    {
+      siteUrl: SITE_URL,
+      path: input.path,
+      locale: input.locale,
+      noindex: input.noindex,
+      siteNoindex: siteNoindex(),
+    },
   );
   const ctx: JsonLdContext = { siteUrl: SITE_URL };
   const jsonLd: Record<string, unknown>[] = [organizationJsonLd(ctx), websiteJsonLd(ctx)];

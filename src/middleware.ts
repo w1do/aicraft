@@ -3,6 +3,8 @@ import { defineMiddleware } from 'astro:middleware';
 import { ATTRIBUTION_COOKIE, attributionFromUrl } from './lib/api/attribution';
 import { ApiError } from './lib/api/errors';
 import { HTML_CACHE_CONTROL, htmlCacheKey, readHtml, writeHtml } from './lib/server/html-cache';
+import { siteNoindex } from './lib/server/seo/noindex';
+import { NOINDEX_ALL } from './shared/seo/robots/robots';
 
 const ATTRIBUTION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 const ERROR_PAGE_PATH = '/503';
@@ -63,7 +65,13 @@ function isUnavailable(error: unknown): error is ApiError {
   );
 }
 
-export const onRequest = defineMiddleware(async (context, next) => {
+function noindexTag(response: Response): Response {
+  if (!siteNoindex()) return response;
+  response.headers.set('X-Robots-Tag', NOINDEX_ALL);
+  return response;
+}
+
+async function handle(context: APIContext, next: () => Promise<Response>): Promise<Response> {
   const { pathname } = context.url;
   if (pathname === ERROR_PAGE_PATH || pathname === HEALTH_PATH) return next();
 
@@ -92,4 +100,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (isUnavailable(error)) return serviceUnavailable(context, error);
     throw error;
   }
-});
+}
+
+export const onRequest = defineMiddleware(async (context, next) => noindexTag(await handle(context, next)));

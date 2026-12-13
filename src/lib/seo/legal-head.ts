@@ -12,6 +12,7 @@ import {
 } from '../../shared/seo/json-ld/jsonld';
 import { buildMeta, type BuiltMeta } from '../../shared/seo/meta/meta';
 import { recordFromPage, type SeoRecord } from '../../shared/seo/record/record';
+import { siteNoindex } from '../server/seo/noindex';
 
 export interface LegalHeadInput {
   page: ContentPage;
@@ -38,7 +39,7 @@ export function legalHead(input: LegalHeadInput): LegalHead {
   const translations: HubPages =
     locale === 'ru' ? { ru: true, en: sibling !== null } : { ru: sibling !== null, en: true };
   const alternates = hreflangAlternates(legalTranslationPairs(translations), SITE_URL);
-  const meta = buildMeta(record, { siteUrl: SITE_URL, path, locale, alternates });
+  const meta = buildMeta(record, { siteUrl: SITE_URL, path, locale, alternates, siteNoindex: siteNoindex() });
   const ctx: JsonLdContext = { siteUrl: SITE_URL, locale };
   const jsonLd: Record<string, unknown>[] = [organizationJsonLd(ctx), websiteJsonLd(ctx)];
   const breadcrumbs = breadcrumbJsonLd(

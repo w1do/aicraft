@@ -28,6 +28,7 @@ export default defineConfig({
       REVALIDATE_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       PANEL_URL: envField.string({ context: 'server', access: 'public', default: 'https://assist.w1do.ru' }),
       INDEXNOW_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SITE_NOINDEX: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   output: 'server',
