@@ -27,7 +27,7 @@ const { locale, title = null, text = null, id = 'demo' } = Astro.props;
       <DemoScheme locale={locale} />
     </div>
     <div class="demo__player">
-      <DemoCanvasLazy client:media="(min-width: 48rem)" locale={locale} />
+      <DemoCanvasLazy client:visible locale={locale} />
     </div>
   </div>
 </Panel>

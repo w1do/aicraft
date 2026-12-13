@@ -25,7 +25,7 @@ async function scrollThroughPage(page: Page): Promise<void> {
   });
 
   await page.waitForFunction(
-    () => document.querySelectorAll('astro-island[ssr]:not([client="media"])').length === 0,
+    () => document.querySelectorAll('astro-island[ssr]:not([client="media"]):not([client="visible"])').length === 0,
     undefined,
     { timeout: 20_000 },
   );
