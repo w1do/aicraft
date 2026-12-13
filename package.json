@@ -21,7 +21,8 @@
     "check:cls": "node scripts/check-cls.mjs",
     "check:links": "node scripts/check-links.mjs",
     "lhci": "node scripts/lighthouse.mjs",
-    "typecheck": "astro check"
+    "typecheck": "astro check",
+    "icons:build": "node scripts/build-icon-map.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^10.1.4",

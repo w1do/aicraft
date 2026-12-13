@@ -41,45 +41,35 @@ const mock: Mock = card.icon === 'api' ? 'api' : card.icon === 'max' ? 'group' :
     {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
   </div>
   {card.lead && <p class="channels__lead">{card.lead}</p>}
-  <svg class="channels__mock" viewBox="0 0 320 132" fill="none" aria-hidden="true" focusable="false">
-    <rect
-      x="0.75"
-      y="0.75"
-      width="318.5"
-      height="130.5"
-      rx="16"
-      stroke="currentColor"
-      stroke-opacity="0.28"
-      stroke-width="1.5"
-    />
-    <path d="M20 20h56" stroke="currentColor" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round" />
-    <circle cx="300" cy="20" r="7" fill="currentColor" fill-opacity="0.35" />
+  <div class="channels__mock" aria-hidden="true">
+    <span class="channels__mock-title"></span>
+    <span class="channels__mock-mark"></span>
     {
       mock === 'api' ? (
         <>
-          <rect x="20" y="42" width="120" height="12" rx="6" fill="currentColor" fill-opacity="0.32" />
-          <rect x="20" y="62" width="248" height="12" rx="6" fill="currentColor" fill-opacity="0.18" />
-          <rect x="20" y="82" width="176" height="12" rx="6" fill="currentColor" fill-opacity="0.18" />
-          <rect x="20" y="102" width="96" height="12" rx="6" fill="currentColor" fill-opacity="0.18" />
+          <span class="channels__mock-block channels__mock-block--head"></span>
+          <span class="channels__mock-block channels__mock-block--wide"></span>
+          <span class="channels__mock-block channels__mock-block--mid"></span>
+          <span class="channels__mock-block channels__mock-block--short"></span>
         </>
       ) : mock === 'group' ? (
         <>
-          <rect x="20" y="42" width="196" height="30" rx="12" fill="currentColor" fill-opacity="0.18" />
-          <rect x="36" y="54" width="120" height="8" rx="4" fill="currentColor" fill-opacity="0.42" />
-          <rect x="84" y="84" width="216" height="30" rx="12" fill="currentColor" fill-opacity="0.32" />
-          <rect x="100" y="96" width="140" height="8" rx="4" fill="currentColor" fill-opacity="0.55" />
+          <span class="channels__mock-bubble channels__mock-bubble--in" />
+          <span class="channels__mock-line channels__mock-line--in" />
+          <span class="channels__mock-bubble channels__mock-bubble--out-group" />
+          <span class="channels__mock-line channels__mock-line--out" />
         </>
       ) : (
         <>
-          <rect x="20" y="42" width="196" height="30" rx="12" fill="currentColor" fill-opacity="0.18" />
-          <rect x="36" y="54" width="120" height="8" rx="4" fill="currentColor" fill-opacity="0.42" />
-          <rect x="84" y="84" width="216" height="30" rx="18" fill="currentColor" fill-opacity="0.32" />
-          <rect x="100" y="96" width="140" height="8" rx="4" fill="currentColor" fill-opacity="0.55" />
-          <circle cx="284" cy="99" r="11" fill="currentColor" fill-opacity="0.5" />
+          <span class="channels__mock-bubble channels__mock-bubble--in" />
+          <span class="channels__mock-line channels__mock-line--in" />
+          <span class="channels__mock-bubble channels__mock-bubble--out" />
+          <span class="channels__mock-line channels__mock-line--out" />
+          <span class="channels__mock-avatar" />
         </>
       )
     }
-  </svg>
+  </div>
 </li>
 
 <style>
@@ -156,10 +146,138 @@ const mock: Mock = card.icon === 'api' ? 'api' : card.icon === 'max' ? 'group' :
   }
 
   .channels__mock {
+    position: relative;
     width: 100%;
     max-width: 20rem;
-    height: auto;
+    aspect-ratio: 320 / 132;
     margin-top: auto;
+  }
+
+  .channels__mock::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border: 1.5px solid currentColor;
+    border-radius: 1rem;
+    opacity: 0.28;
+  }
+
+  .channels__mock-title,
+  .channels__mock-mark,
+  .channels__mock-block,
+  .channels__mock-bubble,
+  .channels__mock-line,
+  .channels__mock-avatar {
+    position: absolute;
+    background: currentColor;
+  }
+
+  .channels__mock-title {
+    top: 15.15%;
+    left: 6.25%;
+    width: 17.5%;
+    height: 4.55%;
+    border-radius: 999px;
+    opacity: 0.5;
+  }
+
+  .channels__mock-mark {
+    top: 9.85%;
+    left: 91.56%;
+    width: 4.375%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    opacity: 0.35;
+  }
+
+  .channels__mock-bubble--in {
+    top: 31.82%;
+    left: 6.25%;
+    width: 61.25%;
+    height: 22.73%;
+    border-radius: 0.75rem;
+    opacity: 0.18;
+  }
+
+  .channels__mock-line--in {
+    top: 40.91%;
+    left: 11.25%;
+    width: 37.5%;
+    height: 6.06%;
+    border-radius: 0.25rem;
+    opacity: 0.42;
+  }
+
+  .channels__mock-bubble--out {
+    top: 63.64%;
+    left: 26.25%;
+    width: 67.5%;
+    height: 22.73%;
+    border-radius: 1.125rem;
+    opacity: 0.32;
+  }
+
+  .channels__mock-bubble--out-group {
+    top: 63.64%;
+    left: 26.25%;
+    width: 67.5%;
+    height: 22.73%;
+    border-radius: 0.75rem;
+    opacity: 0.32;
+  }
+
+  .channels__mock-line--out {
+    top: 72.73%;
+    left: 31.25%;
+    width: 43.75%;
+    height: 6.06%;
+    border-radius: 0.25rem;
+    opacity: 0.55;
+  }
+
+  .channels__mock-avatar {
+    top: 66.67%;
+    left: 85.31%;
+    width: 6.875%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    opacity: 0.5;
+  }
+
+  .channels__mock-block--head {
+    top: 31.82%;
+    left: 6.25%;
+    width: 37.5%;
+    height: 9.09%;
+    border-radius: 0.375rem;
+    opacity: 0.32;
+  }
+
+  .channels__mock-block--wide {
+    top: 46.97%;
+    left: 6.25%;
+    width: 77.5%;
+    height: 9.09%;
+    border-radius: 0.375rem;
+    opacity: 0.18;
+  }
+
+  .channels__mock-block--mid {
+    top: 62.12%;
+    left: 6.25%;
+    width: 55%;
+    height: 9.09%;
+    border-radius: 0.375rem;
+    opacity: 0.18;
+  }
+
+  .channels__mock-block--short {
+    top: 77.27%;
+    left: 6.25%;
+    width: 30%;
+    height: 9.09%;
+    border-radius: 0.375rem;
+    opacity: 0.18;
   }
 
   @media (min-width: 64rem) {

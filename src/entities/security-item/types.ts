@@ -1,4 +1,4 @@
-export type SecurityIcon = 'shield' | 'funnel' | 'document' | 'handover';
+export type SecurityIcon = 'shield' | 'answer' | 'upload' | 'handover';
 
 export interface SecurityItemData {
   title: string;

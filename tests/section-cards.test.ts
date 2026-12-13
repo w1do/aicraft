@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { entry } from './seo-fixtures';
 import { channelCards, comboCards, featureCards, nicheCards } from '../src/lib/slots';
+import { icons as iconFiles } from '../src/shared/ui/icon/icons.generated';
 import { channelBadge, channelSpan } from '../src/widgets/channels-section/cards';
 import { comparisonColumns, comparisonRows } from '../src/widgets/comparison-section/rows';
 import { featureIcon } from '../src/widgets/features-section/icons';
@@ -230,10 +231,16 @@ describe('карточки ниш', () => {
     expect(new Set(icons).size).toBe(8);
   });
 
+  it('у каждой иконки ниши есть файл на складе', () => {
+    for (const slug of PRODUCTION) {
+      expect(Object.keys(iconFiles)).toContain(nicheIcon(slug, null));
+    }
+  });
+
   it('иконка выбирается по слагу, ключ CMS — запасной', () => {
     expect(nicheIcon('kliniki', null)).toBe('stethoscope');
-    expect(nicheIcon('yuristy-konsalting', null)).toBe('scales');
-    expect(nicheIcon('new-niche', 'law')).toBe('scales');
+    expect(nicheIcon('yuristy-konsalting', null)).toBe('contract');
+    expect(nicheIcon('new-niche', 'law')).toBe('contract');
     expect(nicheIcon('new-niche', 'unknown')).toBe('channel');
     expect(nicheIcon('new-niche', null)).toBe('channel');
   });
@@ -273,6 +280,7 @@ describe('правила безопасности', () => {
       for (const item of items) {
         expect(item.title.trim()).not.toBe('');
         expect(item.text.trim()).not.toBe('');
+        expect(Object.keys(iconFiles)).toContain(item.icon);
       }
     }
   });

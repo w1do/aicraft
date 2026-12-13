@@ -1,5 +1,6 @@
 ---
 import Image from '../image/Image.astro';
+import Icon from '../icon/Icon.astro';
 
 interface Props {
   src?: string | null;
@@ -45,16 +46,7 @@ const {
           data-title={title}
           aria-label={`${playLabel}: ${title}`}
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M8 5.5v13l11-6.5-11-6.5Z" />
-          </svg>
+          <Icon name="play" size={28} />
         </button>
       </div>
       <figcaption class="video-facade__caption">{title}</figcaption>

@@ -1,4 +1,6 @@
 ---
+import Icon from '../icon/Icon.astro';
+
 interface Option {
   value: string;
   label: string;
@@ -43,17 +45,5 @@ const ring =
       ))
     }
   </select>
-  <svg
-    class="pointer-events-none absolute right-3.5 size-4 text-ink-muted"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <path d="m6 9 6 6 6-6"></path>
-  </svg>
+  <Icon name="chevron-down" size={16} class="pointer-events-none absolute right-3.5 text-ink-muted" />
 </label>

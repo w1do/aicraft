@@ -7,22 +7,22 @@ const BY_SLUG: Record<string, NicheIcon> = {
   avtoservis: 'car',
   'salony-krasoty': 'scissors',
   kliniki: 'stethoscope',
-  nedvizhimost: 'building',
-  'onlayn-shkoly': 'cap',
+  nedvizhimost: 'house',
+  'onlayn-shkoly': 'pencil',
   'restorany-dostavka': 'cutlery',
   fitnes: 'dumbbell',
-  'yuristy-konsalting': 'scales',
+  'yuristy-konsalting': 'contract',
 };
 
 const BY_KEY: Record<string, NicheIcon> = {
   car: 'car',
   scissors: 'scissors',
   clinic: 'stethoscope',
-  building: 'building',
-  education: 'cap',
+  building: 'house',
+  education: 'pencil',
   food: 'cutlery',
   fitness: 'dumbbell',
-  law: 'scales',
+  law: 'contract',
 };
 
 const DEFAULT_ICON: NicheIcon = 'channel';

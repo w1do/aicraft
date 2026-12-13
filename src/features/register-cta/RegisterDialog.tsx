@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useState, type SubmitEvent } from 'react
 import { postJson, REGISTER_ENDPOINT } from '../../shared/lib/http';
 import { strings, type Locale } from '../../shared/lib/i18n';
 import { DEFAULT_PANEL_URL, panelRedirectUrl } from '../../shared/lib/panel';
+import { CloseIcon } from '../../shared/ui/close-icon/CloseIcon';
 import { Field } from '../../shared/ui/field/Field';
 import { Modal } from '../../shared/ui/modal/Modal';
 
@@ -143,7 +144,7 @@ export default function RegisterDialog({
           aria-label={t.close}
           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-line-strong text-sm text-ink-muted transition duration-[var(--duration-fast)] ease-out hover:border-ink/25 hover:bg-tint-2 hover:text-ink"
         >
-          ✕
+          <CloseIcon />
         </button>
       </div>
 

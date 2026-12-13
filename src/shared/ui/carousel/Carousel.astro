@@ -1,5 +1,6 @@
 ---
 import IconButton from '../icon-button/IconButton.astro';
+import Icon from '../icon/Icon.astro';
 
 interface Props {
   label: string;
@@ -40,34 +41,10 @@ const trackId = id ? `${id}-track` : undefined;
   </div>
   <div class="mt-6 flex justify-end gap-3" data-carousel-controls hidden>
     <IconButton label={prevLabel} data-carousel-prev aria-controls={trackId}>
-      <svg
-        class="size-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M15 18 9 12l6-6"></path>
-      </svg>
+      <Icon name="chevron-left" size={16} />
     </IconButton>
     <IconButton label={nextLabel} data-carousel-next aria-controls={trackId}>
-      <svg
-        class="size-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="m9 18 6-6-6-6"></path>
-      </svg>
+      <Icon name="chevron-right" size={16} />
     </IconButton>
   </div>
 </div>

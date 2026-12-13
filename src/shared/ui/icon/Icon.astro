@@ -1,29 +1,7 @@
 ---
-type Name =
-  | 'channel'
-  | 'step'
-  | 'plus'
-  | 'arrow'
-  | 'attach'
-  | 'mic'
-  | 'send'
-  | 'close'
-  | 'document'
-  | 'scenario'
-  | 'lead'
-  | 'funnel'
-  | 'handover'
-  | 'clock'
-  | 'shield'
-  | 'lock'
-  | 'car'
-  | 'scissors'
-  | 'stethoscope'
-  | 'building'
-  | 'cap'
-  | 'cutlery'
-  | 'dumbbell'
-  | 'scales';
+import { icons } from './icons.generated';
+
+type Name = keyof typeof icons;
 
 interface Props {
   name: Name;
@@ -34,93 +12,21 @@ interface Props {
 
 const { name, size = 24, label, class: className } = Astro.props;
 
-const paths: Record<Name, string[]> = {
-  channel: ['M21 11.5a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-5.1A8.5 8.5 0 1 1 21 11.5Z'],
-  step: ['M6 21V4', 'M6 4h11l-2.6 4.5L17 13H6'],
-  plus: ['M12 5v14', 'M5 12h14'],
-  arrow: ['M5 12h14', 'm13 6 6 6-6 6'],
-  attach: [
-    'M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48',
-  ],
-  mic: [
-    'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z',
-    'M19 10v2a7 7 0 0 1-14 0v-2',
-    'M12 19v3',
-  ],
-  send: ['M12 19V5', 'm5 12 7-7 7 7'],
-  close: ['M18 6 6 18', 'M6 6l12 12'],
-  document: ['M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z', 'M13 3v6h6', 'M9 13h6', 'M9 17h4'],
-  scenario: ['M4 4h6v5H4Z', 'M14 15h6v5h-6Z', 'M7 9v4a2 2 0 0 0 2 2h5'],
-  lead: [
-    'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2',
-    'M9 3h6v4H9Z',
-    'm8.5 13.5 2 2 4-4',
-  ],
-  funnel: ['M3 5h18l-7 8v6l-4 2v-8Z'],
-  handover: ['M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'M2.5 20a5.5 5.5 0 0 1 11 0', 'M16 9h5', 'm18.5 6.5 2.5 2.5-2.5 2.5'],
-  clock: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z', 'M12 7.5V12l3 1.8'],
-  shield: ['M12 3 5 6v5.6c0 4.3 2.9 7.9 7 9.4 4.1-1.5 7-5.1 7-9.4V6Z', 'm8.9 11.9 2.2 2.2 4-4.2'],
-  lock: [
-    'M5.5 10.5h13a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z',
-    'M8.5 10.5V7.6a3.5 3.5 0 0 1 7 0v2.9',
-    'M12 14.6v2.6',
-  ],
-  car: [
-    'M3.5 15.5 5 10.2A2 2 0 0 1 6.9 8.8h10.2A2 2 0 0 1 19 10.2l1.5 5.3',
-    'M3.5 15.5h17',
-    'M7.5 15.5v1.6a1.6 1.6 0 0 1-3.2 0v-1.6',
-    'M18.9 15.5v1.6a1.6 1.6 0 0 1-3.2 0v-1.6',
-  ],
-  scissors: ['M6.8 7.6 17 19.2', 'M17.2 7.6 7 19.2', 'M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0', 'M17 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],
-  stethoscope: [
-    'M6 4v5.5a4 4 0 0 0 8 0V4',
-    'M4.5 4h3',
-    'M12.5 4h3',
-    'M10 13.5v3.5a3 3 0 0 0 5.6 1.5',
-    'M15 14.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
-  ],
-  building: [
-    'M4 20V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v14',
-    'M14 10h5a1 1 0 0 1 1 1v9',
-    'M3 20h18',
-    'M7.5 9h2',
-    'M7.5 13h2',
-    'M7.5 17h2',
-  ],
-  cap: [
-    'M2.5 9.5 12 5l9.5 4.5L12 14Z',
-    'M6.5 11.6V16c0 1.6 2.5 2.9 5.5 2.9s5.5-1.3 5.5-2.9v-4.4',
-    'M21.5 9.6v4.6',
-  ],
-  cutlery: ['M7 3v4.2a2 2 0 0 0 4 0V3', 'M9 9.4V21', 'M17 3v18', 'M17 3c-1.7 1.4-2.5 3.1-2.5 5.4S15.3 11 17 11'],
-  dumbbell: ['M4 9.5v5', 'M7 7v10', 'M17 7v10', 'M20 9.5v5', 'M7 12h10'],
-  scales: [
-    'M12 3v18',
-    'M7.5 21h9',
-    'M3 7h3.2c2 0 4.5-1 5.8-2 1.3 1 3.8 2 5.8 2H21',
-    'M2 16l3-8 3 8a4.5 4.5 0 0 1-6 0Z',
-    'M16 16l3-8 3 8a4.5 4.5 0 0 1-6 0Z',
-  ],
-};
+const { viewBox, body } = icons[name];
 ---
 
 <svg
   class:list={['icon', className]}
   width={size}
   height={size}
-  viewBox="0 0 24 24"
+  viewBox={viewBox}
   fill="none"
-  stroke="currentColor"
-  stroke-width="1.75"
-  stroke-linecap="round"
-  stroke-linejoin="round"
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
   focusable="false"
->
-  {paths[name].map((d) => <path d={d} />)}
-</svg>
+  set:html={body}
+/>
 
 <style>
   .icon {

@@ -10,12 +10,12 @@ export function securityItems(locale: Locale): SecurityItemData[] {
       text: t(locale, 'hub.security.rule.checks.text'),
     },
     {
-      icon: 'funnel',
+      icon: 'answer',
       title: t(locale, 'hub.security.rule.wording.title'),
       text: t(locale, 'hub.security.rule.wording.text'),
     },
     {
-      icon: 'document',
+      icon: 'upload',
       title: t(locale, 'hub.security.rule.data.title'),
       text: t(locale, 'hub.security.rule.data.text'),
     },
