@@ -16,7 +16,7 @@ const { locale, items, id = 'problem' } = Astro.props;
 
 {
   items.length > 0 && (
-    <Panel id={id} tone="paper" class="problem">
+    <Panel id={id} tone="paper" decor="polka-dots" class="problem">
       <SectionHeading title={t(locale, 'hub.problem.title')} hint={t(locale, 'hub.problem.hint')} />
       <ul class="problem__grid">
         {items.map((item) => (

@@ -58,6 +58,7 @@
 | Ревалидация контента | `src/lib/server/revalidate.ts` | `handleRevalidate`, `revalidateDeps` | `src/pages/api/revalidate.ts` |
 | Тексты интерфейса | `src/lib/dictionary/` | `hub.ru.json`, `hub.en.json`, `index.ts` (`t`, `plural`) | заголовки секций, подписи, строки островов |
 | Иконки лендинга | `src/shared/ui/icon/` | `Icon.astro`, `icons.generated.ts` ← `scripts/build-icon-map.mjs` ← `public/assets/**/*.svg` | любой компонент: `<Icon name="…" />`; имена, стили и исходные ключи — `docs/landing/assets-manifest.md` |
+| Фон секций | `src/shared/ui/section-decor/` | `SectionDecor.astro`, `types.ts` — шесть вариантов узора | `Section.astro` и `Panel.astro` через проп `decor`, файлы в `public/assets/decor/`, таблица — `docs/landing/assets-manifest.md` |
 | Тексты страниц | CMS | `src/lib/server/cms.ts`, `src/lib/slots.ts` (`splitBody`, `pageContent`) | `GET /api/v1/content/pages/{slug}` |
 
 ## Порядок секций хаба

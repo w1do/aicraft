@@ -22,7 +22,7 @@ const columns = [items.slice(0, half), items.slice(half)].filter((column) => col
 
 {
   items.length > 0 && (
-    <Section id={id} tone={tone} class="faq">
+    <Section id={id} tone={tone} decor="circuit" class="faq">
       {title && <SectionHeading title={title} hint={hint} />}
       <div class="faq__grid">
         {columns.map((column) => (

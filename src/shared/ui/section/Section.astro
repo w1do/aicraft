@@ -1,15 +1,18 @@
 ---
 import Container from '../container/Container.astro';
+import SectionDecor from '../section-decor/SectionDecor.astro';
+import type { DecorVariant } from '../section-decor/types';
 
 type Tone = 'page' | 'panel' | 'night';
 
 interface Props {
   tone?: Tone;
+  decor?: DecorVariant | null;
   id?: string;
   class?: string;
 }
 
-const { tone = 'page', id, class: className } = Astro.props;
+const { tone = 'page', decor = null, id, class: className } = Astro.props;
 
 const tones: Record<Tone, string> = {
   page: 'section--page',
@@ -19,7 +22,17 @@ const tones: Record<Tone, string> = {
 ---
 
 <section id={id} class:list={[tones[tone], className]}>
+  {decor && <SectionDecor variant={decor} tone={tone === 'night' ? 'dark' : 'light'} />}
   <Container>
     <slot />
   </Container>
 </section>
+
+<style>
+  .section--page,
+  .section--panel,
+  .section--night {
+    position: relative;
+    isolation: isolate;
+  }
+</style>

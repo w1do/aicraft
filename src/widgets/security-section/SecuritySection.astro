@@ -15,7 +15,7 @@ const { locale, id = 'security' } = Astro.props;
 const items = securityItems(locale);
 ---
 
-<Section id={id} tone="panel" class="security">
+<Section id={id} tone="panel" decor="dots" class="security">
   <SectionHeading title={t(locale, 'hub.security.title')} hint={t(locale, 'hub.security.hint')} />
   <ul class="security__list">
     {

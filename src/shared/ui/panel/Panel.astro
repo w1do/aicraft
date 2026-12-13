@@ -1,19 +1,30 @@
 ---
 import Container from '../container/Container.astro';
+import SectionDecor from '../section-decor/SectionDecor.astro';
+import type { DecorVariant } from '../section-decor/types';
 
 type Tone = 'paper' | 'night';
 
 interface Props {
   tone?: Tone;
+  decor?: DecorVariant | null;
   id?: string;
   class?: string;
 }
 
-const { tone = 'paper', id, class: className } = Astro.props;
+const { tone = 'paper', decor = null, id, class: className } = Astro.props;
 ---
 
 <section id={id} class:list={[tone === 'night' ? 'panel panel--night' : 'panel', className]}>
+  {decor && <SectionDecor variant={decor} tone={tone === 'night' ? 'dark' : 'light'} />}
   <Container>
     <slot />
   </Container>
 </section>
+
+<style>
+  .panel {
+    position: relative;
+    isolation: isolate;
+  }
+</style>

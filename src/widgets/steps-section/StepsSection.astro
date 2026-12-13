@@ -18,7 +18,7 @@ const cards = stepCards(items);
 
 {
   cards.length > 0 && (
-    <Section id={id} tone="page" class="steps">
+    <Section id={id} tone="page" decor="grid-dots" class="steps">
       <SectionHeading title={t(locale, 'hub.steps.title')} hint={t(locale, 'hub.steps.hint')} />
       <ol class="steps__list">
         {cards.map((item) => (

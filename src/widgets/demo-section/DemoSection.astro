@@ -16,7 +16,7 @@ interface Props {
 const { locale, title = null, text = null, id = 'demo' } = Astro.props;
 ---
 
-<Panel id={id} tone="paper" class="demo">
+<Panel id={id} tone="paper" decor="dots" class="demo">
   <div class="demo__head" data-reveal>
     <Eyebrow text={t(locale, 'hub.demo.eyebrow')} />
     <h2 class="demo__title">{title || t(locale, 'hub.demo.title')}</h2>

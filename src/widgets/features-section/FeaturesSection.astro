@@ -17,7 +17,7 @@ const { locale, items, id = 'features' } = Astro.props;
 
 {
   items.length > 0 && (
-    <Panel id={id} tone="paper" class="features">
+    <Panel id={id} tone="paper" decor="hexagons" class="features">
       <SectionHeading title={t(locale, 'hub.features.title')} hint={t(locale, 'hub.features.hint')} />
       <ul class="features__list">
         {items.map((item) => (
